@@ -18,6 +18,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "apps.accounts",
+    "apps.departments",
+    "apps.actionplans",
+    "apps.imports",
+    "apps.reports",
+    "apps.dashboard",
+    "apps.ai_generation",
 ]
 
 MIDDLEWARE = [
