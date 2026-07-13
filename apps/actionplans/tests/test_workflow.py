@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.test import TestCase
 
-from apps.actionplans.models import ActionPlan, PlanYear
+from apps.actionplans.models import ActionItem, ActionPlan, PlanYear
 from apps.actionplans.services import (
     archive_plan,
     return_plan,
@@ -44,6 +44,13 @@ class ActionPlanWorkflowTests(TestCase):
 
     def test_contributor_can_submit_own_department_plan(self):
         plan = self.make_plan()
+        ActionItem.objects.create(
+            action_plan=plan,
+            order=1,
+            objective="Objective",
+            measure="Measure",
+            progress_rate=10,
+        )
         actor = self.make_user(
             username="contributor",
             role=get_user_model().Role.CONTRIBUTOR,
