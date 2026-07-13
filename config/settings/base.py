@@ -2,14 +2,22 @@
 
 from pathlib import Path
 
+import environ
+
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-SECRET_KEY = "django-insecure-local-development-placeholder"
+env = environ.Env()
+environ.Env.read_env(BASE_DIR / ".env")
 
-DEBUG = False
+SECRET_KEY = env(
+    "DJANGO_SECRET_KEY",
+    default="django-insecure-local-development-placeholder",
+)
 
-ALLOWED_HOSTS: list[str] = []
+DEBUG = env.bool("DJANGO_DEBUG", default=False)
+
+ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 
 INSTALLED_APPS = [
     "django.contrib.admin",

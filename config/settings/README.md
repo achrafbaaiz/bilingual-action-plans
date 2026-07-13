@@ -2,7 +2,8 @@
 
 Use `config.settings.dev` for local development. `manage.py`, `config/wsgi.py`,
 and `config/asgi.py` default to the development settings so a fresh checkout
-can run with SQLite.
+can run with SQLite. Local overrides can be placed in `.env`; see
+`.env.example` for safe sample values.
 
 Use `config.settings.prod` for deployment:
 
@@ -16,6 +17,7 @@ Production settings require these environment variables:
 - `DJANGO_ALLOWED_HOSTS`: comma-separated host names accepted by Django.
 - `DATABASE_URL`: PostgreSQL connection URL using `postgres://` or
   `postgresql://`.
+- `DJANGO_DEBUG`: should be unset or `False` in production.
 
 Optional production variables:
 
