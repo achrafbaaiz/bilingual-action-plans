@@ -290,3 +290,9 @@ msgstr "سبب الإرجاع مطلوب."
 
 msgid "You cannot archive action plans."
 msgstr "لا يمكنك أرشفة خطط العمل."
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Change language"
+msgstr "تغيير اللغة"

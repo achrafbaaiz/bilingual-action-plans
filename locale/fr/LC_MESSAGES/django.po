@@ -290,3 +290,9 @@ msgstr "Un motif de retour est obligatoire."
 
 msgid "You cannot archive action plans."
 msgstr "Vous ne pouvez pas archiver de plans d'action."
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Change language"
+msgstr "Changer de langue"
