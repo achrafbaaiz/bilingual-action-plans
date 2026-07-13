@@ -57,6 +57,7 @@ def submit_plan(plan: ActionPlan, *, actor) -> ActionPlan:
     _ensure_department_actor(actor, plan)
     if not user_has_capability(actor, Capability.CONTRIBUTE_ACTION_ITEMS):
         raise PermissionDenied(_("You cannot submit action plans."))
+    plan.validate_ready_for_submission()
 
     with transaction.atomic():
         plan.status = ActionPlan.Status.SUBMITTED

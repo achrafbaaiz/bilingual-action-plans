@@ -136,6 +136,35 @@ class ActionPlan(models.Model):
             raise ValidationError(
                 {"validated_by": _("Validated plans must record a validator.")},
             )
+        if self.plan_year_id and self.plan_type:
+            expected_year = self.expected_calendar_year
+            if expected_year < 1999 or expected_year > 2101:
+                raise ValidationError(
+                    {"plan_type": _("Plan type produces an unsupported calendar year.")},
+                )
+
+    @property
+    def expected_calendar_year(self) -> int:
+        if self.plan_type == self.PlanType.BILAN:
+            return self.plan_year.previous_year
+        if self.plan_type == self.PlanType.PROJECT:
+            return self.plan_year.next_year
+        return self.plan_year.current_year
+
+    def validate_ready_for_submission(self) -> None:
+        errors = {}
+        items = list(self.items.prefetch_related("indicators"))
+
+        if not items:
+            errors["items"] = _("Add at least one action item before submission.")
+
+        for item in items:
+            item_errors = item.submission_errors()
+            for field, messages in item_errors.items():
+                errors.setdefault(field, []).extend(messages)
+
+        if errors:
+            raise ValidationError(errors)
 
 
 class ActionItem(models.Model):
@@ -186,6 +215,48 @@ class ActionItem(models.Model):
 
     def __str__(self) -> str:
         return f"{self.order}. {self.objective[:80]}"
+
+    def submission_errors(self) -> dict[str, list[str]]:
+        errors: dict[str, list[str]] = {}
+
+        if not self.objective.strip():
+            errors.setdefault("objective", []).append(
+                _("Action item %(order)s requires an objective.")
+                % {"order": self.order},
+            )
+        if not self.measure.strip():
+            errors.setdefault("measure", []).append(
+                _("Action item %(order)s requires a measure.")
+                % {"order": self.order},
+            )
+
+        plan_type = self.action_plan.plan_type
+        if plan_type == ActionPlan.PlanType.BILAN and not self.realization.strip():
+            errors.setdefault("realization", []).append(
+                _("Bilan action item %(order)s requires a realization.")
+                % {"order": self.order},
+            )
+        if (
+            plan_type == ActionPlan.PlanType.ADVANCEMENT
+            and self.progress_rate is None
+        ):
+            errors.setdefault("progress_rate", []).append(
+                _("Advancement action item %(order)s requires a progress rate.")
+                % {"order": self.order},
+            )
+        if plan_type == ActionPlan.PlanType.PROJECT:
+            if not self.forecast.strip():
+                errors.setdefault("forecast", []).append(
+                    _("Project action item %(order)s requires a forecast.")
+                    % {"order": self.order},
+                )
+            if not self.indicators.exists():
+                errors.setdefault("indicators", []).append(
+                    _("Project action item %(order)s requires at least one indicator.")
+                    % {"order": self.order},
+                )
+
+        return errors
 
 
 class Indicator(models.Model):
