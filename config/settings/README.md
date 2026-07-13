@@ -16,7 +16,8 @@ Production settings require these environment variables:
 - `DJANGO_SECRET_KEY`: the deployment secret key.
 - `DJANGO_ALLOWED_HOSTS`: comma-separated host names accepted by Django.
 - `DATABASE_URL`: PostgreSQL connection URL using `postgres://` or
-  `postgresql://`.
+  `postgresql://`. Production startup fails if this points to SQLite or any
+  non-PostgreSQL backend.
 - `DJANGO_DEBUG`: should be unset or `False` in production.
 
 Optional production variables:

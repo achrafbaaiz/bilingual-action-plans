@@ -1,0 +1,53 @@
+"""Tests for deployment-only settings contracts."""
+
+from pathlib import Path
+import os
+import subprocess
+import sys
+
+from django.test import SimpleTestCase
+
+
+BASE_DIR = Path(__file__).resolve().parents[3]
+
+
+class ProductionSettingsTests(SimpleTestCase):
+    def run_settings_import(self, database_url):
+        env = os.environ.copy()
+        env.update(
+            {
+                "DJANGO_SETTINGS_MODULE": "config.settings.prod",
+                "DJANGO_SECRET_KEY": "test-secret-key",
+                "DJANGO_ALLOWED_HOSTS": "example.com",
+                "DATABASE_URL": database_url,
+            }
+        )
+        return subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                (
+                    "from django.conf import settings; "
+                    "print(settings.DATABASES['default']['ENGINE'])"
+                ),
+            ],
+            cwd=BASE_DIR,
+            env=env,
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+
+    def test_production_settings_accept_postgres_database_url(self):
+        result = self.run_settings_import(
+            "postgres://user:pass@localhost:5432/bilingual_action_plans"
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("django.db.backends.postgresql", result.stdout)
+
+    def test_production_settings_reject_sqlite_database_url(self):
+        result = self.run_settings_import("sqlite:///db.sqlite3")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("requires DATABASE_URL to use postgres", result.stderr)
