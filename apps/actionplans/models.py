@@ -186,3 +186,78 @@ class ActionItem(models.Model):
 
     def __str__(self) -> str:
         return f"{self.order}. {self.objective[:80]}"
+
+
+class Indicator(models.Model):
+    class ValueType(models.TextChoices):
+        NUMERIC = "NUMERIC", _("Numeric")
+        TEXT = "TEXT", _("Text")
+
+    action_item = models.ForeignKey(
+        ActionItem,
+        verbose_name=_("action item"),
+        on_delete=models.CASCADE,
+        related_name="indicators",
+    )
+    label = models.CharField(_("label"), max_length=255)
+    value_type = models.CharField(
+        _("value type"),
+        max_length=16,
+        choices=ValueType.choices,
+        default=ValueType.NUMERIC,
+    )
+    unit = models.CharField(_("unit"), max_length=64, blank=True)
+    baseline_value = models.DecimalField(
+        _("baseline value"),
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    target_value = models.DecimalField(
+        _("target value"),
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    achieved_value = models.DecimalField(
+        _("achieved value"),
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    text_value = models.TextField(_("text value"), blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+
+    class Meta:
+        ordering = ["action_item", "id"]
+        verbose_name = _("indicator")
+        verbose_name_plural = _("indicators")
+
+    def __str__(self) -> str:
+        return self.label
+
+    def clean(self):
+        super().clean()
+        numeric_values = [
+            self.baseline_value,
+            self.target_value,
+            self.achieved_value,
+        ]
+        if self.value_type == self.ValueType.NUMERIC and not any(
+            value is not None for value in numeric_values
+        ):
+            raise ValidationError(
+                {
+                    "target_value": _(
+                        "Numeric indicators require at least one numeric value.",
+                    ),
+                },
+            )
+        if self.value_type == self.ValueType.TEXT and not self.text_value.strip():
+            raise ValidationError(
+                {"text_value": _("Text indicators require a text value.")},
+            )

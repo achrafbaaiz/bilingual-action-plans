@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ActionItem, ActionPlan, PlanYear
+from .models import ActionItem, ActionPlan, Indicator, PlanYear
 
 
 @admin.register(PlanYear)
@@ -64,6 +64,20 @@ class ActionItemInline(admin.TabularInline):
 ActionPlanAdmin.inlines = [ActionItemInline]
 
 
+class IndicatorInline(admin.TabularInline):
+    model = Indicator
+    extra = 0
+    fields = (
+        "label",
+        "value_type",
+        "unit",
+        "baseline_value",
+        "target_value",
+        "achieved_value",
+        "text_value",
+    )
+
+
 @admin.register(ActionItem)
 class ActionItemAdmin(admin.ModelAdmin):
     list_display = (
@@ -83,3 +97,24 @@ class ActionItemAdmin(admin.ModelAdmin):
         "observations",
     )
     ordering = ("action_plan", "order")
+    inlines = [IndicatorInline]
+
+
+@admin.register(Indicator)
+class IndicatorAdmin(admin.ModelAdmin):
+    list_display = (
+        "label",
+        "action_item",
+        "value_type",
+        "unit",
+        "baseline_value",
+        "target_value",
+        "achieved_value",
+    )
+    list_filter = ("value_type", "unit")
+    search_fields = (
+        "label",
+        "unit",
+        "text_value",
+        "action_item__objective",
+    )
