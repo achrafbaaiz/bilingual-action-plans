@@ -71,6 +71,9 @@ DATABASE_URL=postgres://user:pass@localhost:5432/bilingual_action_plans \
 python manage.py check
 ```
 
+On Vercel, `POSTGRES_URL` is also supported for Supabase/Postgres
+deployments.
+
 ## Architecture
 
 Project settings and deployment entry points live in `config/`.

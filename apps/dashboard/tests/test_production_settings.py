@@ -12,23 +12,31 @@ BASE_DIR = Path(__file__).resolve().parents[3]
 
 
 class ProductionSettingsTests(SimpleTestCase):
-    def run_settings_import(self, database_url):
+    def run_settings_import(self, database_url=None, postgres_url=None):
         env = os.environ.copy()
+        env.pop("DATABASE_URL", None)
+        env.pop("POSTGRES_URL", None)
         env.update(
             {
                 "DJANGO_SETTINGS_MODULE": "config.settings.prod",
                 "DJANGO_SECRET_KEY": "test-secret-key",
                 "DJANGO_ALLOWED_HOSTS": "example.com",
-                "DATABASE_URL": database_url,
             }
         )
+        if database_url is not None:
+            env["DATABASE_URL"] = database_url
+        if postgres_url is not None:
+            env["POSTGRES_URL"] = postgres_url
+
         return subprocess.run(
             [
                 sys.executable,
                 "-c",
                 (
                     "from django.conf import settings; "
-                    "print(settings.DATABASES['default']['ENGINE'])"
+                    "database = settings.DATABASES['default']; "
+                    "print(database['ENGINE']); "
+                    "print(database.get('OPTIONS', {}))"
                 ),
             ],
             cwd=BASE_DIR,
@@ -40,14 +48,34 @@ class ProductionSettingsTests(SimpleTestCase):
 
     def test_production_settings_accept_postgres_database_url(self):
         result = self.run_settings_import(
-            "postgres://user:pass@localhost:5432/bilingual_action_plans"
+            database_url="postgres://user:pass@localhost:5432/bilingual_action_plans"
         )
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("django.db.backends.postgresql", result.stdout)
 
+    def test_production_settings_accept_postgres_url_variable(self):
+        result = self.run_settings_import(
+            postgres_url="postgres://user:pass@localhost:5432/bilingual_action_plans"
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("django.db.backends.postgresql", result.stdout)
+
+    def test_production_settings_remove_supabase_metadata_option(self):
+        result = self.run_settings_import(
+            postgres_url=(
+                "postgres://user:pass@aws-0-us-east-1.pooler.supabase.com:6543/"
+                "postgres?sslmode=require&supa=base-pooler.x"
+            )
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("'sslmode': 'require'", result.stdout)
+        self.assertNotIn("'supa'", result.stdout)
+
     def test_production_settings_reject_sqlite_database_url(self):
-        result = self.run_settings_import("sqlite:///db.sqlite3")
+        result = self.run_settings_import(database_url="sqlite:///db.sqlite3")
 
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("requires DATABASE_URL to use postgres", result.stderr)
+        self.assertIn("requires POSTGRES_URL or DATABASE_URL to use", result.stderr)
