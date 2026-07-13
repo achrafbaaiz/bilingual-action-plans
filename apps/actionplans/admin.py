@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ActionPlan, PlanYear
+from .models import ActionItem, ActionPlan, PlanYear
 
 
 @admin.register(PlanYear)
@@ -44,3 +44,42 @@ class ActionPlanAdmin(admin.ModelAdmin):
         "updated_at",
     )
     ordering = ("-plan_year__current_year", "department__code", "plan_type")
+    inlines = []
+
+
+class ActionItemInline(admin.TabularInline):
+    model = ActionItem
+    extra = 0
+    fields = (
+        "order",
+        "objective",
+        "measure",
+        "forecast",
+        "realization",
+        "progress_rate",
+        "deadline",
+    )
+
+
+ActionPlanAdmin.inlines = [ActionItemInline]
+
+
+@admin.register(ActionItem)
+class ActionItemAdmin(admin.ModelAdmin):
+    list_display = (
+        "action_plan",
+        "order",
+        "objective",
+        "progress_rate",
+        "deadline",
+        "source_row_number",
+    )
+    list_filter = ("action_plan__plan_type", "action_plan__status")
+    search_fields = (
+        "objective",
+        "measure",
+        "forecast",
+        "realization",
+        "observations",
+    )
+    ordering = ("action_plan", "order")

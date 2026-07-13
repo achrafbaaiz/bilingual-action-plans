@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -135,3 +136,53 @@ class ActionPlan(models.Model):
             raise ValidationError(
                 {"validated_by": _("Validated plans must record a validator.")},
             )
+
+
+class ActionItem(models.Model):
+    action_plan = models.ForeignKey(
+        ActionPlan,
+        verbose_name=_("action plan"),
+        on_delete=models.CASCADE,
+        related_name="items",
+    )
+    order = models.PositiveIntegerField(_("order"), default=1)
+    objective = models.TextField(_("objective"))
+    measure = models.TextField(_("measure"))
+    forecast = models.TextField(_("forecast"), blank=True)
+    realization = models.TextField(_("realization"), blank=True)
+    progress_rate = models.DecimalField(
+        _("progress rate"),
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(0),
+            MaxValueValidator(100),
+        ],
+        help_text=_("Percentage between 0 and 100."),
+    )
+    observations = models.TextField(_("observations"), blank=True)
+    description = models.TextField(_("brief description"), blank=True)
+    deadline = models.DateField(_("deadline"), null=True, blank=True)
+    source_row_number = models.PositiveIntegerField(
+        _("source row number"),
+        null=True,
+        blank=True,
+    )
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+
+    class Meta:
+        ordering = ["action_plan", "order", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["action_plan", "order"],
+                name="actionplans_actionitem_unique_order_per_plan",
+            ),
+        ]
+        verbose_name = _("action item")
+        verbose_name_plural = _("action items")
+
+    def __str__(self) -> str:
+        return f"{self.order}. {self.objective[:80]}"
