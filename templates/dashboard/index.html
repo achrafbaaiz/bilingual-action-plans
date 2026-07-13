@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Dashboard" %} - {% trans "Yearly action plans" %}{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <h1>{% trans "Dashboard" %}</h1>
+    <p>{% trans "Track departmental action plans, workflow status, and yearly progress." %}</p>
+  </section>
+
+  <section class="dashboard-grid" aria-label="{% trans 'Dashboard summary' %}">
+    <article class="summary-card">
+      <h2>{% trans "Departments" %}</h2>
+      <p>{% trans "Department plan ownership and permissions are configured." %}</p>
+    </article>
+    <article class="summary-card">
+      <h2>{% trans "Workflow" %}</h2>
+      <p>{% trans "Plans can move through draft, submitted, validated, returned, and archived states." %}</p>
+    </article>
+    <article class="summary-card">
+      <h2>{% trans "Languages" %}</h2>
+      <p>{% trans "French and Arabic interfaces are enabled." %}</p>
+    </article>
+  </section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% load i18n static %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% trans "Yearly action plans" %}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'dashboard/css/app.css' %}">
+</head>
+<body>
+  <header class="app-header">
+    <a class="app-header__brand" href="{% url 'dashboard:index' %}">
+      {% trans "Yearly action plans" %}
+    </a>
+    <nav class="app-header__nav" aria-label="{% trans 'Main navigation' %}">
+      <a href="{% url 'admin:index' %}">{% trans "Administration" %}</a>
+    </nav>
+    <div class="app-header__language">
+      {% include "includes/language_switcher.html" %}
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

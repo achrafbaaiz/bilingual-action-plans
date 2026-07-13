@@ -1,1 +1,7 @@
-"""Dashboard views belong here when they are introduced."""
+"""Dashboard views."""
+
+from django.shortcuts import render
+
+
+def index(request):
+    return render(request, "dashboard/index.html")
