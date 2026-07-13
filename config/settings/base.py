@@ -95,6 +95,8 @@ LANGUAGES = [
     ("ar", "العربية"),
 ]
 
+LOCALE_PATHS = [BASE_DIR / "locale"]
+
 TIME_ZONE = "Africa/Casablanca"
 
 USE_I18N = True

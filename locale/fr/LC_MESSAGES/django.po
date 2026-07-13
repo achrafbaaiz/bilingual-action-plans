@@ -1,0 +1,292 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: bilingual-action-plans\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-07-13 00:00+0000\n"
+"PO-Revision-Date: 2026-07-13 00:00+0000\n"
+"Last-Translator: Project Team\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Administrator"
+msgstr "Administrateur"
+
+msgid "Direction manager"
+msgstr "Responsable de direction"
+
+msgid "Contributor"
+msgstr "Contributeur"
+
+msgid "Viewer"
+msgstr "Lecteur"
+
+msgid "role"
+msgstr "role"
+
+msgid "department"
+msgstr "direction"
+
+msgid "user"
+msgstr "utilisateur"
+
+msgid "users"
+msgstr "utilisateurs"
+
+msgid "Application access"
+msgstr "Acces applicatif"
+
+msgid "You cannot manage this department."
+msgstr "Vous ne pouvez pas gerer cette direction."
+
+msgid "You cannot change your own role."
+msgstr "Vous ne pouvez pas modifier votre propre role."
+
+msgid "You cannot change your own department."
+msgstr "Vous ne pouvez pas modifier votre propre direction."
+
+msgid "You cannot manage user access."
+msgstr "Vous ne pouvez pas gerer les acces utilisateurs."
+
+msgid "General direction"
+msgstr "Direction generale"
+
+msgid "Human resources"
+msgstr "Ressources humaines"
+
+msgid "Finance and accounting"
+msgstr "Finances et comptabilite"
+
+msgid "Information systems"
+msgstr "Systemes d'information"
+
+msgid "Planning and studies"
+msgstr "Planification et etudes"
+
+msgid "code"
+msgstr "code"
+
+msgid "French name"
+msgstr "nom francais"
+
+msgid "Arabic name"
+msgstr "nom arabe"
+
+msgid "active"
+msgstr "actif"
+
+msgid "departments"
+msgstr "directions"
+
+msgid "You do not have access to this department."
+msgstr "Vous n'avez pas acces a cette direction."
+
+msgid "current year"
+msgstr "annee courante"
+
+msgid "Reference year N for N-1 bilan, N advancement, and N+1 project."
+msgstr "Annee de reference N pour le bilan N-1, l'avancement N et le projet N+1."
+
+msgid "closed"
+msgstr "cloture"
+
+msgid "created at"
+msgstr "cree le"
+
+msgid "updated at"
+msgstr "mis a jour le"
+
+msgid "plan year"
+msgstr "annee de planification"
+
+msgid "plan years"
+msgstr "annees de planification"
+
+msgid "Current year must be between 2000 and 2100."
+msgstr "L'annee courante doit etre comprise entre 2000 et 2100."
+
+msgid "A closed planning cycle cannot remain active."
+msgstr "Un cycle de planification cloture ne peut pas rester actif."
+
+msgid "Previous-year bilan"
+msgstr "Bilan de l'annee precedente"
+
+msgid "Current-year advancement"
+msgstr "Avancement de l'annee courante"
+
+msgid "Next-year project"
+msgstr "Projet de l'annee suivante"
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Submitted"
+msgstr "Soumis"
+
+msgid "Validated"
+msgstr "Valide"
+
+msgid "Returned"
+msgstr "Retourne"
+
+msgid "Archived"
+msgstr "Archive"
+
+msgid "plan type"
+msgstr "type de plan"
+
+msgid "status"
+msgstr "statut"
+
+msgid "submitted by"
+msgstr "soumis par"
+
+msgid "submitted at"
+msgstr "soumis le"
+
+msgid "validated by"
+msgstr "valide par"
+
+msgid "validated at"
+msgstr "valide le"
+
+msgid "return reason"
+msgstr "motif de retour"
+
+msgid "action plan"
+msgstr "plan d'action"
+
+msgid "action plans"
+msgstr "plans d'action"
+
+msgid "Submitted plans must record a submitter."
+msgstr "Les plans soumis doivent enregistrer un soumissionnaire."
+
+msgid "Validated plans must record a validator."
+msgstr "Les plans valides doivent enregistrer un validateur."
+
+msgid "Plan type produces an unsupported calendar year."
+msgstr "Le type de plan produit une annee calendaire non prise en charge."
+
+msgid "Add at least one action item before submission."
+msgstr "Ajoutez au moins une action avant la soumission."
+
+msgid "order"
+msgstr "ordre"
+
+msgid "objective"
+msgstr "objectif"
+
+msgid "measure"
+msgstr "mesure"
+
+msgid "forecast"
+msgstr "prevision"
+
+msgid "realization"
+msgstr "realisation"
+
+msgid "progress rate"
+msgstr "taux d'avancement"
+
+msgid "Percentage between 0 and 100."
+msgstr "Pourcentage entre 0 et 100."
+
+msgid "observations"
+msgstr "observations"
+
+msgid "brief description"
+msgstr "description breve"
+
+msgid "deadline"
+msgstr "echeance"
+
+msgid "source row number"
+msgstr "numero de ligne source"
+
+msgid "action item"
+msgstr "action"
+
+msgid "action items"
+msgstr "actions"
+
+msgid "Action item %(order)s requires an objective."
+msgstr "L'action %(order)s necessite un objectif."
+
+msgid "Action item %(order)s requires a measure."
+msgstr "L'action %(order)s necessite une mesure."
+
+msgid "Bilan action item %(order)s requires a realization."
+msgstr "L'action de bilan %(order)s necessite une realisation."
+
+msgid "Advancement action item %(order)s requires a progress rate."
+msgstr "L'action d'avancement %(order)s necessite un taux d'avancement."
+
+msgid "Project action item %(order)s requires a forecast."
+msgstr "L'action de projet %(order)s necessite une prevision."
+
+msgid "Project action item %(order)s requires at least one indicator."
+msgstr "L'action de projet %(order)s necessite au moins un indicateur."
+
+msgid "Numeric"
+msgstr "Numerique"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "label"
+msgstr "libelle"
+
+msgid "value type"
+msgstr "type de valeur"
+
+msgid "unit"
+msgstr "unite"
+
+msgid "baseline value"
+msgstr "valeur de reference"
+
+msgid "target value"
+msgstr "valeur cible"
+
+msgid "achieved value"
+msgstr "valeur atteinte"
+
+msgid "text value"
+msgstr "valeur textuelle"
+
+msgid "indicator"
+msgstr "indicateur"
+
+msgid "indicators"
+msgstr "indicateurs"
+
+msgid "Numeric indicators require at least one numeric value."
+msgstr "Les indicateurs numeriques necessitent au moins une valeur numerique."
+
+msgid "Text indicators require a text value."
+msgstr "Les indicateurs textuels necessitent une valeur textuelle."
+
+msgid "Transition from %(source)s to %(target)s is not allowed."
+msgstr "La transition de %(source)s vers %(target)s n'est pas autorisee."
+
+msgid "You cannot act on a plan outside your department."
+msgstr "Vous ne pouvez pas agir sur un plan hors de votre direction."
+
+msgid "You cannot submit action plans."
+msgstr "Vous ne pouvez pas soumettre de plans d'action."
+
+msgid "You cannot validate this action plan."
+msgstr "Vous ne pouvez pas valider ce plan d'action."
+
+msgid "You cannot return this action plan."
+msgstr "Vous ne pouvez pas retourner ce plan d'action."
+
+msgid "A return reason is required."
+msgstr "Un motif de retour est obligatoire."
+
+msgid "You cannot archive action plans."
+msgstr "Vous ne pouvez pas archiver de plans d'action."
