@@ -51,3 +51,87 @@ class PlanYear(models.Model):
             raise ValidationError(
                 {"closed": _("A closed planning cycle cannot remain active.")},
             )
+
+
+class ActionPlan(models.Model):
+    class PlanType(models.TextChoices):
+        BILAN = "BILAN", _("Previous-year bilan")
+        ADVANCEMENT = "ADVANCEMENT", _("Current-year advancement")
+        PROJECT = "PROJECT", _("Next-year project")
+
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", _("Draft")
+        SUBMITTED = "SUBMITTED", _("Submitted")
+        VALIDATED = "VALIDATED", _("Validated")
+        RETURNED = "RETURNED", _("Returned")
+        ARCHIVED = "ARCHIVED", _("Archived")
+
+    plan_year = models.ForeignKey(
+        PlanYear,
+        verbose_name=_("plan year"),
+        on_delete=models.PROTECT,
+        related_name="action_plans",
+    )
+    department = models.ForeignKey(
+        "departments.Department",
+        verbose_name=_("department"),
+        on_delete=models.PROTECT,
+        related_name="action_plans",
+    )
+    plan_type = models.CharField(
+        _("plan type"),
+        max_length=32,
+        choices=PlanType.choices,
+    )
+    status = models.CharField(
+        _("status"),
+        max_length=32,
+        choices=Status.choices,
+        default=Status.DRAFT,
+    )
+    submitted_by = models.ForeignKey(
+        "accounts.User",
+        verbose_name=_("submitted by"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="submitted_action_plans",
+    )
+    submitted_at = models.DateTimeField(_("submitted at"), null=True, blank=True)
+    validated_by = models.ForeignKey(
+        "accounts.User",
+        verbose_name=_("validated by"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="validated_action_plans",
+    )
+    validated_at = models.DateTimeField(_("validated at"), null=True, blank=True)
+    return_reason = models.TextField(_("return reason"), blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+
+    class Meta:
+        ordering = ["-plan_year__current_year", "department__code", "plan_type"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["plan_year", "department", "plan_type"],
+                name="actionplans_actionplan_unique_cycle_department_type",
+            ),
+        ]
+        verbose_name = _("action plan")
+        verbose_name_plural = _("action plans")
+
+    def __str__(self) -> str:
+        return f"{self.department} - {self.plan_year} - {self.get_plan_type_display()}"
+
+    def clean(self):
+        super().clean()
+        if self.submitted_at and self.submitted_by is None:
+            raise ValidationError(
+                {"submitted_by": _("Submitted plans must record a submitter.")},
+            )
+        if self.validated_at and self.validated_by is None:
+            raise ValidationError(
+                {"validated_by": _("Validated plans must record a validator.")},
+            )
