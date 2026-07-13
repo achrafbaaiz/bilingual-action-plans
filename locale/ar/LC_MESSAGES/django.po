@@ -296,3 +296,54 @@ msgstr "اللغة"
 
 msgid "Change language"
 msgstr "تغيير اللغة"
+
+msgid "Accounts"
+msgstr "الحسابات"
+
+msgid "Action plans"
+msgstr "خطط العمل"
+
+msgid "Departments"
+msgstr "المديريات"
+
+msgid "Imports"
+msgstr "الاستيراد"
+
+msgid "Reports"
+msgstr "التقارير"
+
+msgid "Dashboard"
+msgstr "لوحة القيادة"
+
+msgid "AI generation"
+msgstr "التوليد بالذكاء الاصطناعي"
+
+msgid "Yearly action plans"
+msgstr "خطط العمل السنوية"
+
+msgid "Main navigation"
+msgstr "التنقل الرئيسي"
+
+msgid "Administration"
+msgstr "الإدارة"
+
+msgid "Track departmental action plans, workflow status, and yearly progress."
+msgstr "تتبع خطط عمل المديريات وحالة سير العمل والتقدم السنوي."
+
+msgid "Dashboard summary"
+msgstr "ملخص لوحة القيادة"
+
+msgid "Department plan ownership and permissions are configured."
+msgstr "تم إعداد ملكية الخطط حسب المديرية والصلاحيات."
+
+msgid "Workflow"
+msgstr "سير العمل"
+
+msgid "Plans can move through draft, submitted, validated, returned, and archived states."
+msgstr "يمكن أن تنتقل الخطط بين حالات المسودة والمقدمة والمصادق عليها والمرجعة والمؤرشفة."
+
+msgid "Languages"
+msgstr "اللغات"
+
+msgid "French and Arabic interfaces are enabled."
+msgstr "تم تفعيل الواجهتين الفرنسية والعربية."

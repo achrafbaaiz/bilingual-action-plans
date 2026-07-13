@@ -296,3 +296,54 @@ msgstr "Langue"
 
 msgid "Change language"
 msgstr "Changer de langue"
+
+msgid "Accounts"
+msgstr "Comptes"
+
+msgid "Action plans"
+msgstr "Plans d'action"
+
+msgid "Departments"
+msgstr "Directions"
+
+msgid "Imports"
+msgstr "Imports"
+
+msgid "Reports"
+msgstr "Rapports"
+
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+msgid "AI generation"
+msgstr "Generation IA"
+
+msgid "Yearly action plans"
+msgstr "Plans d'action annuels"
+
+msgid "Main navigation"
+msgstr "Navigation principale"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid "Track departmental action plans, workflow status, and yearly progress."
+msgstr "Suivez les plans d'action des directions, les statuts de workflow et l'avancement annuel."
+
+msgid "Dashboard summary"
+msgstr "Synthese du tableau de bord"
+
+msgid "Department plan ownership and permissions are configured."
+msgstr "La responsabilite des plans par direction et les autorisations sont configurees."
+
+msgid "Workflow"
+msgstr "Workflow"
+
+msgid "Plans can move through draft, submitted, validated, returned, and archived states."
+msgstr "Les plans peuvent passer par les statuts brouillon, soumis, valide, retourne et archive."
+
+msgid "Languages"
+msgstr "Langues"
+
+msgid "French and Arabic interfaces are enabled."
+msgstr "Les interfaces francaise et arabe sont activees."
