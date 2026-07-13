@@ -1,0 +1,128 @@
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from apps.accounts.permissions import Capability, user_has_capability
+from apps.accounts.services import user_can_review_department_plans
+from apps.actionplans.models import ActionPlan
+from apps.departments.permissions import user_can_access_department
+
+
+ALLOWED_TRANSITIONS = {
+    ActionPlan.Status.DRAFT: {
+        ActionPlan.Status.SUBMITTED,
+    },
+    ActionPlan.Status.RETURNED: {
+        ActionPlan.Status.SUBMITTED,
+    },
+    ActionPlan.Status.SUBMITTED: {
+        ActionPlan.Status.VALIDATED,
+        ActionPlan.Status.RETURNED,
+    },
+    ActionPlan.Status.VALIDATED: {
+        ActionPlan.Status.ARCHIVED,
+    },
+    ActionPlan.Status.ARCHIVED: set(),
+}
+
+
+def _ensure_transition(plan: ActionPlan, target_status: str) -> None:
+    allowed_targets = ALLOWED_TRANSITIONS.get(plan.status, set())
+    if target_status not in allowed_targets:
+        raise ValidationError(
+            {
+                "status": _(
+                    "Transition from %(source)s to %(target)s is not allowed.",
+                )
+                % {
+                    "source": plan.status,
+                    "target": target_status,
+                },
+            },
+        )
+
+
+def _ensure_department_actor(actor, plan: ActionPlan) -> None:
+    if user_has_capability(actor, Capability.MANAGE_ACTION_PLANS):
+        return
+    if not user_can_access_department(actor, plan.department):
+        raise PermissionDenied(
+            _("You cannot act on a plan outside your department."),
+        )
+
+
+def submit_plan(plan: ActionPlan, *, actor) -> ActionPlan:
+    _ensure_transition(plan, ActionPlan.Status.SUBMITTED)
+    _ensure_department_actor(actor, plan)
+    if not user_has_capability(actor, Capability.CONTRIBUTE_ACTION_ITEMS):
+        raise PermissionDenied(_("You cannot submit action plans."))
+
+    with transaction.atomic():
+        plan.status = ActionPlan.Status.SUBMITTED
+        plan.submitted_by = actor
+        plan.submitted_at = timezone.now()
+        plan.return_reason = ""
+        plan.save(
+            update_fields=[
+                "status",
+                "submitted_by",
+                "submitted_at",
+                "return_reason",
+                "updated_at",
+            ],
+        )
+    return plan
+
+
+def validate_plan(plan: ActionPlan, *, actor) -> ActionPlan:
+    _ensure_transition(plan, ActionPlan.Status.VALIDATED)
+    if not user_can_review_department_plans(actor, plan.department):
+        raise PermissionDenied(_("You cannot validate this action plan."))
+
+    with transaction.atomic():
+        plan.status = ActionPlan.Status.VALIDATED
+        plan.validated_by = actor
+        plan.validated_at = timezone.now()
+        plan.return_reason = ""
+        plan.save(
+            update_fields=[
+                "status",
+                "validated_by",
+                "validated_at",
+                "return_reason",
+                "updated_at",
+            ],
+        )
+    return plan
+
+
+def return_plan(plan: ActionPlan, *, actor, reason: str) -> ActionPlan:
+    _ensure_transition(plan, ActionPlan.Status.RETURNED)
+    if not user_can_review_department_plans(actor, plan.department):
+        raise PermissionDenied(_("You cannot return this action plan."))
+    if not reason.strip():
+        raise ValidationError({"return_reason": _("A return reason is required.")})
+
+    with transaction.atomic():
+        plan.status = ActionPlan.Status.RETURNED
+        plan.return_reason = reason.strip()
+        plan.save(
+            update_fields=[
+                "status",
+                "return_reason",
+                "updated_at",
+            ],
+        )
+    return plan
+
+
+def archive_plan(plan: ActionPlan, *, actor) -> ActionPlan:
+    _ensure_transition(plan, ActionPlan.Status.ARCHIVED)
+    if not user_has_capability(actor, Capability.MANAGE_ACTION_PLANS):
+        raise PermissionDenied(_("You cannot archive action plans."))
+
+    with transaction.atomic():
+        plan.status = ActionPlan.Status.ARCHIVED
+        plan.save(update_fields=["status", "updated_at"])
+    return plan
