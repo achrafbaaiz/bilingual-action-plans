@@ -9,7 +9,7 @@ DEBUG = False
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")  # noqa: F405
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")  # noqa: F405
-DATABASES = {"default": env.db("DATABASE_URL")}  # noqa: F405
+DATABASES = {"default": env.db("POSTGRES_URL")}  # noqa: F405
 if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
     raise ImproperlyConfigured(
         "config.settings.prod requires DATABASE_URL to use postgres:// "
