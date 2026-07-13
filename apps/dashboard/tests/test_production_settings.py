@@ -36,6 +36,9 @@ class ProductionSettingsTests(SimpleTestCase):
                     "from django.conf import settings; "
                     "database = settings.DATABASES['default']; "
                     "print(database['ENGINE']); "
+                    "print(database['NAME']); "
+                    "print(database['USER']); "
+                    "print(database['HOST']); "
                     "print(database.get('OPTIONS', {}))"
                 ),
             ],
@@ -53,6 +56,7 @@ class ProductionSettingsTests(SimpleTestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("django.db.backends.postgresql", result.stdout)
+        self.assertIn("bilingual_action_plans", result.stdout)
 
     def test_production_settings_accept_postgres_url_variable(self):
         result = self.run_settings_import(
@@ -61,6 +65,8 @@ class ProductionSettingsTests(SimpleTestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("django.db.backends.postgresql", result.stdout)
+        self.assertIn("user", result.stdout)
+        self.assertIn("localhost", result.stdout)
 
     def test_production_settings_remove_supabase_metadata_option(self):
         result = self.run_settings_import(

@@ -1,23 +1,39 @@
 """Production settings."""
 
+from urllib.parse import parse_qs, unquote, urlparse
+
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
 
 
+POSTGRES_OPTION_KEYS = {"sslcert", "sslkey", "sslmode", "sslrootcert"}
+
+
 def production_database_config():
     database_url = env("POSTGRES_URL", default=None) or env("DATABASE_URL")  # noqa: F405
-    database_config = env.db_url_config(database_url)  # noqa: F405
-    if database_config["ENGINE"] != "django.db.backends.postgresql":
+    parsed_url = urlparse(database_url)
+    if parsed_url.scheme not in {"postgres", "postgresql"}:
         raise ImproperlyConfigured(
             "config.settings.prod requires POSTGRES_URL or DATABASE_URL to use "
             "postgres:// or postgresql://."
         )
 
-    # Supabase/Vercel may append provider metadata that is not a libpq option.
-    # Passing it through causes psycopg to fail with invalid connection option.
-    database_config.get("OPTIONS", {}).pop("supa", None)
-    return database_config
+    options = {
+        key: values[-1]
+        for key, values in parse_qs(parsed_url.query).items()
+        if key in POSTGRES_OPTION_KEYS and values
+    }
+
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": unquote(parsed_url.path.lstrip("/")),
+        "USER": unquote(parsed_url.username or ""),
+        "PASSWORD": unquote(parsed_url.password or ""),
+        "HOST": parsed_url.hostname or "",
+        "PORT": parsed_url.port or "",
+        "OPTIONS": options,
+    }
 
 
 DEBUG = False
