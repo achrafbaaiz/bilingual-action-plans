@@ -11,6 +11,7 @@ class Capability(StrEnum):
     MANAGE_ASSIGNED_DEPARTMENT = "manage_assigned_department"
     CONTRIBUTE_ACTION_ITEMS = "contribute_action_items"
     VIEW_ASSIGNED_DEPARTMENT = "view_assigned_department"
+    REVIEW_ASSIGNED_PLANS = "review_assigned_plans"
 
 
 ADMIN_CAPABILITIES = frozenset(
@@ -28,6 +29,7 @@ DIRECTION_MANAGER_CAPABILITIES = frozenset(
         Capability.MANAGE_ASSIGNED_DEPARTMENT,
         Capability.CONTRIBUTE_ACTION_ITEMS,
         Capability.VIEW_ASSIGNED_DEPARTMENT,
+        Capability.REVIEW_ASSIGNED_PLANS,
         Capability.VIEW_REPORTS,
     },
 )
