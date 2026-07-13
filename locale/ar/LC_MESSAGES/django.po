@@ -1,0 +1,292 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: bilingual-action-plans\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-07-13 00:00+0000\n"
+"PO-Revision-Date: 2026-07-13 00:00+0000\n"
+"Last-Translator: Project Team\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Administrator"
+msgstr "مدير النظام"
+
+msgid "Direction manager"
+msgstr "مسؤول المديرية"
+
+msgid "Contributor"
+msgstr "مساهم"
+
+msgid "Viewer"
+msgstr "مشاهد"
+
+msgid "role"
+msgstr "الدور"
+
+msgid "department"
+msgstr "المديرية"
+
+msgid "user"
+msgstr "مستخدم"
+
+msgid "users"
+msgstr "المستخدمون"
+
+msgid "Application access"
+msgstr "صلاحيات التطبيق"
+
+msgid "You cannot manage this department."
+msgstr "لا يمكنك تدبير هذه المديرية."
+
+msgid "You cannot change your own role."
+msgstr "لا يمكنك تغيير دورك."
+
+msgid "You cannot change your own department."
+msgstr "لا يمكنك تغيير مديريتك."
+
+msgid "You cannot manage user access."
+msgstr "لا يمكنك تدبير صلاحيات المستخدمين."
+
+msgid "General direction"
+msgstr "المديرية العامة"
+
+msgid "Human resources"
+msgstr "الموارد البشرية"
+
+msgid "Finance and accounting"
+msgstr "المالية والمحاسبة"
+
+msgid "Information systems"
+msgstr "نظم المعلومات"
+
+msgid "Planning and studies"
+msgstr "التخطيط والدراسات"
+
+msgid "code"
+msgstr "الرمز"
+
+msgid "French name"
+msgstr "الاسم بالفرنسية"
+
+msgid "Arabic name"
+msgstr "الاسم بالعربية"
+
+msgid "active"
+msgstr "نشط"
+
+msgid "departments"
+msgstr "المديريات"
+
+msgid "You do not have access to this department."
+msgstr "ليست لديك صلاحية الولوج إلى هذه المديرية."
+
+msgid "current year"
+msgstr "السنة الحالية"
+
+msgid "Reference year N for N-1 bilan, N advancement, and N+1 project."
+msgstr "السنة المرجعية N لحصيلة N-1 وتتبع N ومشروع N+1."
+
+msgid "closed"
+msgstr "مغلق"
+
+msgid "created at"
+msgstr "تاريخ الإنشاء"
+
+msgid "updated at"
+msgstr "تاريخ التحديث"
+
+msgid "plan year"
+msgstr "سنة التخطيط"
+
+msgid "plan years"
+msgstr "سنوات التخطيط"
+
+msgid "Current year must be between 2000 and 2100."
+msgstr "يجب أن تكون السنة الحالية بين 2000 و2100."
+
+msgid "A closed planning cycle cannot remain active."
+msgstr "لا يمكن أن تبقى دورة تخطيط مغلقة نشطة."
+
+msgid "Previous-year bilan"
+msgstr "حصيلة السنة السابقة"
+
+msgid "Current-year advancement"
+msgstr "تتبع السنة الحالية"
+
+msgid "Next-year project"
+msgstr "مشروع السنة المقبلة"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Submitted"
+msgstr "مقدم"
+
+msgid "Validated"
+msgstr "مصادق عليه"
+
+msgid "Returned"
+msgstr "مرجع"
+
+msgid "Archived"
+msgstr "مؤرشف"
+
+msgid "plan type"
+msgstr "نوع الخطة"
+
+msgid "status"
+msgstr "الحالة"
+
+msgid "submitted by"
+msgstr "قدمه"
+
+msgid "submitted at"
+msgstr "تاريخ التقديم"
+
+msgid "validated by"
+msgstr "صادق عليه"
+
+msgid "validated at"
+msgstr "تاريخ المصادقة"
+
+msgid "return reason"
+msgstr "سبب الإرجاع"
+
+msgid "action plan"
+msgstr "خطة العمل"
+
+msgid "action plans"
+msgstr "خطط العمل"
+
+msgid "Submitted plans must record a submitter."
+msgstr "يجب أن تسجل الخطط المقدمة اسم مقدمها."
+
+msgid "Validated plans must record a validator."
+msgstr "يجب أن تسجل الخطط المصادق عليها اسم المصادق."
+
+msgid "Plan type produces an unsupported calendar year."
+msgstr "ينتج نوع الخطة سنة تقويمية غير مدعومة."
+
+msgid "Add at least one action item before submission."
+msgstr "أضف إجراء واحدا على الأقل قبل التقديم."
+
+msgid "order"
+msgstr "الترتيب"
+
+msgid "objective"
+msgstr "الهدف"
+
+msgid "measure"
+msgstr "التدبير"
+
+msgid "forecast"
+msgstr "التوقع"
+
+msgid "realization"
+msgstr "الإنجاز"
+
+msgid "progress rate"
+msgstr "نسبة التقدم"
+
+msgid "Percentage between 0 and 100."
+msgstr "نسبة مئوية بين 0 و100."
+
+msgid "observations"
+msgstr "الملاحظات"
+
+msgid "brief description"
+msgstr "وصف موجز"
+
+msgid "deadline"
+msgstr "الأجل"
+
+msgid "source row number"
+msgstr "رقم السطر في المصدر"
+
+msgid "action item"
+msgstr "الإجراء"
+
+msgid "action items"
+msgstr "الإجراءات"
+
+msgid "Action item %(order)s requires an objective."
+msgstr "يتطلب الإجراء %(order)s هدفا."
+
+msgid "Action item %(order)s requires a measure."
+msgstr "يتطلب الإجراء %(order)s تدبيرا."
+
+msgid "Bilan action item %(order)s requires a realization."
+msgstr "يتطلب إجراء الحصيلة %(order)s إنجازا."
+
+msgid "Advancement action item %(order)s requires a progress rate."
+msgstr "يتطلب إجراء التتبع %(order)s نسبة تقدم."
+
+msgid "Project action item %(order)s requires a forecast."
+msgstr "يتطلب إجراء المشروع %(order)s توقعا."
+
+msgid "Project action item %(order)s requires at least one indicator."
+msgstr "يتطلب إجراء المشروع %(order)s مؤشرا واحدا على الأقل."
+
+msgid "Numeric"
+msgstr "رقمي"
+
+msgid "Text"
+msgstr "نصي"
+
+msgid "label"
+msgstr "التسمية"
+
+msgid "value type"
+msgstr "نوع القيمة"
+
+msgid "unit"
+msgstr "الوحدة"
+
+msgid "baseline value"
+msgstr "القيمة المرجعية"
+
+msgid "target value"
+msgstr "القيمة المستهدفة"
+
+msgid "achieved value"
+msgstr "القيمة المحققة"
+
+msgid "text value"
+msgstr "القيمة النصية"
+
+msgid "indicator"
+msgstr "المؤشر"
+
+msgid "indicators"
+msgstr "المؤشرات"
+
+msgid "Numeric indicators require at least one numeric value."
+msgstr "تتطلب المؤشرات الرقمية قيمة رقمية واحدة على الأقل."
+
+msgid "Text indicators require a text value."
+msgstr "تتطلب المؤشرات النصية قيمة نصية."
+
+msgid "Transition from %(source)s to %(target)s is not allowed."
+msgstr "لا يسمح بالانتقال من %(source)s إلى %(target)s."
+
+msgid "You cannot act on a plan outside your department."
+msgstr "لا يمكنك اتخاذ إجراء على خطة خارج مديريتك."
+
+msgid "You cannot submit action plans."
+msgstr "لا يمكنك تقديم خطط العمل."
+
+msgid "You cannot validate this action plan."
+msgstr "لا يمكنك المصادقة على خطة العمل هذه."
+
+msgid "You cannot return this action plan."
+msgstr "لا يمكنك إرجاع خطة العمل هذه."
+
+msgid "A return reason is required."
+msgstr "سبب الإرجاع مطلوب."
+
+msgid "You cannot archive action plans."
+msgstr "لا يمكنك أرشفة خطط العمل."
