@@ -1,47 +1,38 @@
 """Production settings."""
 
-from urllib.parse import parse_qs, unquote, urlparse
-
-from django.core.exceptions import ImproperlyConfigured
-
 from .base import *  # noqa: F403
-
-
-POSTGRES_OPTION_KEYS = {"sslcert", "sslkey", "sslmode", "sslrootcert"}
-
-
-def production_database_config():
-    database_url = env("POSTGRES_URL", default=None) or env("DATABASE_URL")  # noqa: F405
-    parsed_url = urlparse(database_url)
-    if parsed_url.scheme not in {"postgres", "postgresql"}:
-        raise ImproperlyConfigured(
-            "config.settings.prod requires POSTGRES_URL or DATABASE_URL to use "
-            "postgres:// or postgresql://."
-        )
-
-    options = {
-        key: values[-1]
-        for key, values in parse_qs(parsed_url.query).items()
-        if key in POSTGRES_OPTION_KEYS and values
-    }
-
-    return {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": unquote(parsed_url.path.lstrip("/")),
-        "USER": unquote(parsed_url.username or ""),
-        "PASSWORD": unquote(parsed_url.password or ""),
-        "HOST": parsed_url.hostname or "",
-        "PORT": parsed_url.port or "",
-        "OPTIONS": options,
-    }
-
 
 DEBUG = False
 
+# Security
 SECRET_KEY = env("DJANGO_SECRET_KEY")  # noqa: F405
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")  # noqa: F405
-DATABASES = {"default": production_database_config()}
-CSRF_TRUSTED_ORIGINS = env.list(  # noqa: F405
+
+# PostgreSQL Database
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env("POSTGRES_DB"),
+        "USER": env("POSTGRES_USER"),
+        "PASSWORD": env("POSTGRES_PASSWORD"),
+        "HOST": env("POSTGRES_HOST", default="localhost"),
+        "PORT": env("POSTGRES_PORT", default="5432"),
+    }
+}
+
+# CSRF
+CSRF_TRUSTED_ORIGINS = env.list(
     "DJANGO_CSRF_TRUSTED_ORIGINS",
     default=[],
-)
+)  # noqa: F405
+
+# Security settings
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_SSL_REDIRECT = True
+
+# Optional HSTS (enable only when HTTPS is correctly configured)
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
