@@ -6,7 +6,7 @@
 - Branch: `main`
 - Remote: `https://github.com/achrafbaaiz/bilingual-action-plans.git`
 - Latest completed backlog commit: `4b7abf4 Configure PostgreSQL for production`
-- Current platform upgrade: implemented locally and awaiting its final commit.
+- Latest platform upgrade commit: `a09c171 Build institutional monitoring platform`.
 
 ## Product
 
