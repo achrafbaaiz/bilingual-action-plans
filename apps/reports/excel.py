@@ -49,7 +49,7 @@ def action_plans_workbook(*, filters: ReportFilters, actor, language: str = "fr"
                     _safe_cell(item.measure),
                     _safe_cell(item.forecast),
                     _safe_cell(item.realization),
-                    item.progress_rate,
+                    _progress_value(item.progress_rate),
                     item.deadline,
                     _safe_cell(item.observations),
                     _safe_cell(_indicator_summary(item)),
@@ -63,6 +63,10 @@ def action_plans_workbook(*, filters: ReportFilters, actor, language: str = "fr"
                     vertical="top",
                     readingOrder=2 if language == "ar" else 1,
                 )
+                if language == "ar":
+                    cell.font = Font(name="Noto Sans Arabic")
+            row[8].number_format = "0.00%"
+            row[9].number_format = "yyyy-mm-dd"
         for index, width in enumerate([14, 24, 24, 8, 34, 34, 28, 28, 12, 14, 30, 30], start=1):
             sheet.column_dimensions[get_column_letter(index)].width = width
 
@@ -100,6 +104,12 @@ def _safe_cell(value: Any) -> str:
     if text.startswith(SAFE_TEXT_PREFIXES):
         return f"'{text}"
     return text
+
+
+def _progress_value(value: Any) -> float | None:
+    if value is None:
+        return None
+    return float(value) / 100
 
 
 def _indicator_summary(item) -> str:

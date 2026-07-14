@@ -18,6 +18,7 @@ def action_plans_pdf(*, filters: ReportFilters, actor) -> bytes:
     lines = [
         _("Action plan report"),
         f"{_('Planning cycle')}: {filters.plan_year.current_year}",
+        _("Arabic text is best reviewed in the browser print view."),
         "",
     ]
     for item in action_items_for_report(filters=filters, actor=actor):
