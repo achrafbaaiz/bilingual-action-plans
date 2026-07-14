@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.actionplans.models import PlanYear
 from apps.ai_generation.prompts import PromptRequest, report_summary_prompt
+from apps.ai_generation.providers import AIProvider, ProviderResponse
 from apps.dashboard.metrics import (
     actions_by_status,
     completion_by_department,
@@ -17,6 +18,7 @@ from apps.dashboard.metrics import (
 )
 
 ProviderCallable = Callable[[PromptRequest], dict[str, Any]]
+SummaryProvider = AIProvider | ProviderCallable
 
 
 @dataclass(frozen=True)
@@ -37,7 +39,7 @@ def generate_report_summary(
     plan_year: PlanYear,
     language: str,
     audience: str,
-    provider: ProviderCallable,
+    provider: SummaryProvider,
 ) -> DraftReportSummary:
     metrics_context = _metrics_context(plan_year=plan_year, actor=actor)
     prompt = report_summary_prompt(
@@ -45,7 +47,7 @@ def generate_report_summary(
         audience=audience,
         metrics_context=metrics_context,
     )
-    response = provider(prompt)
+    response = _provider_payload(provider, prompt)
     _validate_summary_response(response)
     return DraftReportSummary(
         prompt_version=prompt.version,
@@ -108,3 +110,12 @@ def _validate_summary_response(response: dict[str, Any]) -> None:
         list,
     ):
         raise ValidationError("Provider metadata must be lists.")
+
+
+def _provider_payload(provider: SummaryProvider, prompt: PromptRequest) -> dict[str, Any]:
+    if hasattr(provider, "generate"):
+        response = provider.generate(prompt)
+        if not isinstance(response, ProviderResponse):
+            raise ValidationError("Provider returned an invalid response.")
+        return response.payload
+    return provider(prompt)

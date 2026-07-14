@@ -7,10 +7,12 @@ from typing import Any
 from django.core.exceptions import ValidationError
 
 from apps.ai_generation.prompts import PromptRequest, action_plan_draft_prompt
+from apps.ai_generation.providers import AIProvider, ProviderResponse
 from apps.departments.models import Department
 from apps.departments.permissions import require_department_access
 
 ProviderCallable = Callable[[PromptRequest], dict[str, Any]]
+DraftProvider = AIProvider | ProviderCallable
 
 
 @dataclass(frozen=True)
@@ -38,7 +40,7 @@ def generate_draft_action_plan(
     year: int,
     language: str,
     source_context: list[dict[str, Any]],
-    provider: ProviderCallable,
+    provider: DraftProvider,
 ) -> DraftActionPlanProposal:
     require_department_access(actor, department)
     prompt = action_plan_draft_prompt(
@@ -47,7 +49,7 @@ def generate_draft_action_plan(
         year=year,
         source_context=source_context,
     )
-    response = provider(prompt)
+    response = _provider_payload(provider, prompt)
     _validate_response(response)
     return DraftActionPlanProposal(
         prompt_version=prompt.version,
@@ -86,3 +88,12 @@ def _validate_response(response: dict[str, Any]) -> None:
         list,
     ):
         raise ValidationError("Provider metadata must be lists.")
+
+
+def _provider_payload(provider: DraftProvider, prompt: PromptRequest) -> dict[str, Any]:
+    if hasattr(provider, "generate"):
+        response = provider.generate(prompt)
+        if not isinstance(response, ProviderResponse):
+            raise ValidationError("Provider returned an invalid response.")
+        return response.payload
+    return provider(prompt)
