@@ -3,6 +3,8 @@
 This document describes the supported workbook shape for deterministic imports.
 Fixtures are sanitized and contain no production content.
 
+Current mapping version: `2026.07`.
+
 ## French Workbook Structure
 
 Representative French workbooks contain three sheets, one per plan type:
@@ -35,6 +37,9 @@ Representative French workbooks contain three sheets, one per plan type:
 | `Unite` | No | `Indicator.unit` | Imported only when an indicator exists. |
 | `Valeur cible` | No | `Indicator.target_value` | Numeric target value. |
 | `Echeance` | No | `ActionItem.deadline` | Date cell or ISO-like text. |
+
+The corresponding code mapping lives in `apps.imports.mapping` and uses the
+same target names shown above.
 
 ### Merged Cells And Formulas
 
@@ -88,6 +93,9 @@ right-to-left sheet layout, and Arabic headers. The supported sheet set is:
 | `الوحدة` | No | `Indicator.unit` | Imported only when an indicator exists. |
 | `القيمة المستهدفة` | No | `Indicator.target_value` | Numeric target value. |
 | `الأجل` | No | `ActionItem.deadline` | Date cell or ISO-like text. |
+
+The Arabic mapping uses the same domain target names as the French mapping so
+normalization and validation can be shared across languages.
 
 ### Arabic-Specific Parsing Notes
 
