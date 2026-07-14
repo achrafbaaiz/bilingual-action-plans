@@ -1,6 +1,78 @@
 from django.contrib import admin
+from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from .models import ActionItem, ActionPlan, Indicator, PlanYear
+
+
+class ActionItemAdminForm(forms.ModelForm):
+    planning_year = forms.IntegerField(
+        label=_("planning year"),
+        min_value=2000,
+        max_value=2100,
+        required=False,
+        help_text=_("Type the reference year, for example 2026."),
+    )
+    department = forms.ModelChoiceField(
+        label=_("department"),
+        queryset=None,
+        required=False,
+    )
+    plan_type = forms.ChoiceField(
+        label=_("plan type"),
+        choices=ActionPlan.PlanType.choices,
+        required=False,
+    )
+
+    class Meta:
+        model = ActionItem
+        fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.departments.models import Department
+
+        self.fields["action_plan"].required = False
+        self.fields["department"].queryset = Department.objects.filter(
+            active=True,
+        ).order_by("code")
+        if self.instance and self.instance.action_plan_id:
+            plan = self.instance.action_plan
+            self.fields["planning_year"].initial = plan.plan_year.current_year
+            self.fields["department"].initial = plan.department_id
+            self.fields["plan_type"].initial = plan.plan_type
+
+    def clean(self):
+        cleaned_data = super().clean()
+        action_plan = cleaned_data.get("action_plan")
+        planning_year = cleaned_data.get("planning_year")
+        department = cleaned_data.get("department")
+        plan_type = cleaned_data.get("plan_type")
+        if action_plan is None and not all([planning_year, department, plan_type]):
+            raise forms.ValidationError(
+                _(
+                    "Select an existing action plan or enter a year, department, "
+                    "and plan type to create one automatically.",
+                )
+            )
+        return cleaned_data
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if instance.action_plan_id is None:
+            plan_year, _created = PlanYear.objects.get_or_create(
+                current_year=self.cleaned_data["planning_year"],
+            )
+            action_plan, _created = ActionPlan.objects.get_or_create(
+                plan_year=plan_year,
+                department=self.cleaned_data["department"],
+                plan_type=self.cleaned_data["plan_type"],
+            )
+            instance.action_plan = action_plan
+        if commit:
+            instance.save()
+            self.save_m2m()
+        return instance
 
 
 @admin.register(PlanYear)
@@ -82,7 +154,31 @@ class IndicatorInline(admin.TabularInline):
 
 @admin.register(ActionItem)
 class ActionItemAdmin(admin.ModelAdmin):
+    form = ActionItemAdminForm
     autocomplete_fields = ("action_plan",)
+    fieldsets = (
+        (
+            None,
+            {
+                "fields": (
+                    "action_plan",
+                    "planning_year",
+                    "department",
+                    "plan_type",
+                    "order",
+                    "objective",
+                    "measure",
+                    "forecast",
+                    "realization",
+                    "progress_rate",
+                    "observations",
+                    "description",
+                    "deadline",
+                    "source_row_number",
+                ),
+            },
+        ),
+    )
     list_display = (
         "action_plan",
         "order",
