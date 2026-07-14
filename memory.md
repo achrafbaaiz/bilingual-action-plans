@@ -6,6 +6,7 @@
 - Branch: `main`
 - Remote: `https://github.com/achrafbaaiz/bilingual-action-plans.git`
 - Latest completed task commit: `803f7a2 Add AI provider abstraction`
+- Latest support fix commit: `0062436 Create action plans from action item admin`
 
 ## Product
 
@@ -86,6 +87,10 @@ Next Todo task:
   - archive
 - Department-scoped action item editing services.
 - Plan comments and observations workflow with resolvable comments.
+- Admin action-entry UX:
+  - Action plan selectors are searchable.
+  - Action items can create or reuse their parent action plan by entering
+    planning year, department, and plan type when `Plan d'action` is empty.
 - Submission validation rules for required items, progress, forecasts, and
   indicators.
 - Dashboard metrics:
@@ -208,7 +213,7 @@ git diff --check
 
 Result:
 
-- 166 tests passed.
+- 171 tests passed.
 - Django system check passed.
 - No missing migrations.
 - Whitespace check passed.
@@ -222,3 +227,20 @@ Result:
 - Commit each task separately.
 - Mark each GitHub project item Done after verification.
 - Push after task batches when requested.
+
+## Local Demo Data
+
+For a useful Avancement demo in French admin:
+
+1. Create `Annees de planification` with `annee courante` 2026.
+2. In `Actions > Ajouter`, leave `Plan d'action` empty and fill:
+   - `planning year`: 2026
+   - `direction`: Direction generale
+   - `type de plan`: Avancement de l'annee courante
+3. Add several actions with different `taux d'avancement`, for example 25,
+   60, 100, and one late/blocked item with past `date limite` and observation
+   containing `blocked`.
+4. View:
+   - `/reports/action-plans/print/`
+   - `/reports/action-plans.xlsx`
+   - `/dashboard/export.csv`
