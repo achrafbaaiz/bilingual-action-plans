@@ -24,3 +24,13 @@ Optional production variables:
 
 - `DJANGO_CSRF_TRUSTED_ORIGINS`: comma-separated trusted HTTPS origins for
   cross-origin form posts.
+- `AI_GENERATION_PROVIDER`: defaults to `disabled`. A real provider must be
+  enabled explicitly in deployment configuration.
+- `AI_PROVIDER_API_KEY`: API credential for a future real AI provider. Keep this
+  empty in source-controlled files and set it only in deployment secrets.
+- `AI_PROVIDER_TIMEOUT_SECONDS`: request timeout boundary for future provider
+  clients.
+
+AI prompts, API keys, authorization headers, and token-like fields are redacted
+from application-owned AI logs by `RedactAISecretsFilter`. Do not log raw
+provider requests or responses outside `apps.ai_generation`.

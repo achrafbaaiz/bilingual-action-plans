@@ -110,3 +110,30 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+AI_GENERATION_PROVIDER = env("AI_GENERATION_PROVIDER", default="disabled")
+AI_PROVIDER_API_KEY = env("AI_PROVIDER_API_KEY", default="")
+AI_PROVIDER_TIMEOUT_SECONDS = env.int("AI_PROVIDER_TIMEOUT_SECONDS", default=30)
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "redact_ai_secrets": {
+            "()": "apps.ai_generation.logging.RedactAISecretsFilter",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["redact_ai_secrets"],
+        },
+    },
+    "loggers": {
+        "apps.ai_generation": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}

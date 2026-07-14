@@ -16,6 +16,10 @@ class AIProviderDisabled(AIProviderError):
     """Raised when AI generation is not configured."""
 
 
+class AIProviderConfigurationError(AIProviderError):
+    """Raised when provider settings are incomplete."""
+
+
 @dataclass(frozen=True)
 class ProviderResponse:
     payload: dict[str, Any]
@@ -58,4 +62,8 @@ def get_ai_provider() -> AIProvider:
     provider_name = getattr(settings, "AI_GENERATION_PROVIDER", "disabled")
     if provider_name == "disabled":
         return DisabledAIProvider()
+    if not getattr(settings, "AI_PROVIDER_API_KEY", ""):
+        raise AIProviderConfigurationError(
+            f"AI provider {provider_name} requires AI_PROVIDER_API_KEY."
+        )
     raise AIProviderError(f"Unknown AI provider: {provider_name}")
