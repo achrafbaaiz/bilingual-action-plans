@@ -1,11 +1,23 @@
 """Dashboard metric query helpers."""
 
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
+
+from django.db.models import Q
+from django.utils import timezone
 
 from apps.actionplans.models import ActionItem, ActionPlan, PlanYear
 from apps.departments.models import Department
 from apps.departments.permissions import scope_queryset_to_user
+
+BLOCKED_OBSERVATION_TERMS = (
+    "blocked",
+    "bloque",
+    "bloqué",
+    "متعثر",
+    "معرقل",
+)
 
 
 @dataclass(frozen=True)
@@ -28,6 +40,13 @@ class StatusMetric:
     status: str
     plan_count: int
     action_count: int
+
+
+@dataclass(frozen=True)
+class LateOrBlockedAction:
+    action_item: ActionItem
+    department: Department
+    reason: str
 
 
 def completion_by_department(*, plan_year: PlanYear, actor) -> tuple[DepartmentCompletion, ...]:
@@ -119,6 +138,68 @@ def actions_by_status(*, plan_year: PlanYear, actor) -> tuple[StatusMetric, ...]
                 action_count=ActionItem.objects.filter(
                     action_plan__in=status_plans,
                 ).count(),
+            )
+        )
+    return tuple(metrics)
+
+
+def late_or_blocked_actions(
+    *,
+    plan_year: PlanYear,
+    actor,
+    as_of: date | None = None,
+) -> tuple[LateOrBlockedAction, ...]:
+    if as_of is None:
+        as_of = timezone.localdate()
+
+    items = scope_queryset_to_user(
+        ActionItem.objects.filter(action_plan__plan_year=plan_year).exclude(
+            action_plan__status=ActionPlan.Status.ARCHIVED,
+        ),
+        actor,
+        department_field="action_plan__department",
+    ).select_related(
+        "action_plan__department",
+        "action_plan__plan_year",
+    )
+
+    late_filter = Q(deadline__lt=as_of) & (
+        Q(progress_rate__lt=100) | Q(progress_rate__isnull=True)
+    )
+    blocked_filter = Q()
+    for term in BLOCKED_OBSERVATION_TERMS:
+        blocked_filter |= Q(observations__icontains=term)
+
+    flagged_items = items.filter(late_filter | blocked_filter).order_by(
+        "action_plan__department__code",
+        "deadline",
+        "action_plan__plan_type",
+        "order",
+        "id",
+    )
+
+    metrics = []
+    for item in flagged_items:
+        is_late = (
+            item.deadline is not None
+            and item.deadline < as_of
+            and (item.progress_rate is None or item.progress_rate < Decimal("100"))
+        )
+        is_blocked = any(
+            term.casefold() in item.observations.casefold()
+            for term in BLOCKED_OBSERVATION_TERMS
+        )
+        if is_late and is_blocked:
+            reason = "late_and_blocked"
+        elif is_late:
+            reason = "late"
+        else:
+            reason = "blocked"
+        metrics.append(
+            LateOrBlockedAction(
+                action_item=item,
+                department=item.action_plan.department,
+                reason=reason,
             )
         )
     return tuple(metrics)

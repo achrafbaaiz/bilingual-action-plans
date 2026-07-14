@@ -2,12 +2,14 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 
 from apps.actionplans.models import ActionItem, ActionPlan, PlanYear
 from apps.dashboard.metrics import (
     actions_by_status,
     completion_by_department,
     completion_by_year,
+    late_or_blocked_actions,
 )
 from apps.departments.models import Department
 
@@ -258,3 +260,142 @@ class ActionsByStatusTests(TestCase):
         submitted = self.metric_by_status(metrics, ActionPlan.Status.SUBMITTED)
         self.assertEqual(submitted.plan_count, 1)
         self.assertEqual(submitted.action_count, 1)
+
+
+class LateOrBlockedActionsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.general = Department.objects.create(
+            code=Department.Code.GENERAL,
+            name_fr="Direction generale",
+            name_ar="المديرية العامة",
+        )
+        cls.planning = Department.objects.create(
+            code=Department.Code.PLANNING,
+            name_fr="Direction planification",
+            name_ar="مديرية التخطيط",
+        )
+        cls.plan_year = PlanYear.objects.create(current_year=2026)
+        cls.general_plan = ActionPlan.objects.create(
+            plan_year=cls.plan_year,
+            department=cls.general,
+            plan_type=ActionPlan.PlanType.ADVANCEMENT,
+        )
+        cls.planning_plan = ActionPlan.objects.create(
+            plan_year=cls.plan_year,
+            department=cls.planning,
+            plan_type=ActionPlan.PlanType.ADVANCEMENT,
+        )
+        cls.archived_plan = ActionPlan.objects.create(
+            plan_year=cls.plan_year,
+            department=cls.general,
+            plan_type=ActionPlan.PlanType.PROJECT,
+            status=ActionPlan.Status.ARCHIVED,
+        )
+        cls.late_item = ActionItem.objects.create(
+            action_plan=cls.general_plan,
+            order=1,
+            objective="Late",
+            measure="Late",
+            progress_rate=50,
+            deadline=timezone.datetime(2026, 6, 30).date(),
+        )
+        cls.blocked_item = ActionItem.objects.create(
+            action_plan=cls.general_plan,
+            order=2,
+            objective="Blocked",
+            measure="Blocked",
+            progress_rate=100,
+            observations="Execution blocked by dependency.",
+            deadline=timezone.datetime(2026, 8, 1).date(),
+        )
+        cls.other_department_item = ActionItem.objects.create(
+            action_plan=cls.planning_plan,
+            order=1,
+            objective="Planning late",
+            measure="Planning late",
+            progress_rate=10,
+            deadline=timezone.datetime(2026, 6, 15).date(),
+        )
+        cls.complete_past_item = ActionItem.objects.create(
+            action_plan=cls.general_plan,
+            order=3,
+            objective="Done",
+            measure="Done",
+            progress_rate=100,
+            deadline=timezone.datetime(2026, 6, 1).date(),
+        )
+        cls.archived_late_item = ActionItem.objects.create(
+            action_plan=cls.archived_plan,
+            order=1,
+            objective="Archived late",
+            measure="Archived late",
+            progress_rate=0,
+            deadline=timezone.datetime(2026, 6, 1).date(),
+        )
+
+    def make_user(self, **kwargs):
+        return get_user_model().objects.create_user(
+            username=kwargs.pop("username"),
+            password="password",
+            **kwargs,
+        )
+
+    def test_admin_sees_late_or_blocked_actions(self):
+        admin = self.make_user(
+            username="late-admin",
+            role=get_user_model().Role.ADMIN,
+        )
+
+        metrics = late_or_blocked_actions(
+            plan_year=self.plan_year,
+            actor=admin,
+            as_of=timezone.datetime(2026, 7, 14).date(),
+        )
+
+        self.assertEqual(
+            [metric.action_item for metric in metrics],
+            [self.late_item, self.blocked_item, self.other_department_item],
+        )
+        self.assertEqual([metric.reason for metric in metrics], ["late", "blocked", "late"])
+
+    def test_contributor_only_sees_department_late_or_blocked_actions(self):
+        contributor = self.make_user(
+            username="late-contributor",
+            role=get_user_model().Role.CONTRIBUTOR,
+            department=self.general,
+        )
+
+        metrics = late_or_blocked_actions(
+            plan_year=self.plan_year,
+            actor=contributor,
+            as_of=timezone.datetime(2026, 7, 14).date(),
+        )
+
+        self.assertEqual(
+            [metric.action_item for metric in metrics],
+            [self.late_item, self.blocked_item],
+        )
+
+    def test_arabic_blocker_observation_is_flagged(self):
+        admin = self.make_user(
+            username="arabic-late-admin",
+            role=get_user_model().Role.ADMIN,
+        )
+        blocked_item = ActionItem.objects.create(
+            action_plan=self.general_plan,
+            order=4,
+            objective="Arabic blocker",
+            measure="Arabic blocker",
+            progress_rate=25,
+            observations="النشاط متعثر بسبب الاعتماد الخارجي.",
+            deadline=timezone.datetime(2026, 8, 1).date(),
+        )
+
+        metrics = late_or_blocked_actions(
+            plan_year=self.plan_year,
+            actor=admin,
+            as_of=timezone.datetime(2026, 7, 14).date(),
+        )
+
+        self.assertIn(blocked_item, [metric.action_item for metric in metrics])
