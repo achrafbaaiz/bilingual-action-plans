@@ -40,6 +40,10 @@ class ParsedSheet:
     rows: tuple[ImportedActionRow, ...]
 
 
+class MissingWorkbookHeaderError(ValueError):
+    pass
+
+
 def parse_sheet(path: Path | str, language: str, sheet_name: str) -> ParsedSheet:
     mapping = get_sheet_mapping(language, sheet_name)
     workbook = load_workbook(path, data_only=False)
@@ -78,6 +82,14 @@ def read_header_indexes(sheet, mapping: SheetMapping) -> dict[str, int]:
     for cell in sheet[mapping.header_row]:
         if cell.value in mapping.headers:
             indexes[cell.value] = cell.column
+    missing_headers = [
+        header for header in mapping.required_headers if header not in indexes
+    ]
+    if missing_headers:
+        raise MissingWorkbookHeaderError(
+            f"Missing required headers on {mapping.sheet_name}: "
+            + ", ".join(missing_headers)
+        )
     return indexes
 
 
