@@ -3,6 +3,7 @@
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import render
+from django.utils import translation
 
 from apps.actionplans.models import PlanYear
 from apps.departments.models import Department
@@ -56,17 +57,17 @@ def printable_action_plans(request):
     if mode not in {"fr", "ar", "bilingual"}:
         mode = "fr"
     items = action_items_for_report(filters=filters, actor=request.user)
-    return render(
-        request,
-        "reports/action_plans_print.html",
-        {
-            "filters": filters,
-            "items": items,
-            "mode": mode,
-            "is_bilingual": mode == "bilingual",
-            "is_arabic": mode == "ar",
-        },
-    )
+    context = {
+        "filters": filters,
+        "items": items,
+        "mode": mode,
+        "is_bilingual": mode == "bilingual",
+        "is_arabic": mode == "ar",
+    }
+    if mode in {"fr", "ar"}:
+        with translation.override(mode):
+            return render(request, "reports/action_plans_print.html", context)
+    return render(request, "reports/action_plans_print.html", context)
 
 
 def _report_filters(request) -> ReportFilters:

@@ -49,6 +49,23 @@ class LanguageSwitcherTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertNotEqual(response["Location"], "https://example.com/phishing")
 
+    def test_language_cookie_persists_on_next_request(self):
+        response = self.client.post(
+            reverse("set_language"),
+            {
+                "language": "ar",
+                "next": "/",
+            },
+        )
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = response.cookies[
+            settings.LANGUAGE_COOKIE_NAME
+        ].value
+
+        follow_up = self.client.get(reverse("dashboard:index"))
+
+        self.assertContains(follow_up, 'lang="ar"')
+        self.assertContains(follow_up, 'dir="rtl"')
+
 
 class LanguageSwitcherTemplateTests(SimpleTestCase):
     def test_language_switcher_renders_post_form(self):
