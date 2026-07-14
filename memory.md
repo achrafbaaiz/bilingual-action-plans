@@ -5,7 +5,7 @@
 - Path: `/home/achraf/Stage/bilingual-action-plans`
 - Branch: `main`
 - Remote: `https://github.com/achrafbaaiz/bilingual-action-plans.git`
-- Latest completed task commit: `803f7a2 Add AI provider abstraction`
+- Latest completed task commit: `4b7abf4 Configure PostgreSQL for production`
 - Latest support fix commit: `0062436 Create action plans from action item admin`
 
 ## Product
@@ -53,15 +53,15 @@ Production:
 
 ## Implemented Scope
 
-Completed through GitHub project task 50 locally.
+Completed through GitHub project task 58 locally.
 
 Last Done task:
 
-- 50. `[M9] Add AI provider abstraction`
+- 58. `[M10] Configure PostgreSQL for production`
 
 Next Todo task:
 
-- 51. `[M9] Keep API keys out of source code`
+- All GitHub project items are Done.
 
 ## Key Implemented Features
 
@@ -111,6 +111,13 @@ Next Todo task:
   - Grounded automatic report summary proposal service.
   - Human review model and services for accepting or rejecting AI proposals.
   - Provider abstraction with disabled and fake providers.
+  - API key and prompt redaction safeguards.
+- Deployment and production readiness:
+  - Deployment runbook in `docs/deployment.md`.
+  - Production security hardening with HSTS, secure cookies, SSL redirect, and
+    strict frame/referrer settings.
+  - PostgreSQL production settings with connection health checks.
+  - CI PostgreSQL service job for production-settings migrations and tests.
 - French and Arabic gettext catalogs and compiled `.mo` files.
 - POST-based language switcher.
 - Base dashboard layout with `lang` and `dir` document attributes.
@@ -189,7 +196,7 @@ Completed tasks 41-45:
 
 ## M9 AI-Assisted Generation
 
-Completed tasks 46-50:
+Completed tasks 46-51:
 
 - Provider-neutral prompt templates at version `2026.07.v1`.
 - Draft action-plan generation returns editable proposals and validates fake
@@ -199,6 +206,23 @@ Completed tasks 46-50:
   reviewed, accepted, and rejected payloads are separate.
 - Provider abstraction includes disabled and fake providers. Real providers are
   not connected yet.
+- AI credentials are environment-only. Prompt, token, authorization, and
+  API-key-like log fields are redacted.
+
+## M10 Testing And Deployment
+
+Completed tasks 52-58:
+
+- Additional reusable domain test factories and service regression tests.
+- Expanded Excel import tests for French/Arabic fixtures, missing headers,
+  malformed values, dry-run rollback, and validation rollback.
+- Permission matrix tests for report/export access by role and department.
+- Translation and RTL tests for language persistence, Arabic print reports, and
+  localized validation messages.
+- Deployment documentation covering release steps, backups, restore, rollback,
+  smoke checks, monitoring, and Supabase/PostgreSQL notes.
+- Production hardening for Django deployment checks.
+- PostgreSQL production configuration and CI verification.
 
 ## Tests
 
@@ -213,20 +237,21 @@ git diff --check
 
 Result:
 
-- 171 tests passed.
+- 194 tests passed.
 - Django system check passed.
 - No missing migrations.
 - Whitespace check passed.
+- Production deploy check passed with `config.settings.prod`.
 - `compilemessages` could not run because system `msgfmt` is not installed;
   the French and Arabic `.mo` files were compiled with a small in-place Python
   compiler for these simple catalogs.
 
 ## Notes For Next Work
 
-- Continue from task 51.
-- Commit each task separately.
-- Mark each GitHub project item Done after verification.
-- Push after task batches when requested.
+- The GitHub project backlog is complete.
+- Future work should be treated as polish, UI improvement, real AI-provider
+  integration, or deployment support rather than backlog completion.
+- Keep using separate commits and update this file after meaningful milestones.
 
 ## Local Demo Data
 
