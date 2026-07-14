@@ -15,6 +15,14 @@ class DepartmentCompletion:
     average_completion: Decimal | None
 
 
+@dataclass(frozen=True)
+class YearCompletion:
+    calendar_year: int
+    plan_type: str
+    action_count: int
+    average_completion: Decimal | None
+
+
 def completion_by_department(*, plan_year: PlanYear, actor) -> tuple[DepartmentCompletion, ...]:
     plans = scope_queryset_to_user(
         ActionPlan.objects.filter(plan_year=plan_year),
@@ -45,6 +53,44 @@ def completion_by_department(*, plan_year: PlanYear, actor) -> tuple[DepartmentC
             DepartmentCompletion(
                 department=department,
                 action_count=len(department_items),
+                average_completion=average,
+            )
+        )
+    return tuple(metrics)
+
+
+def completion_by_year(
+    *,
+    plan_year: PlanYear,
+    actor,
+    department: Department | None = None,
+) -> tuple[YearCompletion, ...]:
+    plans = scope_queryset_to_user(
+        ActionPlan.objects.filter(plan_year=plan_year),
+        actor,
+    )
+    if department is not None:
+        plans = plans.filter(department=department)
+
+    metrics = []
+    plan_types = [
+        (ActionPlan.PlanType.BILAN, plan_year.previous_year),
+        (ActionPlan.PlanType.ADVANCEMENT, plan_year.current_year),
+        (ActionPlan.PlanType.PROJECT, plan_year.next_year),
+    ]
+    for plan_type, calendar_year in plan_types:
+        items = ActionItem.objects.filter(
+            action_plan__in=plans.filter(plan_type=plan_type),
+        )
+        progress_values = [Decimal(item.progress_rate or 0) for item in items]
+        average = None
+        if progress_values:
+            average = sum(progress_values, Decimal("0")) / Decimal(len(progress_values))
+        metrics.append(
+            YearCompletion(
+                calendar_year=calendar_year,
+                plan_type=plan_type,
+                action_count=len(progress_values),
                 average_completion=average,
             )
         )
