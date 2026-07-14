@@ -46,6 +46,7 @@ def parse_sheet(path: Path | str, language: str, sheet_name: str) -> ParsedSheet
     sheet = workbook[mapping.sheet_name]
     header_indexes = read_header_indexes(sheet, mapping)
     rows = []
+    last_objective = ""
 
     for row_number in range(mapping.first_data_row, sheet.max_row + 1):
         row_values = {
@@ -56,8 +57,12 @@ def parse_sheet(path: Path | str, language: str, sheet_name: str) -> ParsedSheet
         }
         if is_ignored_row(row_values):
             continue
+        if not row_values["objective"] and row_values["measure"] and last_objective:
+            row_values["objective"] = last_objective
         if not any(row_values.values()):
             continue
+        if row_values["objective"]:
+            last_objective = text_value(row_values["objective"])
         rows.append(build_imported_row(mapping, row_number, row_values))
 
     return ParsedSheet(
