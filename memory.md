@@ -5,8 +5,7 @@
 - Path: `/home/achraf/Stage/bilingual-action-plans`
 - Branch: `main`
 - Remote: `https://github.com/achrafbaaiz/bilingual-action-plans.git`
-- Latest pushed commit: `efc971e Restore hard-coded production Postgres config`
-- Local untracked file intentionally left out of commits: `AGENTS.md`
+- Latest local commit: `ad2c5dc Add administration review workflow`
 
 ## Product
 
@@ -47,15 +46,15 @@ Production:
 
 ## Implemented Scope
 
-Completed through GitHub project task 30.
+Completed through GitHub project task 34 locally.
 
 Last Done task:
 
-- 30. `[M5] Validate imported rows and report errors`
+- 34. `[M6] Add administration review workflow`
 
 Next Todo task:
 
-- 31. `[M6] Generate next-year plan from previous and current data`
+- 35. `[M6] Add comments and observations`
 
 ## Key Implemented Features
 
@@ -119,6 +118,17 @@ Importer capabilities:
 - Merged cells and repeated objective carry-forward.
 - Row-level validation errors with row number, field, and message.
 
+## M6 Workflow Work
+
+Completed tasks 31-34:
+
+- Deterministic next-year project plan generation from incomplete previous and
+  current action data.
+- Department-scoped action item create, update, and delete services.
+- Workflow action facade for submit, validate, return, and archive actions.
+- Administration review helpers for listing submitted plans and recording
+  validate/return decisions.
+
 ## Tests
 
 Most recent full verification before push:
@@ -141,8 +151,7 @@ Result:
 
 ## Notes For Next Work
 
-- Continue from task 31.
+- Continue from task 35.
 - Commit each task separately.
 - Mark each GitHub project item Done after verification.
-- Keep `AGENTS.md` untracked unless explicitly requested otherwise.
 - Push after task batches when requested.
