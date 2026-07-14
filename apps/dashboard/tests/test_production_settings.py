@@ -40,6 +40,8 @@ class ProductionSettingsTests(SimpleTestCase):
                     "print(database['USER']); "
                     "print(database['HOST']); "
                     "print(database.get('OPTIONS', {})); "
+                    "print(database['CONN_MAX_AGE']); "
+                    "print(database['CONN_HEALTH_CHECKS']); "
                     "print(settings.DEBUG); "
                     "print(settings.SESSION_COOKIE_SECURE); "
                     "print(settings.CSRF_COOKIE_SECURE); "
@@ -66,6 +68,8 @@ class ProductionSettingsTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("django.db.backends.postgresql", result.stdout)
         self.assertIn("bilingual_action_plans", result.stdout)
+        self.assertIn("60", result.stdout)
+        self.assertIn("True", result.stdout)
 
     def test_production_settings_accept_postgres_url_variable(self):
         result = self.run_settings_import(

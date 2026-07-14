@@ -33,6 +33,8 @@ def production_database_config():
         "HOST": parsed_url.hostname or "",
         "PORT": parsed_url.port or "",
         "OPTIONS": options,
+        "CONN_MAX_AGE": env.int("POSTGRES_CONN_MAX_AGE", default=60),  # noqa: F405
+        "CONN_HEALTH_CHECKS": True,
     }
 
 DEBUG = False

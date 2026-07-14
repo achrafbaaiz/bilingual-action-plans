@@ -19,6 +19,8 @@ Optional variables:
 - `AI_GENERATION_PROVIDER`: defaults to `disabled`.
 - `AI_PROVIDER_API_KEY`: only set in secret storage when a real provider exists.
 - `AI_PROVIDER_TIMEOUT_SECONDS`: defaults to `30`.
+- `POSTGRES_CONN_MAX_AGE`: persistent connection lifetime in seconds. Defaults
+  to `60`.
 
 Do not commit `.env`, API keys, database passwords, or production host secrets.
 
@@ -51,12 +53,24 @@ connections, prefer the pooler URL in `POSTGRES_URL` and keep `sslmode=require`.
 The settings layer ignores unrelated URL query parameters before handing the
 connection to psycopg.
 
+The application user needs privileges to connect, run migrations, create and
+alter tables, create indexes and constraints, and read/write application data.
+Use a separate owner/admin credential for manual database administration when
+your hosting provider supports it.
+
+Production settings enable Django connection health checks and a default
+`CONN_MAX_AGE` of 60 seconds. If the deployment platform already provides
+aggressive connection pooling, reduce `POSTGRES_CONN_MAX_AGE` or set it to `0`.
+
 Minimum operational expectations:
 
 - Daily automated backups.
 - A tested restore path into a staging database.
 - Restricted database credentials for the application.
 - Migrations run exactly once per release.
+
+CI runs a production-settings job against PostgreSQL 16 to validate migrations
+and the test suite beyond the SQLite development path.
 
 ## Static Files
 
