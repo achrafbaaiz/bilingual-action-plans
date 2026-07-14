@@ -1,0 +1,113 @@
+# Deployment Guide
+
+This project is a Django 5.2 application targeting Python 3.13 and PostgreSQL
+for production. Local development uses SQLite, but production must use
+`config.settings.prod`.
+
+## Required Environment
+
+Set these variables in the deployment platform secret store:
+
+- `DJANGO_SETTINGS_MODULE=config.settings.prod`
+- `DJANGO_SECRET_KEY`: unique deployment secret.
+- `DJANGO_ALLOWED_HOSTS`: comma-separated public host names.
+- `POSTGRES_URL`: PostgreSQL URL. `DATABASE_URL` is accepted as fallback.
+
+Optional variables:
+
+- `DJANGO_CSRF_TRUSTED_ORIGINS`: comma-separated HTTPS origins.
+- `AI_GENERATION_PROVIDER`: defaults to `disabled`.
+- `AI_PROVIDER_API_KEY`: only set in secret storage when a real provider exists.
+- `AI_PROVIDER_TIMEOUT_SECONDS`: defaults to `30`.
+
+Do not commit `.env`, API keys, database passwords, or production host secrets.
+
+## Release Steps
+
+From the deployed source revision:
+
+```bash
+python -m pip install -r requirements.txt
+python manage.py check --deploy
+python manage.py migrate --noinput
+python manage.py collectstatic --noinput
+python manage.py seed_departments
+```
+
+Create the first administrator with:
+
+```bash
+python manage.py createsuperuser
+```
+
+For platforms such as Vercel that separate build and runtime commands, run
+`collectstatic` during build and run `migrate` from a release command or a
+controlled one-off job before sending traffic to the new version.
+
+## Database
+
+Use a managed PostgreSQL database with backups enabled. For Supabase pooled
+connections, prefer the pooler URL in `POSTGRES_URL` and keep `sslmode=require`.
+The settings layer ignores unrelated URL query parameters before handing the
+connection to psycopg.
+
+Minimum operational expectations:
+
+- Daily automated backups.
+- A tested restore path into a staging database.
+- Restricted database credentials for the application.
+- Migrations run exactly once per release.
+
+## Static Files
+
+Static files are collected into `staticfiles/` by `collectstatic`. Configure the
+hosting platform to serve that directory or upload it to the platform's static
+asset mechanism.
+
+## Rollback
+
+If a release fails before migrations, redeploy the previous Git revision.
+
+If a release fails after migrations:
+
+1. Stop new traffic to the failing release.
+2. Redeploy the previous known-good revision.
+3. Restore the latest pre-release database backup when the migration is not
+   backward compatible.
+4. Re-run smoke checks:
+   - `/admin/`
+   - `/`
+   - `/reports/action-plans/print/`
+
+Avoid destructive data migrations unless a backup and rollback plan have been
+tested.
+
+## Smoke Checks
+
+After deployment:
+
+```bash
+python manage.py check --deploy
+python manage.py migrate --check
+```
+
+Then verify in a browser:
+
+- Admin login works.
+- French and Arabic language switching works.
+- Action item creation can auto-create an action plan from year, department,
+  and plan type.
+- Dashboard CSV export downloads.
+- Printable report view renders.
+
+## Monitoring
+
+At minimum, capture:
+
+- Django errors and 500 responses.
+- Database connection errors.
+- Slow requests for report exports.
+- Failed login attempts.
+
+Application-owned AI logs redact prompt and credential fields, but provider
+requests and responses should still be treated as sensitive operational data.

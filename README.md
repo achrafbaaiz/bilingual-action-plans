@@ -74,6 +74,9 @@ python manage.py check
 On Vercel, `POSTGRES_URL` is also supported for Supabase/Postgres
 deployments.
 
+See `docs/deployment.md` for the production release, backup, rollback, and
+smoke-check runbook.
+
 ## Architecture
 
 Project settings and deployment entry points live in `config/`.
