@@ -1,1 +1,52 @@
-"""Report views belong here when they are introduced."""
+"""Report views."""
+
+from django.contrib.auth.decorators import login_required
+from django.http import Http404, HttpResponse
+
+from apps.actionplans.models import PlanYear
+from apps.departments.models import Department
+from apps.reports.data import ReportFilters
+from apps.reports.excel import EXCEL_CONTENT_TYPE, action_plans_workbook
+
+
+@login_required
+def action_plans_excel(request):
+    filters = _report_filters(request)
+    content = action_plans_workbook(
+        filters=filters,
+        actor=request.user,
+        language=request.LANGUAGE_CODE,
+    )
+    response = HttpResponse(content, content_type=EXCEL_CONTENT_TYPE)
+    response["Content-Disposition"] = (
+        f'attachment; filename="action-plans-{filters.plan_year.current_year}.xlsx"'
+    )
+    return response
+
+
+def _report_filters(request) -> ReportFilters:
+    plan_year = _plan_year(request.GET.get("plan_year"))
+    department = _department(request.GET.get("department"))
+    return ReportFilters(plan_year=plan_year, department=department)
+
+
+def _plan_year(plan_year_id: str | None) -> PlanYear:
+    if plan_year_id:
+        try:
+            return PlanYear.objects.get(pk=plan_year_id)
+        except PlanYear.DoesNotExist as exc:
+            raise Http404("Plan year not found.") from exc
+
+    plan_year = PlanYear.objects.order_by("-active", "-current_year").first()
+    if plan_year is None:
+        raise Http404("Plan year not found.")
+    return plan_year
+
+
+def _department(department_id: str | None) -> Department | None:
+    if not department_id:
+        return None
+    try:
+        return Department.objects.get(pk=department_id)
+    except Department.DoesNotExist as exc:
+        raise Http404("Department not found.") from exc
