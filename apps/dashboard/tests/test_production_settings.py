@@ -39,7 +39,16 @@ class ProductionSettingsTests(SimpleTestCase):
                     "print(database['NAME']); "
                     "print(database['USER']); "
                     "print(database['HOST']); "
-                    "print(database.get('OPTIONS', {}))"
+                    "print(database.get('OPTIONS', {})); "
+                    "print(settings.DEBUG); "
+                    "print(settings.SESSION_COOKIE_SECURE); "
+                    "print(settings.CSRF_COOKIE_SECURE); "
+                    "print(settings.SECURE_SSL_REDIRECT); "
+                    "print(settings.SECURE_HSTS_SECONDS); "
+                    "print(settings.SECURE_HSTS_INCLUDE_SUBDOMAINS); "
+                    "print(settings.SECURE_HSTS_PRELOAD); "
+                    "print(settings.X_FRAME_OPTIONS); "
+                    "print(settings.SECURE_REFERRER_POLICY)"
                 ),
             ],
             cwd=BASE_DIR,
@@ -85,3 +94,17 @@ class ProductionSettingsTests(SimpleTestCase):
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("requires POSTGRES_URL or DATABASE_URL to use", result.stderr)
+
+    def test_production_settings_enable_secure_defaults(self):
+        result = self.run_settings_import(
+            postgres_url="postgres://user:pass@localhost:5432/bilingual_action_plans"
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        output_lines = result.stdout.splitlines()
+        self.assertIn("False", output_lines)
+        self.assertGreaterEqual(int(output_lines[-5]), 31536000)
+        self.assertEqual(output_lines[-4], "True")
+        self.assertEqual(output_lines[-3], "True")
+        self.assertEqual(output_lines[-2], "DENY")
+        self.assertEqual(output_lines[-1], "same-origin")
