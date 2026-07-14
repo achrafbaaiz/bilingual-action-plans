@@ -7,6 +7,7 @@ from apps.actionplans.models import PlanYear
 from apps.departments.models import Department
 from apps.reports.data import ReportFilters
 from apps.reports.excel import EXCEL_CONTENT_TYPE, action_plans_workbook
+from apps.reports.pdf import PDF_CONTENT_TYPE, action_plans_pdf
 
 
 @login_required
@@ -20,6 +21,17 @@ def action_plans_excel(request):
     response = HttpResponse(content, content_type=EXCEL_CONTENT_TYPE)
     response["Content-Disposition"] = (
         f'attachment; filename="action-plans-{filters.plan_year.current_year}.xlsx"'
+    )
+    return response
+
+
+@login_required
+def action_plans_pdf_view(request):
+    filters = _report_filters(request)
+    content = action_plans_pdf(filters=filters, actor=request.user)
+    response = HttpResponse(content, content_type=PDF_CONTENT_TYPE)
+    response["Content-Disposition"] = (
+        f'attachment; filename="action-plans-{filters.plan_year.current_year}.pdf"'
     )
     return response
 
