@@ -1,0 +1,171 @@
+"""Workbook parsing into structured import rows."""
+
+from dataclasses import dataclass
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any
+
+from openpyxl import load_workbook
+
+from apps.imports.mapping import SheetMapping, get_sheet_mapping
+
+
+@dataclass(frozen=True)
+class ImportedIndicator:
+    label: str = ""
+    unit: str = ""
+    target_value: Decimal | None = None
+
+
+@dataclass(frozen=True)
+class ImportedActionRow:
+    source_row_number: int
+    plan_type: str
+    objective: str = ""
+    measure: str = ""
+    forecast: str = ""
+    realization: str = ""
+    progress_rate: Decimal | None = None
+    observations: str = ""
+    deadline: date | None = None
+    indicator: ImportedIndicator | None = None
+
+
+@dataclass(frozen=True)
+class ParsedSheet:
+    language: str
+    sheet_name: str
+    plan_type: str
+    rows: tuple[ImportedActionRow, ...]
+
+
+def parse_sheet(path: Path | str, language: str, sheet_name: str) -> ParsedSheet:
+    mapping = get_sheet_mapping(language, sheet_name)
+    workbook = load_workbook(path, data_only=False)
+    sheet = workbook[mapping.sheet_name]
+    header_indexes = read_header_indexes(sheet, mapping)
+    rows = []
+
+    for row_number in range(mapping.first_data_row, sheet.max_row + 1):
+        row_values = {
+            column.target: normalize_cell(
+                merged_cell_value(sheet, row_number, header_indexes[column.header])
+            )
+            for column in mapping.columns
+        }
+        if is_ignored_row(row_values):
+            continue
+        if not any(row_values.values()):
+            continue
+        rows.append(build_imported_row(mapping, row_number, row_values))
+
+    return ParsedSheet(
+        language=language,
+        sheet_name=mapping.sheet_name,
+        plan_type=mapping.plan_type,
+        rows=tuple(rows),
+    )
+
+
+def read_header_indexes(sheet, mapping: SheetMapping) -> dict[str, int]:
+    indexes = {}
+    for cell in sheet[mapping.header_row]:
+        if cell.value in mapping.headers:
+            indexes[cell.value] = cell.column
+    return indexes
+
+
+def build_imported_row(
+    mapping: SheetMapping,
+    row_number: int,
+    row_values: dict[str, Any],
+) -> ImportedActionRow:
+    indicator_label = text_value(row_values["indicator.label"])
+    indicator = None
+    if indicator_label:
+        indicator = ImportedIndicator(
+            label=indicator_label,
+            unit=text_value(row_values["indicator.unit"]),
+            target_value=decimal_value(row_values["indicator.target_value"]),
+        )
+
+    return ImportedActionRow(
+        source_row_number=row_number,
+        plan_type=mapping.plan_type,
+        objective=text_value(row_values["objective"]),
+        measure=text_value(row_values["measure"]),
+        forecast=text_value(row_values["forecast"]),
+        realization=text_value(row_values["realization"]),
+        progress_rate=percentage_value(row_values["progress_rate"]),
+        observations=text_value(row_values["observations"]),
+        deadline=date_value(row_values["deadline"]),
+        indicator=indicator,
+    )
+
+
+def merged_cell_value(sheet, row_number: int, column_number: int):
+    cell = sheet.cell(row=row_number, column=column_number)
+    if cell.value is not None:
+        return cell.value
+
+    for merged_range in sheet.merged_cells.ranges:
+        if cell.coordinate in merged_range:
+            return sheet.cell(
+                row=merged_range.min_row,
+                column=merged_range.min_col,
+            ).value
+    return None
+
+
+def normalize_cell(value):
+    if isinstance(value, str):
+        return value.strip()
+    return value
+
+
+def text_value(value) -> str:
+    if value is None:
+        return ""
+    return str(value).strip()
+
+
+def decimal_value(value) -> Decimal | None:
+    if value in (None, ""):
+        return None
+    try:
+        return Decimal(str(value).strip())
+    except InvalidOperation:
+        return None
+
+
+def percentage_value(value) -> Decimal | None:
+    if value in (None, ""):
+        return None
+    if isinstance(value, (int, float, Decimal)):
+        decimal = Decimal(str(value))
+        return decimal * 100 if decimal <= 1 else decimal
+    text = str(value).strip().replace("%", "")
+    try:
+        return Decimal(text)
+    except InvalidOperation:
+        return None
+
+
+def date_value(value) -> date | None:
+    if value in (None, ""):
+        return None
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    try:
+        return date.fromisoformat(str(value).strip())
+    except ValueError:
+        return None
+
+
+def is_ignored_row(row_values: dict[str, Any]) -> bool:
+    objective = text_value(row_values["objective"]).lower()
+    measure = text_value(row_values["measure"]).lower()
+    return objective.startswith("total") or measure.startswith("total")
