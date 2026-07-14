@@ -860,3 +860,66 @@ msgstr "Saisissez une valeur cible ou atteinte pour l'indicateur."
 
 msgid "Next-year project actions require a KPI."
 msgstr "Les actions du projet de l'annee suivante exigent un indicateur."
+
+msgid "Analysis and exports"
+msgstr "Analyse et exports"
+
+msgid "Generate reports for a planning cycle and department"
+msgstr "Generez des rapports par cycle de planification et par direction"
+
+msgid "All visible departments"
+msgstr "Toutes les directions visibles"
+
+msgid "Apply filters"
+msgstr "Appliquer les filtres"
+
+msgid "Report summary"
+msgstr "Synthese du rapport"
+
+msgid "Actions included"
+msgstr "Actions incluses"
+
+msgid "Tracked budget"
+msgstr "Budget suivi"
+
+msgid "Printable reports"
+msgstr "Rapports imprimables"
+
+msgid "Open a formatted report before printing or saving it"
+msgstr "Ouvrez un rapport mis en forme avant de l'imprimer ou de l'enregistrer"
+
+msgid "French report"
+msgstr "Rapport en francais"
+
+msgid "Printable French version"
+msgstr "Version francaise imprimable"
+
+msgid "Arabic report"
+msgstr "Rapport en arabe"
+
+msgid "Printable right-to-left version"
+msgstr "Version imprimable de droite a gauche"
+
+msgid "Bilingual report"
+msgstr "Rapport bilingue"
+
+msgid "French and Arabic side by side"
+msgstr "Francais et arabe cote a cote"
+
+msgid "Download data"
+msgstr "Telecharger les donnees"
+
+msgid "Export the selected reporting scope"
+msgstr "Exportez le perimetre de rapport selectionne"
+
+msgid "PDF document"
+msgstr "Document PDF"
+
+msgid "Bilingual text"
+msgstr "Texte bilingue"
+
+msgid "Back to reports"
+msgstr "Retour aux rapports"
+
+msgid "Create a planning cycle before generating reports."
+msgstr "Creez un cycle de planification avant de generer des rapports."

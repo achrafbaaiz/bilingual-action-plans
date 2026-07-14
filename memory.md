@@ -73,6 +73,8 @@ Visible routes:
 - `/actions/audit/` provides the scoped audit history.
 - `/actions/notifications/` provides in-app workflow notifications.
 - `/imports/` validates and imports French or Arabic Excel worksheets.
+- `/reports/` provides the scoped report center with planning-cycle and
+  department filters plus print and download options.
 - `/dashboard/export.csv` downloads a login-protected dashboard CSV summary.
 - `/reports/action-plans.xlsx` downloads scoped action plans as Excel.
 - `/reports/action-plans.pdf` downloads a simple scoped PDF report.
@@ -278,14 +280,14 @@ git diff --check
 
 Result:
 
-- 203 tests passed after the institutional platform upgrade.
+- 209 tests passed after the navigation and report-center upgrade.
 - Django system check passed.
 - No missing migrations.
 - Whitespace check passed.
 - Production deploy check passed with `config.settings.prod`.
-- `compilemessages` could not run because system `msgfmt` is not installed;
-  the French and Arabic `.mo` files were compiled with a small in-place Python
-  compiler for these simple catalogs.
+- `compilemessages` cannot run because system `msgfmt` is not installed;
+  `scripts/compile_messages.py` compiles the French and Arabic catalogs without
+  that system dependency.
 
 ## Notes For Next Work
 

@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import translation
@@ -42,4 +43,37 @@ class InterfaceTranslationTests(TestCase):
             self.assertEqual(gettext("Accounts"), "الحسابات")
             self.assertEqual(gettext("Reports"), "التقارير")
             self.assertEqual(gettext("AI generation"), "التوليد بالذكاء الاصطناعي")
-from django.contrib.auth import get_user_model
+
+    def test_sidebar_uses_logo_and_marks_dashboard_active(self):
+        response = self.client.get(reverse("dashboard:index"))
+
+        self.assertContains(response, 'src="/static/images/inau_logo.png"')
+        self.assertContains(
+            response,
+            'href="/" class="is-active" aria-current="page"',
+        )
+
+    def test_login_uses_institution_logo(self):
+        self.client.logout()
+
+        response = self.client.get(reverse("accounts:login"))
+
+        self.assertContains(response, 'src="/static/images/inau_logo.png"')
+
+    def test_sidebar_marks_nested_action_sections_active(self):
+        actions = self.client.get(reverse("actionplans:action-list"))
+        approvals = self.client.get(reverse("actionplans:approval-queue"))
+        audit = self.client.get(reverse("actionplans:audit-log"))
+
+        self.assertContains(
+            actions,
+            'href="/actions/" class="is-active" aria-current="page"',
+        )
+        self.assertContains(
+            approvals,
+            'href="/actions/approvals/" class="is-active" aria-current="page"',
+        )
+        self.assertContains(
+            audit,
+            'href="/actions/audit/" class="is-active" aria-current="page"',
+        )

@@ -12,6 +12,7 @@
     <header class="report-header">
       <p>{% trans "Planning cycle" %}: {{ filters.plan_year.current_year }}</p>
       <h1>{% trans "Action plan report" %}</h1>
+      <a class="print-control" href="{% url 'reports:index' %}?plan_year={{ filters.plan_year.pk }}{% if filters.department %}&amp;department={{ filters.department.pk }}{% endif %}">{% trans "Back to reports" %}</a>
       <button class="print-control" type="button" onclick="window.print()">{% trans "Print" %}</button>
     </header>
 

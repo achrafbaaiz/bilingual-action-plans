@@ -79,6 +79,11 @@ operational interface. Approval requests notify the Secretariat General, and
 creates, edits, submissions, returns, validations, approvals, and rejections
 are written to the audit history.
 
+The sidebar uses the institution logo and keeps the current workspace visibly
+selected. The **Reports** entry opens `/reports/`, where users select a planning
+cycle and visible department before opening a French, Arabic, or bilingual
+print report or downloading Excel, PDF, and text exports.
+
 ## Verification
 
 Run the baseline checks before committing:

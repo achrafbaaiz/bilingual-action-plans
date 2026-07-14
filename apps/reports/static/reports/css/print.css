@@ -27,6 +27,7 @@ body {
 
 .report-header h1 {
   margin: 0;
+  margin-inline-end: auto;
   font-size: 1.75rem;
 }
 
@@ -36,7 +37,9 @@ body {
 }
 
 .print-control {
-  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 2.5rem;
   padding: 0 0.875rem;
   border: 1px solid #1d4ed8;
@@ -44,6 +47,7 @@ body {
   background: #1d4ed8;
   color: #ffffff;
   font-weight: 600;
+  text-decoration: none;
 }
 
 .report-table {

@@ -14,17 +14,16 @@
     <div class="app-shell">
       <aside class="sidebar">
         <a class="brand" href="{% url 'dashboard:index' %}">
-          <span class="brand__mark">SI</span>
-          <span><strong>{% trans "Institutional monitoring" %}</strong><small>{% trans "Action plans" %}</small></span>
+          <img class="brand__logo" src="{% static 'images/inau_logo.png' %}" alt="{% trans 'Institutional monitoring' %}">
         </a>
         <nav class="main-nav" aria-label="{% trans 'Main navigation' %}">
-          <a href="{% url 'dashboard:index' %}">{% trans "Dashboard" %}</a>
-          <a href="{% url 'actionplans:action-list' %}">{% trans "Actions" %}</a>
-          <a href="{% url 'actionplans:approval-queue' %}">{% trans "Approvals" %}</a>
-          <a href="{% url 'actionplans:audit-log' %}">{% trans "Audit history" %}</a>
-          {% if request.user.is_application_admin or request.user.role == 'DIRECTION_MANAGER' %}<a href="{% url 'imports:workbook-import' %}">{% trans "Excel import" %}</a>{% endif %}
-          <a href="{% url 'reports:action-plans-print' %}">{% trans "Reports" %}</a>
-          {% if request.user.is_staff %}<a href="{% url 'admin:index' %}">{% trans "Administration" %}</a>{% endif %}
+          <a href="{% url 'dashboard:index' %}"{% if active_navigation == 'dashboard' %} class="is-active" aria-current="page"{% endif %}>{% trans "Dashboard" %}</a>
+          <a href="{% url 'actionplans:action-list' %}"{% if active_navigation == 'actions' %} class="is-active" aria-current="page"{% endif %}>{% trans "Actions" %}</a>
+          <a href="{% url 'actionplans:approval-queue' %}"{% if active_navigation == 'approvals' %} class="is-active" aria-current="page"{% endif %}>{% trans "Approvals" %}</a>
+          <a href="{% url 'actionplans:audit-log' %}"{% if active_navigation == 'audit' %} class="is-active" aria-current="page"{% endif %}>{% trans "Audit history" %}</a>
+          {% if request.user.is_application_admin or request.user.role == 'DIRECTION_MANAGER' %}<a href="{% url 'imports:workbook-import' %}"{% if active_navigation == 'imports' %} class="is-active" aria-current="page"{% endif %}>{% trans "Excel import" %}</a>{% endif %}
+          <a href="{% url 'reports:index' %}"{% if active_navigation == 'reports' %} class="is-active" aria-current="page"{% endif %}>{% trans "Reports" %}</a>
+          {% if request.user.is_staff %}<a href="{% url 'admin:index' %}"{% if active_navigation == 'admin' %} class="is-active" aria-current="page"{% endif %}>{% trans "Administration" %}</a>{% endif %}
         </nav>
         <div class="sidebar__footer">
           <span class="user-name">{{ request.user.get_full_name|default:request.user.username }}</span>

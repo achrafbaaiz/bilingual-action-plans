@@ -860,3 +860,66 @@ msgstr "أدخل قيمة مستهدفة أو محققة للمؤشر."
 
 msgid "Next-year project actions require a KPI."
 msgstr "تتطلب إجراءات مشروع السنة المقبلة مؤشرا."
+
+msgid "Analysis and exports"
+msgstr "التحليل والتصدير"
+
+msgid "Generate reports for a planning cycle and department"
+msgstr "أنشئ تقارير حسب دورة التخطيط والمديرية"
+
+msgid "All visible departments"
+msgstr "جميع المديريات المتاحة"
+
+msgid "Apply filters"
+msgstr "تطبيق التصفية"
+
+msgid "Report summary"
+msgstr "ملخص التقرير"
+
+msgid "Actions included"
+msgstr "الإجراءات المشمولة"
+
+msgid "Tracked budget"
+msgstr "الميزانية المتتبعة"
+
+msgid "Printable reports"
+msgstr "تقارير قابلة للطباعة"
+
+msgid "Open a formatted report before printing or saving it"
+msgstr "افتح تقريرا منسقا قبل طباعته أو حفظه"
+
+msgid "French report"
+msgstr "تقرير بالفرنسية"
+
+msgid "Printable French version"
+msgstr "نسخة فرنسية قابلة للطباعة"
+
+msgid "Arabic report"
+msgstr "تقرير بالعربية"
+
+msgid "Printable right-to-left version"
+msgstr "نسخة قابلة للطباعة من اليمين إلى اليسار"
+
+msgid "Bilingual report"
+msgstr "تقرير ثنائي اللغة"
+
+msgid "French and Arabic side by side"
+msgstr "الفرنسية والعربية جنبا إلى جنب"
+
+msgid "Download data"
+msgstr "تنزيل البيانات"
+
+msgid "Export the selected reporting scope"
+msgstr "تصدير نطاق التقرير المحدد"
+
+msgid "PDF document"
+msgstr "وثيقة PDF"
+
+msgid "Bilingual text"
+msgstr "نص ثنائي اللغة"
+
+msgid "Back to reports"
+msgstr "العودة إلى التقارير"
+
+msgid "Create a planning cycle before generating reports."
+msgstr "أنشئ دورة تخطيط قبل إنشاء التقارير."

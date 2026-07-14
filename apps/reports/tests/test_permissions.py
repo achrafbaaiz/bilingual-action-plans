@@ -54,6 +54,7 @@ class ReportPermissionMatrixTests(TestCase):
 
     def test_anonymous_users_cannot_download_or_print_reports(self):
         for url_name in [
+            "reports:index",
             "reports:action-plans-excel",
             "reports:action-plans-pdf",
             "reports:action-plans-bilingual",
