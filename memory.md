@@ -5,7 +5,7 @@
 - Path: `/home/achraf/Stage/bilingual-action-plans`
 - Branch: `main`
 - Remote: `https://github.com/achrafbaaiz/bilingual-action-plans.git`
-- Latest local commit: `ad2c5dc Add administration review workflow`
+- Latest local commit: `3eec6c9 Export dashboard summary`
 
 ## Product
 
@@ -31,6 +31,7 @@ python manage.py runserver
 Visible routes:
 
 - `/` renders the basic dashboard shell.
+- `/dashboard/export.csv` downloads a login-protected dashboard CSV summary.
 - `/admin/` renders Django admin.
 - `/i18n/setlang/` handles language switching.
 
@@ -46,15 +47,15 @@ Production:
 
 ## Implemented Scope
 
-Completed through GitHub project task 34 locally.
+Completed through GitHub project task 40 locally.
 
 Last Done task:
 
-- 34. `[M6] Add administration review workflow`
+- 40. `[M7] Export dashboard summary`
 
 Next Todo task:
 
-- 35. `[M6] Add comments and observations`
+- 41. Check the GitHub project for the next item.
 
 ## Key Implemented Features
 
@@ -78,8 +79,17 @@ Next Todo task:
   - validate
   - return
   - archive
+- Department-scoped action item editing services.
+- Plan comments and observations workflow with resolvable comments.
 - Submission validation rules for required items, progress, forecasts, and
   indicators.
+- Dashboard metrics:
+  - completion by department
+  - completion by year
+  - actions by workflow status
+  - late or blocked actions
+- CSV dashboard summary export, scoped to the signed-in user's department
+  access.
 - French and Arabic gettext catalogs and compiled `.mo` files.
 - POST-based language switcher.
 - Base dashboard layout with `lang` and `dir` document attributes.
@@ -120,7 +130,7 @@ Importer capabilities:
 
 ## M6 Workflow Work
 
-Completed tasks 31-34:
+Completed tasks 31-35:
 
 - Deterministic next-year project plan generation from incomplete previous and
   current action data.
@@ -128,30 +138,45 @@ Completed tasks 31-34:
 - Workflow action facade for submit, validate, return, and archive actions.
 - Administration review helpers for listing submitted plans and recording
   validate/return decisions.
+- Plan comment helpers for adding, viewing, and resolving observations within
+  department permissions.
+
+## M7 Dashboard Work
+
+Completed tasks 36-40:
+
+- Completion by department.
+- Completion by planning year slice.
+- Actions by workflow status.
+- Late or blocked actions. Late means a past deadline with progress below
+  100%; blocked means the observations field contains a supported blocker term
+  in French, English, or Arabic.
+- Login-protected CSV export at `/dashboard/export.csv`.
 
 ## Tests
 
-Most recent full verification before push:
+Most recent full verification:
 
 ```bash
 .venv/bin/python manage.py test
-.venv/bin/python manage.py makemigrations --check
-DJANGO_SETTINGS_MODULE=config.settings.prod \
-DJANGO_SECRET_KEY=dummy-secret-key \
-DJANGO_ALLOWED_HOSTS=example.com \
-POSTGRES_URL='postgres://user:pass@aws-0-us-east-1.pooler.supabase.com:6543/postgres?sslmode=require&supa=base-pooler.x' \
 .venv/bin/python manage.py check
+.venv/bin/python manage.py makemigrations --check
+git diff --check
 ```
 
 Result:
 
-- 99 tests passed.
+- 133 tests passed.
+- Django system check passed.
 - No missing migrations.
-- Production Supabase-style URL check passed.
+- Whitespace check passed.
+- `compilemessages` could not run because system `msgfmt` is not installed;
+  the French and Arabic `.mo` files were compiled with a small in-place Python
+  compiler for these simple catalogs.
 
 ## Notes For Next Work
 
-- Continue from task 35.
+- Continue from task 41.
 - Commit each task separately.
 - Mark each GitHub project item Done after verification.
 - Push after task batches when requested.
