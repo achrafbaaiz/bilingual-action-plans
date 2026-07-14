@@ -5,7 +5,7 @@
 - Path: `/home/achraf/Stage/bilingual-action-plans`
 - Branch: `main`
 - Remote: `https://github.com/achrafbaaiz/bilingual-action-plans.git`
-- Latest local commit: `3eec6c9 Export dashboard summary`
+- Latest local commit: `803f7a2 Add AI provider abstraction`
 
 ## Product
 
@@ -32,6 +32,11 @@ Visible routes:
 
 - `/` renders the basic dashboard shell.
 - `/dashboard/export.csv` downloads a login-protected dashboard CSV summary.
+- `/reports/action-plans.xlsx` downloads scoped action plans as Excel.
+- `/reports/action-plans.pdf` downloads a simple scoped PDF report.
+- `/reports/action-plans-bilingual.txt` downloads bilingual report text.
+- `/reports/action-plans/print/` renders a browser print report with `mode`
+  values `fr`, `ar`, or `bilingual`.
 - `/admin/` renders Django admin.
 - `/i18n/setlang/` handles language switching.
 
@@ -47,15 +52,15 @@ Production:
 
 ## Implemented Scope
 
-Completed through GitHub project task 40 locally.
+Completed through GitHub project task 50 locally.
 
 Last Done task:
 
-- 40. `[M7] Export dashboard summary`
+- 50. `[M9] Add AI provider abstraction`
 
 Next Todo task:
 
-- 41. Check the GitHub project for the next item.
+- 51. `[M9] Keep API keys out of source code`
 
 ## Key Implemented Features
 
@@ -90,6 +95,17 @@ Next Todo task:
   - late or blocked actions
 - CSV dashboard summary export, scoped to the signed-in user's department
   access.
+- Report exports:
+  - Excel action-plan workbooks with one sheet per plan type.
+  - Simple PDF action-plan reports.
+  - Bilingual text reports with explicit missing-translation markers.
+  - Browser print report views with French, Arabic, and bilingual modes.
+- AI-assisted generation infrastructure:
+  - Versioned prompt templates for draft action items and summaries.
+  - Draft action-plan proposal service that does not save official records.
+  - Grounded automatic report summary proposal service.
+  - Human review model and services for accepting or rejecting AI proposals.
+  - Provider abstraction with disabled and fake providers.
 - French and Arabic gettext catalogs and compiled `.mo` files.
 - POST-based language switcher.
 - Base dashboard layout with `lang` and `dir` document attributes.
@@ -153,6 +169,32 @@ Completed tasks 36-40:
   in French, English, or Arabic.
 - Login-protected CSV export at `/dashboard/export.csv`.
 
+## M8 Reports And Exports
+
+Completed tasks 41-45:
+
+- Excel export at `/reports/action-plans.xlsx` using `openpyxl`.
+- PDF export at `/reports/action-plans.pdf` using a dependency-free minimal
+  PDF writer; richer Arabic layout is handled by the print view.
+- Bilingual text export at `/reports/action-plans-bilingual.txt`.
+- Export formatting preserves French accents, Arabic worksheet direction,
+  spreadsheet-native dates and percentages, and safe text escaping for
+  formula-like cell values.
+- Printable HTML report at `/reports/action-plans/print/`.
+
+## M9 AI-Assisted Generation
+
+Completed tasks 46-50:
+
+- Provider-neutral prompt templates at version `2026.07.v1`.
+- Draft action-plan generation returns editable proposals and validates fake
+  provider output before use.
+- Automatic report summaries are grounded in scoped dashboard metrics.
+- AI output review is audited through `AIGenerationProposal`; generated,
+  reviewed, accepted, and rejected payloads are separate.
+- Provider abstraction includes disabled and fake providers. Real providers are
+  not connected yet.
+
 ## Tests
 
 Most recent full verification:
@@ -166,7 +208,7 @@ git diff --check
 
 Result:
 
-- 133 tests passed.
+- 166 tests passed.
 - Django system check passed.
 - No missing migrations.
 - Whitespace check passed.
@@ -176,7 +218,7 @@ Result:
 
 ## Notes For Next Work
 
-- Continue from task 41.
+- Continue from task 51.
 - Commit each task separately.
 - Mark each GitHub project item Done after verification.
 - Push after task batches when requested.
