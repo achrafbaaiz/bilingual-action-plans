@@ -332,3 +332,30 @@ class Indicator(models.Model):
             raise ValidationError(
                 {"text_value": _("Text indicators require a text value.")},
             )
+
+
+class ActionPlanComment(models.Model):
+    action_plan = models.ForeignKey(
+        ActionPlan,
+        verbose_name=_("action plan"),
+        on_delete=models.CASCADE,
+        related_name="comments",
+    )
+    author = models.ForeignKey(
+        "accounts.User",
+        verbose_name=_("author"),
+        on_delete=models.PROTECT,
+        related_name="action_plan_comments",
+    )
+    body = models.TextField(_("comment"))
+    resolved = models.BooleanField(_("resolved"), default=False)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        verbose_name = _("action plan comment")
+        verbose_name_plural = _("action plan comments")
+
+    def __str__(self) -> str:
+        return self.body[:80]
