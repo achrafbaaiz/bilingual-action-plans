@@ -168,11 +168,52 @@ class ActionPlan(models.Model):
 
 
 class ActionItem(models.Model):
+    class TrackingCategory(models.TextChoices):
+        STUDENT_ENROLLMENT = "STUDENT_ENROLLMENT", _("Student enrollment")
+        ACADEMIC_CALENDAR = "ACADEMIC_CALENDAR", _("Academic calendar")
+        PEDAGOGICAL_VALIDATION = "PEDAGOGICAL_VALIDATION", _(
+            "Pedagogical validation"
+        )
+        GRADES = "GRADES", _("Grades and results")
+        RESEARCH_GRANT = "RESEARCH_GRANT", _("Research grant funding")
+        RESEARCH_MILESTONE = "RESEARCH_MILESTONE", _("Research project milestone")
+        PHD_TRACKING = "PHD_TRACKING", _("PhD tracking")
+        PUBLICATION = "PUBLICATION", _("Scientific publication")
+        TRAINEE_REGISTRATION = "TRAINEE_REGISTRATION", _(
+            "Professional trainee registration"
+        )
+        CORPORATE_PARTNERSHIP = "CORPORATE_PARTNERSHIP", _(
+            "Corporate partnership"
+        )
+        PROGRAM_BILLING = "PROGRAM_BILLING", _("Program billing")
+        CONTINUING_PROGRAM = "CONTINUING_PROGRAM", _(
+            "Continuing education program"
+        )
+        BUDGET = "BUDGET", _("Budget consumption")
+        HUMAN_RESOURCES = "HUMAN_RESOURCES", _("Human resources")
+        FACILITIES = "FACILITIES", _("Facility management")
+        ADMINISTRATION = "ADMINISTRATION", _("Administrative tracking")
+        OTHER = "OTHER", _("Other")
+
     action_plan = models.ForeignKey(
         ActionPlan,
         verbose_name=_("action plan"),
         on_delete=models.CASCADE,
         related_name="items",
+    )
+    category = models.CharField(
+        _("tracking category"),
+        max_length=48,
+        choices=TrackingCategory.choices,
+        default=TrackingCategory.OTHER,
+    )
+    responsible = models.ForeignKey(
+        "accounts.User",
+        verbose_name=_("responsible person"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="responsible_action_items",
     )
     order = models.PositiveIntegerField(_("order"), default=1)
     objective = models.TextField(_("objective"))
@@ -194,6 +235,14 @@ class ActionItem(models.Model):
     observations = models.TextField(_("observations"), blank=True)
     description = models.TextField(_("brief description"), blank=True)
     deadline = models.DateField(_("deadline"), null=True, blank=True)
+    budget_amount = models.DecimalField(
+        _("budget amount"),
+        max_digits=14,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+    )
     source_row_number = models.PositiveIntegerField(
         _("source row number"),
         null=True,
@@ -359,3 +408,138 @@ class ActionPlanComment(models.Model):
 
     def __str__(self) -> str:
         return self.body[:80]
+
+
+class ApprovalRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", _("Pending")
+        APPROVED = "APPROVED", _("Approved")
+        REJECTED = "REJECTED", _("Rejected")
+
+    action_item = models.ForeignKey(
+        ActionItem,
+        verbose_name=_("action item"),
+        on_delete=models.CASCADE,
+        related_name="approval_requests",
+    )
+    requested_by = models.ForeignKey(
+        "accounts.User",
+        verbose_name=_("requested by"),
+        on_delete=models.PROTECT,
+        related_name="requested_approvals",
+    )
+    reason = models.TextField(_("approval reason"))
+    status = models.CharField(
+        _("status"),
+        max_length=16,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    reviewed_by = models.ForeignKey(
+        "accounts.User",
+        verbose_name=_("reviewed by"),
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="reviewed_approvals",
+    )
+    review_comment = models.TextField(_("review comment"), blank=True)
+    reviewed_at = models.DateTimeField(_("reviewed at"), null=True, blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["action_item"],
+                condition=models.Q(status="PENDING"),
+                name="actionplans_one_pending_approval_per_item",
+            ),
+        ]
+        verbose_name = _("approval request")
+        verbose_name_plural = _("approval requests")
+
+    def __str__(self) -> str:
+        return f"{self.action_item} - {self.get_status_display()}"
+
+
+class Notification(models.Model):
+    recipient = models.ForeignKey(
+        "accounts.User",
+        verbose_name=_("recipient"),
+        on_delete=models.CASCADE,
+        related_name="notifications",
+    )
+    title = models.CharField(_("title"), max_length=255)
+    body = models.TextField(_("message"))
+    link = models.CharField(_("link"), max_length=500, blank=True)
+    read_at = models.DateTimeField(_("read at"), null=True, blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = _("notification")
+        verbose_name_plural = _("notifications")
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class AuditEvent(models.Model):
+    class EventType(models.TextChoices):
+        CREATED = "CREATED", _("Created")
+        UPDATED = "UPDATED", _("Updated")
+        SUBMITTED = "SUBMITTED", _("Submitted")
+        VALIDATED = "VALIDATED", _("Validated")
+        RETURNED = "RETURNED", _("Returned")
+        APPROVAL_REQUESTED = "APPROVAL_REQUESTED", _("Approval requested")
+        APPROVED = "APPROVED", _("Approved")
+        REJECTED = "REJECTED", _("Rejected")
+
+    actor = models.ForeignKey(
+        "accounts.User",
+        verbose_name=_("actor"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="audit_events",
+    )
+    department = models.ForeignKey(
+        "departments.Department",
+        verbose_name=_("department"),
+        on_delete=models.PROTECT,
+        related_name="audit_events",
+    )
+    action_plan = models.ForeignKey(
+        ActionPlan,
+        verbose_name=_("action plan"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="audit_events",
+    )
+    action_item = models.ForeignKey(
+        ActionItem,
+        verbose_name=_("action item"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="audit_events",
+    )
+    event_type = models.CharField(
+        _("event type"),
+        max_length=32,
+        choices=EventType.choices,
+    )
+    description = models.TextField(_("description"))
+    changes = models.JSONField(_("changes"), default=dict, blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = _("audit event")
+        verbose_name_plural = _("audit events")
+
+    def __str__(self) -> str:
+        return self.description[:100]

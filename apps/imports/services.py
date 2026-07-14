@@ -6,6 +6,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from apps.actionplans.models import ActionItem, ActionPlan, Indicator, PlanYear
+from apps.actionplans.audit import record_audit_event
+from apps.actionplans.models import AuditEvent
 from apps.departments.models import Department
 from apps.imports.parser import ParsedSheet
 from apps.imports.validation import validate_sheet
@@ -24,6 +26,7 @@ def import_parsed_sheet(
     plan_year: PlanYear,
     department: Department,
     dry_run: bool = False,
+    actor=None,
 ) -> ImportResult:
     validation_report = validate_sheet(parsed_sheet)
     if not validation_report.is_valid:
@@ -42,8 +45,16 @@ def import_parsed_sheet(
             department=department,
             plan_type=parsed_sheet.plan_type,
         )
+        if action_plan.status not in {
+            ActionPlan.Status.DRAFT,
+            ActionPlan.Status.RETURNED,
+        }:
+            raise ValidationError(
+                {"plan": "Excel rows can only be imported into draft or returned plans."}
+            )
         created_items = 0
-        for order, row in enumerate(parsed_sheet.rows, start=1):
+        start_order = action_plan.items.count() + 1
+        for order, row in enumerate(parsed_sheet.rows, start=start_order):
             item = ActionItem.objects.create(
                 action_plan=action_plan,
                 order=order,
@@ -63,6 +74,14 @@ def import_parsed_sheet(
                     label=row.indicator.label,
                     unit=row.indicator.unit,
                     target_value=row.indicator.target_value,
+                )
+            if actor is not None:
+                record_audit_event(
+                    actor=actor,
+                    event_type=AuditEvent.EventType.CREATED,
+                    description=f"Action {item} was imported from Excel.",
+                    item=item,
+                    changes={"source_row": row.source_row_number},
                 )
         if dry_run:
             transaction.set_rollback(True)

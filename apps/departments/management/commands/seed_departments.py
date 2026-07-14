@@ -7,6 +7,9 @@ class Command(BaseCommand):
     help = "Create or update the canonical departments."
 
     def handle(self, *args, **options):
+        Department.objects.exclude(
+            code__in=Department.INSTITUTIONAL_CODES,
+        ).update(active=False)
         created = 0
         updated = 0
 

@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -50,6 +51,11 @@ class LanguageSwitcherTests(TestCase):
         self.assertNotEqual(response["Location"], "https://example.com/phishing")
 
     def test_language_cookie_persists_on_next_request(self):
+        user = get_user_model().objects.create_user(
+            username="language-user",
+            password="password",
+        )
+        self.client.force_login(user)
         response = self.client.post(
             reverse("set_language"),
             {

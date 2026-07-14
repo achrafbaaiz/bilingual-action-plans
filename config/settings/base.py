@@ -58,6 +58,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.actionplans.context_processors.application_context",
             ],
         },
     },
@@ -110,6 +111,10 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "dashboard:index"
+LOGOUT_REDIRECT_URL = "accounts:login"
 
 AI_GENERATION_PROVIDER = env("AI_GENERATION_PROVIDER", default="disabled")
 AI_PROVIDER_API_KEY = env("AI_PROVIDER_API_KEY", default="")

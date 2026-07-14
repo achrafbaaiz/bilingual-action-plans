@@ -1,29 +1,46 @@
 {% extends "base.html" %}
 {% load i18n %}
-
-{% block title %}{% trans "Dashboard" %} - {% trans "Yearly action plans" %}{% endblock %}
-
+{% block title %}{% trans "Dashboard" %} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
-  <section class="page-heading">
-    <h1>{% trans "Dashboard" %}</h1>
-    <p>{% trans "Track departmental action plans, workflow status, and yearly progress." %}</p>
-    {% if request.user.is_authenticated %}
-      <a class="button-link" href="{% url 'dashboard:summary-export' %}">{% trans "Export CSV" %}</a>
-    {% endif %}
-  </section>
+  <div class="page-header">
+    <div><p class="eyebrow">{% trans "Real-time overview" %}</p><h1>{% trans "Dashboard" %}</h1>{% if request.user.department %}<p>{{ request.user.department }}</p>{% else %}<p>{% trans "All departments" %}</p>{% endif %}</div>
+    <div class="page-actions">
+      <form method="get" class="inline-filter"><label for="plan-year">{% trans "Planning cycle" %}</label><select id="plan-year" name="plan_year" onchange="this.form.submit()">{% for year in plan_years %}<option value="{{ year.pk }}" {% if year == plan_year %}selected{% endif %}>{{ year.current_year }}</option>{% endfor %}</select></form>
+      {% if plan_year %}<a class="button button--secondary" href="{% url 'dashboard:summary-export' %}?plan_year={{ plan_year.pk }}">{% trans "Export CSV" %}</a>{% endif %}
+    </div>
+  </div>
 
-  <section class="dashboard-grid" aria-label="{% trans 'Dashboard summary' %}">
-    <article class="summary-card">
-      <h2>{% trans "Departments" %}</h2>
-      <p>{% trans "Department plan ownership and permissions are configured." %}</p>
-    </article>
-    <article class="summary-card">
-      <h2>{% trans "Workflow" %}</h2>
-      <p>{% trans "Plans can move through draft, submitted, validated, returned, and archived states." %}</p>
-    </article>
-    <article class="summary-card">
-      <h2>{% trans "Languages" %}</h2>
-      <p>{% trans "French and Arabic interfaces are enabled." %}</p>
-    </article>
-  </section>
+  {% if plan_year %}
+    <section class="kpi-grid" aria-label="{% trans 'Key indicators' %}">
+      <article class="kpi"><span>{% trans "Tracked actions" %}</span><strong>{{ total_actions }}</strong><small>{% trans "current cycle" %}</small></article>
+      <article class="kpi"><span>{% trans "Average progress" %}</span><strong>{{ average_progress|floatformat:0 }}%</strong><small>{% trans "all visible actions" %}</small></article>
+      <article class="kpi"><span>{% trans "Completed" %}</span><strong>{{ completed_actions }}</strong><small>{% trans "at 100 percent" %}</small></article>
+      <article class="kpi kpi--warning"><span>{% trans "Late actions" %}</span><strong>{{ late_actions }}</strong><small>{% trans "require attention" %}</small></article>
+      <article class="kpi"><span>{% trans "Pending reviews" %}</span><strong>{{ pending_plans|add:pending_approvals }}</strong><small>{% trans "plans and approvals" %}</small></article>
+    </section>
+
+    <div class="dashboard-columns">
+      <section class="panel panel--wide">
+        <div class="section-heading"><div><h2>{% trans "Progress by department" %}</h2><p>{% trans "Completion of visible actions" %}</p></div></div>
+        <div class="progress-list">
+          {% for row in department_rows %}
+            <div class="progress-row"><div class="progress-row__label"><strong>{{ row.department }}</strong><span>{{ row.count }} {% trans "actions" %}</span></div><div class="progress-track"><span style="width: {{ row.average|floatformat:0 }}%"></span></div><strong>{{ row.average|floatformat:0 }}%</strong></div>
+          {% empty %}<p class="empty-state">{% trans "No departmental data is available for this cycle." %}</p>{% endfor %}
+        </div>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><h2>{% trans "Tracking focus" %}</h2><p>{% trans "Actions by operational category" %}</p></div></div>
+        <div class="category-list">{% for row in category_rows %}<div><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div>{% empty %}<p class="empty-state">{% trans "No categories yet." %}</p>{% endfor %}</div>
+        <div class="section-heading section-heading--spaced"><div><h2>{% trans "Department KPIs" %}</h2><p>{% trans "Achieved value against target" %}</p></div></div>
+        <div class="kpi-list">{% for indicator in indicators %}<div><span><strong>{{ indicator.label }}</strong><small>{{ indicator.action_item.action_plan.department }}</small></span><b>{{ indicator.achieved_value|default:"—" }}{% if indicator.target_value %} / {{ indicator.target_value }}{% endif %} {{ indicator.unit }}</b></div>{% empty %}<p class="empty-state">{% trans "No KPI has been recorded." %}</p>{% endfor %}</div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="section-heading"><div><h2>{% trans "Recently updated" %}</h2><p>{% trans "Latest operational records" %}</p></div><a href="{% url 'actionplans:action-list' %}">{% trans "View all" %}</a></div>
+      <div class="table-wrap"><table><thead><tr><th>{% trans "Action" %}</th><th>{% trans "Department" %}</th><th>{% trans "Responsible" %}</th><th>{% trans "Progress" %}</th><th>{% trans "Deadline" %}</th></tr></thead><tbody>{% for item in recent_actions %}<tr><td><a href="{% url 'actionplans:action-detail' item.pk %}">{{ item.objective }}</a><small>{{ item.get_category_display }}</small></td><td>{{ item.action_plan.department }}</td><td>{{ item.responsible|default:"—" }}</td><td><span class="status-pill">{{ item.progress_rate|default:0|floatformat:0 }}%</span></td><td>{{ item.deadline|date:"d/m/Y"|default:"—" }}</td></tr>{% empty %}<tr><td colspan="5" class="empty-state">{% trans "No actions have been created." %}</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+  {% else %}
+    <section class="empty-page"><h2>{% trans "No planning cycle" %}</h2><p>{% trans "An administrator must create an active planning cycle before records can be entered." %}</p>{% if request.user.is_staff %}<a class="button button--primary" href="{% url 'admin:actionplans_planyear_add' %}">{% trans "Create planning cycle" %}</a>{% endif %}</section>
+  {% endif %}
 {% endblock %}

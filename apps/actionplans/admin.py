@@ -2,7 +2,17 @@ from django.contrib import admin
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .models import ActionItem, ActionPlan, Indicator, PlanYear
+from .audit import record_audit_event
+
+from .models import (
+    ActionItem,
+    ActionPlan,
+    ApprovalRequest,
+    AuditEvent,
+    Indicator,
+    Notification,
+    PlanYear,
+)
 
 
 class ActionItemAdminForm(forms.ModelForm):
@@ -33,6 +43,7 @@ class ActionItemAdminForm(forms.ModelForm):
         from apps.departments.models import Department
 
         self.fields["action_plan"].required = False
+        self.fields["category"].required = False
         self.fields["department"].queryset = Department.objects.filter(
             active=True,
         ).order_by("code")
@@ -41,6 +52,9 @@ class ActionItemAdminForm(forms.ModelForm):
             self.fields["planning_year"].initial = plan.plan_year.current_year
             self.fields["department"].initial = plan.department_id
             self.fields["plan_type"].initial = plan.plan_type
+
+    def clean_category(self):
+        return self.cleaned_data.get("category") or ActionItem.TrackingCategory.OTHER
 
     def clean(self):
         cleaned_data = super().clean()
@@ -166,14 +180,17 @@ class ActionItemAdmin(admin.ModelAdmin):
                     "department",
                     "plan_type",
                     "order",
+                    "category",
                     "objective",
                     "measure",
+                    "responsible",
                     "forecast",
                     "realization",
                     "progress_rate",
                     "observations",
                     "description",
                     "deadline",
+                    "budget_amount",
                     "source_row_number",
                 ),
             },
@@ -182,12 +199,14 @@ class ActionItemAdmin(admin.ModelAdmin):
     list_display = (
         "action_plan",
         "order",
+        "category",
         "objective",
+        "responsible",
         "progress_rate",
         "deadline",
         "source_row_number",
     )
-    list_filter = ("action_plan__plan_type", "action_plan__status")
+    list_filter = ("category", "action_plan__plan_type", "action_plan__status")
     search_fields = (
         "objective",
         "measure",
@@ -197,6 +216,24 @@ class ActionItemAdmin(admin.ModelAdmin):
     )
     ordering = ("action_plan", "order")
     inlines = [IndicatorInline]
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        record_audit_event(
+            actor=request.user,
+            event_type=(
+                AuditEvent.EventType.UPDATED
+                if change
+                else AuditEvent.EventType.CREATED
+            ),
+            description=(
+                _("Action %(action)s was updated.")
+                if change
+                else _("Action %(action)s was created.")
+            )
+            % {"action": obj},
+            item=obj,
+        )
 
 
 @admin.register(Indicator)
@@ -217,3 +254,51 @@ class IndicatorAdmin(admin.ModelAdmin):
         "text_value",
         "action_item__objective",
     )
+
+
+@admin.register(ApprovalRequest)
+class ApprovalRequestAdmin(admin.ModelAdmin):
+    list_display = (
+        "action_item",
+        "status",
+        "requested_by",
+        "reviewed_by",
+        "created_at",
+    )
+    list_filter = ("status", "action_item__action_plan__department")
+    search_fields = ("action_item__objective", "reason", "review_comment")
+    readonly_fields = ("created_at", "updated_at", "reviewed_at")
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ("recipient", "title", "read_at", "created_at")
+    list_filter = ("read_at", "created_at")
+    search_fields = ("recipient__username", "title", "body")
+    readonly_fields = ("created_at",)
+
+
+@admin.register(AuditEvent)
+class AuditEventAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "actor", "department", "event_type", "description")
+    list_filter = ("event_type", "department", "created_at")
+    search_fields = ("description", "actor__username", "action_item__objective")
+    readonly_fields = (
+        "actor",
+        "department",
+        "action_plan",
+        "action_item",
+        "event_type",
+        "description",
+        "changes",
+        "created_at",
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

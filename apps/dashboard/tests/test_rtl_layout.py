@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
@@ -9,6 +10,13 @@ BASE_DIR = Path(__file__).resolve().parents[3]
 
 
 class RtlLayoutTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="layout-user",
+            password="password",
+        )
+        self.client.force_login(self.user)
+
     def test_french_layout_uses_ltr_document_direction(self):
         with translation.override("fr"):
             response = self.client.get(reverse("dashboard:index"))

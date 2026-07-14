@@ -1,11 +1,14 @@
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.permissions import Capability, user_has_capability
 from apps.accounts.services import user_can_review_department_plans
-from apps.actionplans.models import ActionPlan
+from apps.actionplans.audit import record_audit_event
+from apps.actionplans.approvals import approval_reviewers
+from apps.actionplans.models import ActionPlan, AuditEvent, Notification
 from apps.departments.permissions import user_can_access_department
 
 
@@ -72,6 +75,24 @@ def submit_plan(plan: ActionPlan, *, actor) -> ActionPlan:
                 "updated_at",
             ],
         )
+        record_audit_event(
+            actor=actor,
+            event_type=AuditEvent.EventType.SUBMITTED,
+            description=_("Action plan %(plan)s was submitted.") % {"plan": plan},
+            plan=plan,
+        )
+        Notification.objects.bulk_create(
+            [
+                Notification(
+                    recipient=reviewer,
+                    title=_("Action plan submitted"),
+                    body=_("%(user)s submitted %(plan)s for validation.")
+                    % {"user": actor.get_full_name() or actor.username, "plan": plan},
+                    link=reverse("actionplans:approval-queue"),
+                )
+                for reviewer in approval_reviewers().exclude(pk=actor.pk)
+            ]
+        )
     return plan
 
 
@@ -94,6 +115,19 @@ def validate_plan(plan: ActionPlan, *, actor) -> ActionPlan:
                 "updated_at",
             ],
         )
+        record_audit_event(
+            actor=actor,
+            event_type=AuditEvent.EventType.VALIDATED,
+            description=_("Action plan %(plan)s was validated.") % {"plan": plan},
+            plan=plan,
+        )
+        if plan.submitted_by_id and plan.submitted_by_id != actor.pk:
+            Notification.objects.create(
+                recipient=plan.submitted_by,
+                title=_("Action plan validated"),
+                body=_("%(plan)s was validated.") % {"plan": plan},
+                link=reverse("actionplans:action-list"),
+            )
     return plan
 
 
@@ -114,6 +148,20 @@ def return_plan(plan: ActionPlan, *, actor, reason: str) -> ActionPlan:
                 "updated_at",
             ],
         )
+        record_audit_event(
+            actor=actor,
+            event_type=AuditEvent.EventType.RETURNED,
+            description=_("Action plan %(plan)s was returned.") % {"plan": plan},
+            plan=plan,
+            changes={"reason": reason.strip()},
+        )
+        if plan.submitted_by_id and plan.submitted_by_id != actor.pk:
+            Notification.objects.create(
+                recipient=plan.submitted_by,
+                title=_("Action plan returned"),
+                body=_("%(plan)s was returned for correction.") % {"plan": plan},
+                link=reverse("actionplans:action-list"),
+            )
     return plan
 
 

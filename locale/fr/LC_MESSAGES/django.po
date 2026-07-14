@@ -368,3 +368,495 @@ msgstr "Aucune action disponible."
 
 msgid "Not available"
 msgstr "Non disponible"
+
+msgid "Direction of Studies"
+msgstr "Direction des Etudes"
+
+msgid "Direction of Research"
+msgstr "Direction de la Recherche"
+
+msgid "Direction of Continuing Education"
+msgstr "Direction de la Formation Continue"
+
+msgid "General Secretariat"
+msgstr "Secretariat General"
+
+msgid "Student enrollment"
+msgstr "Inscriptions des etudiants"
+
+msgid "Academic calendar"
+msgstr "Calendrier academique"
+
+msgid "Pedagogical validation"
+msgstr "Validation pedagogique"
+
+msgid "Grades and results"
+msgstr "Notes et resultats"
+
+msgid "Research grant funding"
+msgstr "Financement de la recherche"
+
+msgid "Research project milestone"
+msgstr "Jalon de projet de recherche"
+
+msgid "PhD tracking"
+msgstr "Suivi des doctorants"
+
+msgid "Scientific publication"
+msgstr "Publication scientifique"
+
+msgid "Professional trainee registration"
+msgstr "Inscription des stagiaires professionnels"
+
+msgid "Corporate partnership"
+msgstr "Partenariat avec les entreprises"
+
+msgid "Program billing"
+msgstr "Facturation des programmes"
+
+msgid "Continuing education program"
+msgstr "Programme de formation continue"
+
+msgid "Budget consumption"
+msgstr "Consommation budgetaire"
+
+msgid "Human resources"
+msgstr "Ressources humaines"
+
+msgid "Facility management"
+msgstr "Gestion des locaux"
+
+msgid "Administrative tracking"
+msgstr "Suivi administratif"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "tracking category"
+msgstr "categorie de suivi"
+
+msgid "responsible person"
+msgstr "responsable"
+
+msgid "budget amount"
+msgstr "montant du budget"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Approved"
+msgstr "Approuve"
+
+msgid "Rejected"
+msgstr "Rejete"
+
+msgid "approval request"
+msgstr "demande d'approbation"
+
+msgid "approval requests"
+msgstr "demandes d'approbation"
+
+msgid "Institutional monitoring"
+msgstr "Suivi institutionnel"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Approvals"
+msgstr "Approbations"
+
+msgid "Audit history"
+msgstr "Historique d'audit"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Sign out"
+msgstr "Se deconnecter"
+
+msgid "Sign in"
+msgstr "Se connecter"
+
+msgid "Username"
+msgstr "Nom d'utilisateur"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "The username or password is incorrect."
+msgstr "Le nom d'utilisateur ou le mot de passe est incorrect."
+
+msgid "Real-time overview"
+msgstr "Vue en temps reel"
+
+msgid "All departments"
+msgstr "Toutes les directions"
+
+msgid "Key indicators"
+msgstr "Indicateurs cles"
+
+msgid "Tracked actions"
+msgstr "Actions suivies"
+
+msgid "Average progress"
+msgstr "Avancement moyen"
+
+msgid "Completed"
+msgstr "Terminees"
+
+msgid "Late actions"
+msgstr "Actions en retard"
+
+msgid "Pending reviews"
+msgstr "Validations en attente"
+
+msgid "Progress by department"
+msgstr "Avancement par direction"
+
+msgid "Tracking focus"
+msgstr "Axes de suivi"
+
+msgid "Recently updated"
+msgstr "Mises a jour recentes"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Department"
+msgstr "Direction"
+
+msgid "Responsible"
+msgstr "Responsable"
+
+msgid "Progress"
+msgstr "Avancement"
+
+msgid "Deadline"
+msgstr "Echeance"
+
+msgid "New action"
+msgstr "Nouvelle action"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Cycle"
+msgstr "Cycle"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "Filter"
+msgstr "Filtrer"
+
+msgid "Direction"
+msgstr "Direction"
+
+msgid "Plan"
+msgstr "Plan"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Save action"
+msgstr "Enregistrer l'action"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Submit plan"
+msgstr "Soumettre le plan"
+
+msgid "Budget"
+msgstr "Budget"
+
+msgid "Last update"
+msgstr "Derniere mise a jour"
+
+msgid "Measure"
+msgstr "Mesure"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Observations"
+msgstr "Observations"
+
+msgid "Approval"
+msgstr "Approbation"
+
+msgid "Request approval"
+msgstr "Demander une approbation"
+
+msgid "Activity history"
+msgstr "Historique d'activite"
+
+msgid "Automated workflow"
+msgstr "Circuit automatise"
+
+msgid "Action approval requests"
+msgstr "Demandes d'approbation des actions"
+
+msgid "Decision"
+msgstr "Decision"
+
+msgid "Approve"
+msgstr "Approuver"
+
+msgid "Reject"
+msgstr "Rejeter"
+
+msgid "Record decision"
+msgstr "Enregistrer la decision"
+
+msgid "Submitted action plans"
+msgstr "Plans d'action soumis"
+
+msgid "Validate"
+msgstr "Valider"
+
+msgid "Return"
+msgstr "Retourner"
+
+msgid "Traceability"
+msgstr "Tracabilite"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "User"
+msgstr "Utilisateur"
+
+msgid "Event"
+msgstr "Evenement"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Workflow updates"
+msgstr "Mises a jour du circuit"
+
+msgid "Excel import"
+msgstr "Import Excel"
+
+msgid "Data migration"
+msgstr "Migration des donnees"
+
+msgid "Excel workbook"
+msgstr "Classeur Excel"
+
+msgid "Workbook language"
+msgstr "Langue du classeur"
+
+msgid "Sheet to import"
+msgstr "Feuille a importer"
+
+msgid "French"
+msgstr "Francais"
+
+msgid "Arabic"
+msgstr "Arabe"
+
+msgid "Validate only"
+msgstr "Valider uniquement"
+
+msgid "Import actions"
+msgstr "Importer les actions"
+
+msgid "Workbook valid"
+msgstr "Classeur valide"
+
+msgid "Maximum size: 10 MB. Supported format: .xlsx."
+msgstr "Taille maximale : 10 Mo. Format accepte : .xlsx."
+
+msgid "Upload an .xlsx Excel workbook."
+msgstr "Chargez un classeur Excel au format .xlsx."
+
+msgid "The workbook cannot exceed 10 MB."
+msgstr "Le classeur ne peut pas depasser 10 Mo."
+
+msgid "Validation succeeded: %(count)s rows are ready to import."
+msgstr "Validation reussie : %(count)s lignes sont pretes a etre importees."
+
+msgid "Import completed: %(count)s actions were created."
+msgstr "Import termine : %(count)s actions ont ete creees."
+
+msgid "Department workspace"
+msgstr "Espace de la direction"
+
+msgid "Operational monitoring records and annual plan measures"
+msgstr "Dossiers de suivi operationnel et mesures du plan annuel"
+
+msgid "Objective, measure or responsible person"
+msgstr "Objectif, mesure ou responsable"
+
+msgid "No actions match these filters."
+msgstr "Aucune action ne correspond a ces filtres."
+
+msgid "New action"
+msgstr "Nouvelle action"
+
+msgid "Edit action"
+msgstr "Modifier l'action"
+
+msgid "The action was created successfully."
+msgstr "L'action a ete creee avec succes."
+
+msgid "The action was updated successfully."
+msgstr "L'action a ete mise a jour avec succes."
+
+msgid "Your account must be assigned to a department."
+msgstr "Votre compte doit etre rattache a une direction."
+
+msgid "This category does not belong to the department."
+msgstr "Cette categorie ne correspond pas a la direction."
+
+msgid "The responsible person must belong to the same department."
+msgstr "Le responsable doit appartenir a la meme direction."
+
+msgid "The selected plan is no longer editable. Use a draft or returned plan."
+msgstr "Le plan selectionne n'est plus modifiable. Utilisez un plan brouillon ou retourne."
+
+msgid "Reason for approval"
+msgstr "Motif de la demande"
+
+msgid "New approval request"
+msgstr "Nouvelle demande d'approbation"
+
+msgid "Approval request reviewed"
+msgstr "Demande d'approbation traitee"
+
+msgid "The approval request was sent."
+msgstr "La demande d'approbation a ete envoyee."
+
+msgid "The approval decision was recorded."
+msgstr "La decision d'approbation a ete enregistree."
+
+msgid "The action plan was submitted for validation."
+msgstr "Le plan d'action a ete soumis pour validation."
+
+msgid "The plan review decision was recorded."
+msgstr "La decision sur le plan a ete enregistree."
+
+msgid "Action plan submitted"
+msgstr "Plan d'action soumis"
+
+msgid "Action plan validated"
+msgstr "Plan d'action valide"
+
+msgid "Action plan returned"
+msgstr "Plan d'action retourne"
+
+msgid "Pending institutional decisions and annual plan reviews"
+msgstr "Decisions institutionnelles et plans annuels en attente"
+
+msgid "Review comment"
+msgstr "Commentaire de revision"
+
+msgid "No action approval is pending."
+msgstr "Aucune approbation d'action n'est en attente."
+
+msgid "No action plan is waiting for review."
+msgstr "Aucun plan d'action n'attend de revision."
+
+msgid "Who changed what, and when"
+msgstr "Qui a modifie quoi, et quand"
+
+msgid "No audit event is available."
+msgstr "Aucun evenement d'audit n'est disponible."
+
+msgid "You have no notifications."
+msgstr "Vous n'avez aucune notification."
+
+msgid "System"
+msgstr "Systeme"
+
+msgid "No approval request."
+msgstr "Aucune demande d'approbation."
+
+msgid "No activity has been recorded."
+msgstr "Aucune activite n'a ete enregistree."
+
+msgid "Rows ready to import"
+msgstr "Lignes pretes a etre importees"
+
+msgid "Validate and import an existing bilingual action-plan worksheet"
+msgstr "Validez et importez une feuille existante de plan d'action bilingue"
+
+msgid "current cycle"
+msgstr "cycle en cours"
+
+msgid "all visible actions"
+msgstr "toutes les actions visibles"
+
+msgid "at 100 percent"
+msgstr "a 100 pour cent"
+
+msgid "require attention"
+msgstr "necessitent une attention"
+
+msgid "plans and approvals"
+msgstr "plans et approbations"
+
+msgid "Completion of visible actions"
+msgstr "Avancement des actions visibles"
+
+msgid "actions"
+msgstr "actions"
+
+msgid "Actions by operational category"
+msgstr "Actions par categorie operationnelle"
+
+msgid "No categories yet."
+msgstr "Aucune categorie pour le moment."
+
+msgid "Latest operational records"
+msgstr "Derniers dossiers operationnels"
+
+msgid "View all"
+msgstr "Voir tout"
+
+msgid "No actions have been created."
+msgstr "Aucune action n'a ete creee."
+
+msgid "No planning cycle"
+msgstr "Aucun cycle de planification"
+
+msgid "Create planning cycle"
+msgstr "Creer un cycle de planification"
+
+msgid "KPI label"
+msgstr "Libelle de l'indicateur"
+
+msgid "KPI unit"
+msgstr "Unite de l'indicateur"
+
+msgid "KPI target"
+msgstr "Valeur cible"
+
+msgid "KPI achieved"
+msgstr "Valeur atteinte"
+
+msgid "Department KPIs"
+msgstr "Indicateurs des directions"
+
+msgid "Achieved value against target"
+msgstr "Valeur atteinte par rapport a la cible"
+
+msgid "No KPI has been recorded."
+msgstr "Aucun indicateur n'a ete enregistre."
+
+msgid "Measured results for this action"
+msgstr "Resultats mesures pour cette action"
+
+msgid "Enter a target or achieved value for the KPI."
+msgstr "Saisissez une valeur cible ou atteinte pour l'indicateur."
+
+msgid "Next-year project actions require a KPI."
+msgstr "Les actions du projet de l'annee suivante exigent un indicateur."

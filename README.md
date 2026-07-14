@@ -1,8 +1,9 @@
 # Bilingual Yearly Action Plans
 
-Django application for managing yearly action plans in French and Arabic. The
-platform is organized around departments, plan years, action plans, imports,
-reports, dashboards, and AI-assisted drafting.
+Django application for institutional operational monitoring and yearly action
+plans in French and Arabic. It replaces shared Excel tracking with scoped
+department workspaces, approval workflows, live indicators, notifications,
+exports, and an audit history.
 
 French is the default language. Arabic is supported as a first-class locale,
 including future right-to-left interface work.
@@ -36,10 +37,17 @@ Run the database migrations:
 python manage.py migrate
 ```
 
-Seed the canonical departments once the departments task is available:
+Seed the four institutional directions:
 
 ```bash
 python manage.py seed_departments
+```
+
+For an immediately usable local demonstration, create representative users,
+actions, metrics, and a pending research-budget approval:
+
+```bash
+python manage.py seed_demo --password 'Demo-2026!'
 ```
 
 Run the development server:
@@ -49,7 +57,27 @@ python manage.py runserver
 ```
 
 The application uses `config.settings.dev` by default and serves locally at
-`http://127.0.0.1:8000/`.
+`http://127.0.0.1:8000/`. Sign in with `admin_demo` for the global view,
+`secretariat_demo` for approvals, or one of `etudes_demo`, `recherche_demo`,
+and `formation_demo` for a direction workspace. All demo accounts use the
+password passed to `seed_demo`.
+
+## Product Workspaces
+
+- Direction des Etudes: enrollment, academic calendar, pedagogical
+  validation, grades, and results.
+- Direction de la Recherche: research funding, project milestones, PhD
+  tracking, and scientific publications.
+- Direction de la Formation Continue: trainee registration, partnerships,
+  programs, and billing.
+- Secretariat General: approvals, budgets, HR, facilities, and global
+  oversight.
+
+Department users only see their own records. Global administrators can see
+all directions without silently editing departmental records through the
+operational interface. Approval requests notify the Secretariat General, and
+creates, edits, submissions, returns, validations, approvals, and rejections
+are written to the audit history.
 
 ## Verification
 

@@ -5,32 +5,43 @@ from django.utils.translation import gettext_lazy as _
 
 class Department(models.Model):
     class Code(models.TextChoices):
+        STUDIES = "STUDIES", _("Direction of Studies")
+        RESEARCH = "RESEARCH", _("Direction of Research")
+        CONTINUING_EDUCATION = "CONTINUING_EDUCATION", _(
+            "Direction of Continuing Education"
+        )
+        GENERAL_SECRETARIAT = "GENERAL_SECRETARIAT", _("General Secretariat")
+
+        # Legacy choices remain valid so existing installations keep their data.
         GENERAL = "GENERAL", _("General direction")
         HR = "HR", _("Human resources")
         FINANCE = "FINANCE", _("Finance and accounting")
         IT = "IT", _("Information systems")
         PLANNING = "PLANNING", _("Planning and studies")
 
+    INSTITUTIONAL_CODES = (
+        Code.STUDIES,
+        Code.RESEARCH,
+        Code.CONTINUING_EDUCATION,
+        Code.GENERAL_SECRETARIAT,
+    )
+
     CANONICAL_DEPARTMENTS = {
-        Code.GENERAL: {
-            "name_fr": "Direction generale",
-            "name_ar": "المديرية العامة",
+        Code.STUDIES: {
+            "name_fr": "Direction des Etudes",
+            "name_ar": "مديرية الدراسات",
         },
-        Code.HR: {
-            "name_fr": "Direction des ressources humaines",
-            "name_ar": "مديرية الموارد البشرية",
+        Code.RESEARCH: {
+            "name_fr": "Direction de la Recherche",
+            "name_ar": "مديرية البحث العلمي",
         },
-        Code.FINANCE: {
-            "name_fr": "Direction financiere et comptable",
-            "name_ar": "مديرية المالية والمحاسبة",
+        Code.CONTINUING_EDUCATION: {
+            "name_fr": "Direction de la Formation Continue",
+            "name_ar": "مديرية التكوين المستمر",
         },
-        Code.IT: {
-            "name_fr": "Direction des systemes d'information",
-            "name_ar": "مديرية نظم المعلومات",
-        },
-        Code.PLANNING: {
-            "name_fr": "Direction de la planification et des etudes",
-            "name_ar": "مديرية التخطيط والدراسات",
+        Code.GENERAL_SECRETARIAT: {
+            "name_fr": "Secretariat General",
+            "name_ar": "الكتابة العامة",
         },
     }
 
@@ -49,7 +60,17 @@ class Department(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(
-                    code__in=["GENERAL", "HR", "FINANCE", "IT", "PLANNING"],
+                    code__in=[
+                        "STUDIES",
+                        "RESEARCH",
+                        "CONTINUING_EDUCATION",
+                        "GENERAL_SECRETARIAT",
+                        "GENERAL",
+                        "HR",
+                        "FINANCE",
+                        "IT",
+                        "PLANNING",
+                    ],
                 ),
                 name="departments_department_valid_code",
             ),

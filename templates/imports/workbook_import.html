@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Excel import" %} - {% trans "Institutional monitoring" %}{% endblock %}
+{% block content %}
+  <div class="page-header"><div><p class="eyebrow">{% trans "Data migration" %}</p><h1>{% trans "Excel import" %}</h1><p>{% trans "Validate and import an existing bilingual action-plan worksheet" %}</p></div></div>
+  <form method="post" enctype="multipart/form-data" class="record-form">{% csrf_token %}{% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}<div class="form-grid">{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}</div><div class="form-actions"><button class="button button--secondary" type="submit" name="action" value="validate">{% trans "Validate only" %}</button><button class="button button--primary" type="submit" name="action" value="import">{% trans "Import actions" %}</button></div></form>
+  {% if result and result.dry_run %}<section class="panel validation-result"><strong>{% trans "Workbook valid" %}</strong><p>{% trans "Rows ready to import" %}: {{ result.created_items }}</p></section>{% endif %}
+{% endblock %}

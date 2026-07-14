@@ -5,15 +5,22 @@ from django.utils.translation import gettext
 
 
 class InterfaceTranslationTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="interface-user",
+            password="password",
+        )
+        self.client.force_login(self.user)
+
     def test_french_dashboard_navigation_and_labels_are_translated(self):
         response = self.client.get(
             reverse("dashboard:index"),
             HTTP_ACCEPT_LANGUAGE="fr",
         )
 
-        self.assertContains(response, "Plans d'action annuels")
+        self.assertContains(response, "Suivi institutionnel")
         self.assertContains(response, "Tableau de bord")
-        self.assertContains(response, "Directions")
+        self.assertContains(response, "Actions")
 
     def test_arabic_dashboard_navigation_and_labels_are_translated(self):
         response = self.client.get(
@@ -21,9 +28,9 @@ class InterfaceTranslationTests(TestCase):
             HTTP_ACCEPT_LANGUAGE="ar",
         )
 
-        self.assertContains(response, "خطط العمل السنوية")
+        self.assertContains(response, "التتبع المؤسساتي")
         self.assertContains(response, "لوحة القيادة")
-        self.assertContains(response, "المديريات")
+        self.assertContains(response, "الإجراءات")
 
     def test_app_menu_labels_are_translated(self):
         with translation.override("fr"):
@@ -35,3 +42,4 @@ class InterfaceTranslationTests(TestCase):
             self.assertEqual(gettext("Accounts"), "الحسابات")
             self.assertEqual(gettext("Reports"), "التقارير")
             self.assertEqual(gettext("AI generation"), "التوليد بالذكاء الاصطناعي")
+from django.contrib.auth import get_user_model

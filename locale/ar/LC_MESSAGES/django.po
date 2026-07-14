@@ -368,3 +368,495 @@ msgstr "لا توجد إجراءات متاحة."
 
 msgid "Not available"
 msgstr "غير متاح"
+
+msgid "Direction of Studies"
+msgstr "مديرية الدراسات"
+
+msgid "Direction of Research"
+msgstr "مديرية البحث العلمي"
+
+msgid "Direction of Continuing Education"
+msgstr "مديرية التكوين المستمر"
+
+msgid "General Secretariat"
+msgstr "الكتابة العامة"
+
+msgid "Student enrollment"
+msgstr "تسجيل الطلبة"
+
+msgid "Academic calendar"
+msgstr "التقويم الأكاديمي"
+
+msgid "Pedagogical validation"
+msgstr "المصادقة البيداغوجية"
+
+msgid "Grades and results"
+msgstr "النقط والنتائج"
+
+msgid "Research grant funding"
+msgstr "تمويل البحث العلمي"
+
+msgid "Research project milestone"
+msgstr "مرحلة مشروع بحثي"
+
+msgid "PhD tracking"
+msgstr "تتبع طلبة الدكتوراه"
+
+msgid "Scientific publication"
+msgstr "النشر العلمي"
+
+msgid "Professional trainee registration"
+msgstr "تسجيل المتدربين المهنيين"
+
+msgid "Corporate partnership"
+msgstr "الشراكة مع المقاولات"
+
+msgid "Program billing"
+msgstr "فوترة البرامج"
+
+msgid "Continuing education program"
+msgstr "برنامج التكوين المستمر"
+
+msgid "Budget consumption"
+msgstr "استهلاك الميزانية"
+
+msgid "Human resources"
+msgstr "الموارد البشرية"
+
+msgid "Facility management"
+msgstr "تدبير المرافق"
+
+msgid "Administrative tracking"
+msgstr "التتبع الإداري"
+
+msgid "Other"
+msgstr "أخرى"
+
+msgid "tracking category"
+msgstr "فئة التتبع"
+
+msgid "responsible person"
+msgstr "المسؤول"
+
+msgid "budget amount"
+msgstr "مبلغ الميزانية"
+
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+msgid "Approved"
+msgstr "موافق عليه"
+
+msgid "Rejected"
+msgstr "مرفوض"
+
+msgid "approval request"
+msgstr "طلب الموافقة"
+
+msgid "approval requests"
+msgstr "طلبات الموافقة"
+
+msgid "Institutional monitoring"
+msgstr "التتبع المؤسساتي"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgid "Approvals"
+msgstr "الموافقات"
+
+msgid "Audit history"
+msgstr "سجل التدقيق"
+
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "The username or password is incorrect."
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
+
+msgid "Real-time overview"
+msgstr "نظرة آنية"
+
+msgid "All departments"
+msgstr "جميع المديريات"
+
+msgid "Key indicators"
+msgstr "المؤشرات الرئيسية"
+
+msgid "Tracked actions"
+msgstr "الإجراءات المتتبعة"
+
+msgid "Average progress"
+msgstr "متوسط التقدم"
+
+msgid "Completed"
+msgstr "مكتملة"
+
+msgid "Late actions"
+msgstr "الإجراءات المتأخرة"
+
+msgid "Pending reviews"
+msgstr "المراجعات المعلقة"
+
+msgid "Progress by department"
+msgstr "التقدم حسب المديرية"
+
+msgid "Tracking focus"
+msgstr "محاور التتبع"
+
+msgid "Recently updated"
+msgstr "آخر التحديثات"
+
+msgid "Action"
+msgstr "الإجراء"
+
+msgid "Department"
+msgstr "المديرية"
+
+msgid "Responsible"
+msgstr "المسؤول"
+
+msgid "Progress"
+msgstr "التقدم"
+
+msgid "Deadline"
+msgstr "الأجل"
+
+msgid "New action"
+msgstr "إجراء جديد"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Cycle"
+msgstr "الدورة"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Direction"
+msgstr "المديرية"
+
+msgid "Plan"
+msgstr "الخطة"
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Save action"
+msgstr "حفظ الإجراء"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Submit plan"
+msgstr "تقديم الخطة"
+
+msgid "Budget"
+msgstr "الميزانية"
+
+msgid "Last update"
+msgstr "آخر تحديث"
+
+msgid "Measure"
+msgstr "التدبير"
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Observations"
+msgstr "الملاحظات"
+
+msgid "Approval"
+msgstr "الموافقة"
+
+msgid "Request approval"
+msgstr "طلب الموافقة"
+
+msgid "Activity history"
+msgstr "سجل النشاط"
+
+msgid "Automated workflow"
+msgstr "مسار عمل آلي"
+
+msgid "Action approval requests"
+msgstr "طلبات الموافقة على الإجراءات"
+
+msgid "Decision"
+msgstr "القرار"
+
+msgid "Approve"
+msgstr "موافقة"
+
+msgid "Reject"
+msgstr "رفض"
+
+msgid "Record decision"
+msgstr "تسجيل القرار"
+
+msgid "Submitted action plans"
+msgstr "خطط العمل المقدمة"
+
+msgid "Validate"
+msgstr "مصادقة"
+
+msgid "Return"
+msgstr "إرجاع"
+
+msgid "Traceability"
+msgstr "قابلية التتبع"
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "User"
+msgstr "المستخدم"
+
+msgid "Event"
+msgstr "الحدث"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Workflow updates"
+msgstr "تحديثات مسار العمل"
+
+msgid "Excel import"
+msgstr "استيراد Excel"
+
+msgid "Data migration"
+msgstr "ترحيل البيانات"
+
+msgid "Excel workbook"
+msgstr "ملف Excel"
+
+msgid "Workbook language"
+msgstr "لغة الملف"
+
+msgid "Sheet to import"
+msgstr "الورقة المراد استيرادها"
+
+msgid "French"
+msgstr "الفرنسية"
+
+msgid "Arabic"
+msgstr "العربية"
+
+msgid "Validate only"
+msgstr "التحقق فقط"
+
+msgid "Import actions"
+msgstr "استيراد الإجراءات"
+
+msgid "Workbook valid"
+msgstr "الملف صالح"
+
+msgid "Maximum size: 10 MB. Supported format: .xlsx."
+msgstr "الحجم الأقصى: 10 ميغابايت. الصيغة المقبولة: .xlsx."
+
+msgid "Upload an .xlsx Excel workbook."
+msgstr "ارفع ملف Excel بصيغة .xlsx."
+
+msgid "The workbook cannot exceed 10 MB."
+msgstr "لا يمكن أن يتجاوز حجم الملف 10 ميغابايت."
+
+msgid "Validation succeeded: %(count)s rows are ready to import."
+msgstr "نجح التحقق: %(count)s صفوف جاهزة للاستيراد."
+
+msgid "Import completed: %(count)s actions were created."
+msgstr "اكتمل الاستيراد: تم إنشاء %(count)s إجراءات."
+
+msgid "Department workspace"
+msgstr "فضاء المديرية"
+
+msgid "Operational monitoring records and annual plan measures"
+msgstr "سجلات التتبع العملي وتدابير الخطة السنوية"
+
+msgid "Objective, measure or responsible person"
+msgstr "الهدف أو التدبير أو المسؤول"
+
+msgid "No actions match these filters."
+msgstr "لا توجد إجراءات مطابقة لهذه التصفية."
+
+msgid "New action"
+msgstr "إجراء جديد"
+
+msgid "Edit action"
+msgstr "تعديل الإجراء"
+
+msgid "The action was created successfully."
+msgstr "تم إنشاء الإجراء بنجاح."
+
+msgid "The action was updated successfully."
+msgstr "تم تحديث الإجراء بنجاح."
+
+msgid "Your account must be assigned to a department."
+msgstr "يجب ربط حسابك بمديرية."
+
+msgid "This category does not belong to the department."
+msgstr "هذه الفئة لا تنتمي إلى المديرية."
+
+msgid "The responsible person must belong to the same department."
+msgstr "يجب أن ينتمي المسؤول إلى نفس المديرية."
+
+msgid "The selected plan is no longer editable. Use a draft or returned plan."
+msgstr "الخطة المحددة لم تعد قابلة للتعديل. استخدم خطة مسودة أو مرجعة."
+
+msgid "Reason for approval"
+msgstr "سبب طلب الموافقة"
+
+msgid "New approval request"
+msgstr "طلب موافقة جديد"
+
+msgid "Approval request reviewed"
+msgstr "تمت مراجعة طلب الموافقة"
+
+msgid "The approval request was sent."
+msgstr "تم إرسال طلب الموافقة."
+
+msgid "The approval decision was recorded."
+msgstr "تم تسجيل قرار الموافقة."
+
+msgid "The action plan was submitted for validation."
+msgstr "تم تقديم خطة العمل للمصادقة."
+
+msgid "The plan review decision was recorded."
+msgstr "تم تسجيل قرار مراجعة الخطة."
+
+msgid "Action plan submitted"
+msgstr "تم تقديم خطة العمل"
+
+msgid "Action plan validated"
+msgstr "تمت المصادقة على خطة العمل"
+
+msgid "Action plan returned"
+msgstr "تم إرجاع خطة العمل"
+
+msgid "Pending institutional decisions and annual plan reviews"
+msgstr "القرارات المؤسساتية ومراجعات الخطط السنوية المعلقة"
+
+msgid "Review comment"
+msgstr "تعليق المراجعة"
+
+msgid "No action approval is pending."
+msgstr "لا توجد موافقة معلقة على أي إجراء."
+
+msgid "No action plan is waiting for review."
+msgstr "لا توجد خطة عمل في انتظار المراجعة."
+
+msgid "Who changed what, and when"
+msgstr "من غيّر ماذا ومتى"
+
+msgid "No audit event is available."
+msgstr "لا يوجد حدث تدقيق متاح."
+
+msgid "You have no notifications."
+msgstr "لا توجد لديك إشعارات."
+
+msgid "System"
+msgstr "النظام"
+
+msgid "No approval request."
+msgstr "لا يوجد طلب موافقة."
+
+msgid "No activity has been recorded."
+msgstr "لم يتم تسجيل أي نشاط."
+
+msgid "Rows ready to import"
+msgstr "الصفوف الجاهزة للاستيراد"
+
+msgid "Validate and import an existing bilingual action-plan worksheet"
+msgstr "تحقق من ورقة خطة عمل ثنائية اللغة واستوردها"
+
+msgid "current cycle"
+msgstr "الدورة الحالية"
+
+msgid "all visible actions"
+msgstr "جميع الإجراءات المتاحة"
+
+msgid "at 100 percent"
+msgstr "بنسبة 100 بالمائة"
+
+msgid "require attention"
+msgstr "تتطلب الانتباه"
+
+msgid "plans and approvals"
+msgstr "الخطط والموافقات"
+
+msgid "Completion of visible actions"
+msgstr "تقدم الإجراءات المتاحة"
+
+msgid "actions"
+msgstr "إجراءات"
+
+msgid "Actions by operational category"
+msgstr "الإجراءات حسب الفئة العملية"
+
+msgid "No categories yet."
+msgstr "لا توجد فئات بعد."
+
+msgid "Latest operational records"
+msgstr "أحدث السجلات العملية"
+
+msgid "View all"
+msgstr "عرض الكل"
+
+msgid "No actions have been created."
+msgstr "لم يتم إنشاء أي إجراء."
+
+msgid "No planning cycle"
+msgstr "لا توجد دورة تخطيط"
+
+msgid "Create planning cycle"
+msgstr "إنشاء دورة تخطيط"
+
+msgid "KPI label"
+msgstr "تسمية المؤشر"
+
+msgid "KPI unit"
+msgstr "وحدة المؤشر"
+
+msgid "KPI target"
+msgstr "القيمة المستهدفة"
+
+msgid "KPI achieved"
+msgstr "القيمة المحققة"
+
+msgid "Department KPIs"
+msgstr "مؤشرات المديريات"
+
+msgid "Achieved value against target"
+msgstr "القيمة المحققة مقارنة بالهدف"
+
+msgid "No KPI has been recorded."
+msgstr "لم يتم تسجيل أي مؤشر."
+
+msgid "Measured results for this action"
+msgstr "النتائج المقاسة لهذا الإجراء"
+
+msgid "Enter a target or achieved value for the KPI."
+msgstr "أدخل قيمة مستهدفة أو محققة للمؤشر."
+
+msgid "Next-year project actions require a KPI."
+msgstr "تتطلب إجراءات مشروع السنة المقبلة مؤشرا."

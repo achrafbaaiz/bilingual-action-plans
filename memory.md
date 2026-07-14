@@ -5,8 +5,8 @@
 - Path: `/home/achraf/Stage/bilingual-action-plans`
 - Branch: `main`
 - Remote: `https://github.com/achrafbaaiz/bilingual-action-plans.git`
-- Latest completed task commit: `4b7abf4 Configure PostgreSQL for production`
-- Latest support fix commit: `0062436 Create action plans from action item admin`
+- Latest completed backlog commit: `4b7abf4 Configure PostgreSQL for production`
+- Current platform upgrade: implemented locally and awaiting its final commit.
 
 ## Product
 
@@ -16,6 +16,41 @@ reports, dashboard, and AI-assisted generation.
 
 French is the default locale. Arabic is supported with right-to-left layout
 foundation.
+
+## Institutional Platform Upgrade
+
+The project is no longer only an admin-backed action-plan scaffold. The normal
+web interface now provides a complete operational workflow:
+
+- Four active institutional directions: Etudes, Recherche, Formation
+  Continue, and Secretariat General. Legacy department codes remain valid for
+  non-destructive database upgrades but are deactivated by `seed_departments`.
+- Department-specific tracking categories for enrollment, calendars,
+  pedagogical validation, grades, research grants, milestones, PhD students,
+  publications, trainees, partnerships, billing, programs, budgets, HR, and
+  facilities.
+- Login-protected, department-scoped action list, detail, create, and edit
+  pages under `/actions/`.
+- Global administrators have cross-department read visibility in the
+  operational interface; departmental editing stays with the owning
+  direction.
+- Action-level approval requests route to application administrators and the
+  Secretariat General. Decisions notify the requester.
+- Plan submission, validation, and return remain available and now create
+  audit events and notifications.
+- `/actions/approvals/`, `/actions/audit/`, and `/actions/notifications/`
+  expose the workflow queue, traceability log, and in-app notifications.
+- The dashboard now renders real scoped KPIs, late actions, category totals,
+  department progress, and recent updates.
+- Web action forms capture a primary KPI with unit, target, and achieved value;
+  the dashboard and detail pages expose achieved-versus-target values.
+- `python manage.py seed_demo --password 'Demo-2026!'` creates five demo users,
+  eight representative actions, and a pending research-budget approval.
+- Translation catalogs include the new French and Arabic interface. The
+  dependency-free `scripts/compile_messages.py` compiles catalogs when GNU
+  gettext is unavailable.
+- Production uses WhiteNoise compressed manifest storage so Vercel can serve
+  collected CSS and other static assets without a separate static server.
 
 ## Runtime And Setup
 
@@ -31,7 +66,13 @@ python manage.py runserver
 
 Visible routes:
 
-- `/` renders the basic dashboard shell.
+- `/` renders the role-scoped live operational dashboard.
+- `/accounts/login/` provides the bilingual platform login.
+- `/actions/` provides the scoped action register and web forms.
+- `/actions/approvals/` provides action and plan review queues.
+- `/actions/audit/` provides the scoped audit history.
+- `/actions/notifications/` provides in-app workflow notifications.
+- `/imports/` validates and imports French or Arabic Excel worksheets.
 - `/dashboard/export.csv` downloads a login-protected dashboard CSV summary.
 - `/reports/action-plans.xlsx` downloads scoped action plans as Excel.
 - `/reports/action-plans.pdf` downloads a simple scoped PDF report.
@@ -237,7 +278,7 @@ git diff --check
 
 Result:
 
-- 194 tests passed.
+- 203 tests passed after the institutional platform upgrade.
 - Django system check passed.
 - No missing migrations.
 - Whitespace check passed.
@@ -249,8 +290,9 @@ Result:
 ## Notes For Next Work
 
 - The GitHub project backlog is complete.
-- Future work should be treated as polish, UI improvement, real AI-provider
-  integration, or deployment support rather than backlog completion.
+- Future work should focus on deployment-specific support, a real AI provider,
+  or dedicated student/research/finance master-data modules if the institution
+  decides to track those entities beyond action-plan records.
 - Keep using separate commits and update this file after meaningful milestones.
 
 ## Local Demo Data

@@ -21,6 +21,12 @@ def user_can_review_department_plans(
 ) -> bool:
     if user_has_capability(user, Capability.MANAGE_ACTION_PLANS):
         return True
+    if (
+        user.role == User.Role.DIRECTION_MANAGER
+        and user.department
+        and user.department.code == Department.Code.GENERAL_SECRETARIAT
+    ):
+        return True
     if not user_has_capability(user, Capability.REVIEW_ASSIGNED_PLANS):
         return False
     return user_can_access_department(user, department)

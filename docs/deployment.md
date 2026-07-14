@@ -74,9 +74,10 @@ and the test suite beyond the SQLite development path.
 
 ## Static Files
 
-Static files are collected into `staticfiles/` by `collectstatic`. Configure the
-hosting platform to serve that directory or upload it to the platform's static
-asset mechanism.
+Static files are collected into `staticfiles/` by `collectstatic` and served by
+WhiteNoise from the deployed application image. A separate CDN can still be
+placed in front of `DJANGO_STATIC_URL`, but is not required for the first
+Vercel deployment.
 
 ## Rollback
 
@@ -108,6 +109,11 @@ python manage.py migrate --check
 Then verify in a browser:
 
 - Admin login works.
+- Operational login and logout work at `/accounts/login/`.
+- The role-scoped dashboard and `/actions/` pages load with styles.
+- A direction manager can validate an Excel workbook from `/imports/`.
+- A research approval appears in the Secretariat General queue.
+- The audit history records the workflow decision.
 - French and Arabic language switching works.
 - Action item creation can auto-create an action plan from year, department,
   and plan type.
