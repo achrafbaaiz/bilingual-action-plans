@@ -6,4 +6,5 @@ from . import views
 app_name = "dashboard"
 urlpatterns = [
     path("", views.index, name="index"),
+    path("dashboard/export.csv", views.summary_export, name="summary-export"),
 ]

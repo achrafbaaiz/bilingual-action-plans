@@ -330,6 +330,9 @@ msgstr "Administration"
 msgid "Track departmental action plans, workflow status, and yearly progress."
 msgstr "Suivez les plans d'action des directions, les statuts de workflow et l'avancement annuel."
 
+msgid "Export CSV"
+msgstr "Exporter CSV"
+
 msgid "Dashboard summary"
 msgstr "Synthese du tableau de bord"
 
