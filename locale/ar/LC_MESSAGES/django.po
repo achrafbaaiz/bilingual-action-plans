@@ -350,3 +350,21 @@ msgstr "اللغات"
 
 msgid "French and Arabic interfaces are enabled."
 msgstr "تم تفعيل الواجهتين الفرنسية والعربية."
+
+msgid "Action plan report"
+msgstr "تقرير خطة العمل"
+
+msgid "Planning cycle"
+msgstr "دورة التخطيط"
+
+msgid "Print"
+msgstr "طباعة"
+
+msgid "Plan type"
+msgstr "نوع الخطة"
+
+msgid "No action items available."
+msgstr "لا توجد إجراءات متاحة."
+
+msgid "Not available"
+msgstr "غير متاح"

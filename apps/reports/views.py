@@ -2,11 +2,12 @@
 
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
+from django.shortcuts import render
 
 from apps.actionplans.models import PlanYear
 from apps.departments.models import Department
 from apps.reports.bilingual import BILINGUAL_TEXT_CONTENT_TYPE, bilingual_action_plan_text
-from apps.reports.data import ReportFilters
+from apps.reports.data import ReportFilters, action_items_for_report
 from apps.reports.excel import EXCEL_CONTENT_TYPE, action_plans_workbook
 from apps.reports.pdf import PDF_CONTENT_TYPE, action_plans_pdf
 
@@ -46,6 +47,26 @@ def bilingual_action_plans_text(request):
         f'attachment; filename="action-plans-bilingual-{filters.plan_year.current_year}.txt"'
     )
     return response
+
+
+@login_required
+def printable_action_plans(request):
+    filters = _report_filters(request)
+    mode = request.GET.get("mode", "fr")
+    if mode not in {"fr", "ar", "bilingual"}:
+        mode = "fr"
+    items = action_items_for_report(filters=filters, actor=request.user)
+    return render(
+        request,
+        "reports/action_plans_print.html",
+        {
+            "filters": filters,
+            "items": items,
+            "mode": mode,
+            "is_bilingual": mode == "bilingual",
+            "is_arabic": mode == "ar",
+        },
+    )
 
 
 def _report_filters(request) -> ReportFilters:

@@ -66,7 +66,7 @@ class BilingualReportTests(TestCase):
         self.assertIn("Direction (FR): Direction generale", content)
         self.assertIn("المديرية (AR): المديرية العامة", content)
         self.assertIn("Objectif (FR): General objective", content)
-        self.assertIn("الهدف (AR): Not available", content)
+        self.assertIn("الهدف (AR): Non disponible", content)
 
     def test_bilingual_report_is_department_scoped(self):
         contributor = self.make_user(
