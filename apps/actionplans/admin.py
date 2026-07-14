@@ -21,6 +21,7 @@ class PlanYearAdmin(admin.ModelAdmin):
 
 @admin.register(ActionPlan)
 class ActionPlanAdmin(admin.ModelAdmin):
+    autocomplete_fields = ("plan_year", "department")
     list_display = (
         "plan_year",
         "department",
@@ -33,6 +34,7 @@ class ActionPlanAdmin(admin.ModelAdmin):
     )
     list_filter = ("plan_type", "status", "department", "plan_year")
     search_fields = (
+        "plan_year__current_year",
         "department__code",
         "department__name_fr",
         "department__name_ar",
@@ -80,6 +82,7 @@ class IndicatorInline(admin.TabularInline):
 
 @admin.register(ActionItem)
 class ActionItemAdmin(admin.ModelAdmin):
+    autocomplete_fields = ("action_plan",)
     list_display = (
         "action_plan",
         "order",
