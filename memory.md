@@ -300,17 +300,34 @@ Result:
 
 ## Local Demo Data
 
-For a useful Avancement demo in French admin:
+Create or refresh the complete local demo with:
 
-1. Create `Annees de planification` with `annee courante` 2026.
-2. In `Actions > Ajouter`, leave `Plan d'action` empty and fill:
-   - `planning year`: 2026
-   - `direction`: Direction generale
-   - `type de plan`: Avancement de l'annee courante
-3. Add several actions with different `taux d'avancement`, for example 25,
-   60, 100, and one late/blocked item with past `date limite` and observation
-   containing `blocked`.
-4. View:
-   - `/reports/action-plans/print/`
-   - `/reports/action-plans.xlsx`
-   - `/dashboard/export.csv`
+```bash
+python manage.py seed_demo --password 'Demo-2026!'
+```
+
+Demo accounts:
+
+- `admin_demo`: global institutional dashboard.
+- `secretariat_demo`: Secretariat General and approval decisions.
+- `etudes_demo`: Direction des Etudes workspace.
+- `recherche_demo`: Direction de la Recherche and budget approval request.
+- `formation_demo`: Direction de la Formation Continue workspace.
+
+All accounts use the password passed to `seed_demo`. The command creates the
+four directions, active planning cycle, representative actions, departmental
+KPIs, audit events, notifications, and a pending research-budget approval.
+
+## 2026-07-15 Handoff
+
+- The institution logo is source-controlled at
+  `apps/dashboard/static/images/inau_logo.png` and appears on the login screen
+  and application sidebar.
+- Sidebar navigation marks the current dashboard, actions, approvals, audit,
+  import, or reports workspace, including nested pages.
+- `/reports/` is the report center. It replaces the old direct redirect to the
+  2026 print report and lets users select a planning cycle and visible
+  department before printing or exporting.
+- The latest full verification passed all 209 tests.
+- Local `main` is intended to be synchronized completely with `origin/main`
+  as part of this handoff.
