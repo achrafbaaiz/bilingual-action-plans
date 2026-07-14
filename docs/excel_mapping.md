@@ -54,3 +54,49 @@ total row that import code must ignore.
   rely entirely on the upload form context.
 - Whether numeric percentage values should be rounded or preserved with two
   decimals when source precision is higher.
+
+## Arabic Workbook Structure
+
+Arabic workbooks mirror the French domain model but use Arabic sheet names,
+right-to-left sheet layout, and Arabic headers. The supported sheet set is:
+
+| Sheet | Domain plan type | Calendar meaning |
+| --- | --- | --- |
+| `حصيلة N-1` | `BILAN` | Previous-year completed work |
+| `تتبع N` | `ADVANCEMENT` | Current-year progress |
+| `مشروع N+1` | `PROJECT` | Next-year planned work |
+
+### Arabic Header Layout
+
+- Row 1 contains a contextual title and is ignored.
+- Row 2 contains the canonical Arabic headers.
+- Data starts on row 3.
+- Sheets should have right-to-left view enabled, but import logic relies on
+  header labels rather than visual column direction.
+
+### Arabic Columns
+
+| Header | Required | Domain target | Notes |
+| --- | --- | --- | --- |
+| `الهدف` | Yes | `ActionItem.objective` | May be merged vertically. |
+| `التدبير` | Yes | `ActionItem.measure` | One row becomes one action item. |
+| `التوقع` | Required for `PROJECT` | `ActionItem.forecast` | Multiline text is preserved. |
+| `الإنجاز` | Required for `BILAN` | `ActionItem.realization` | Required only for bilan. |
+| `نسبة التقدم` | Required for `ADVANCEMENT` | `ActionItem.progress_rate` | Accepts Arabic-Indic digits and percent signs. |
+| `الملاحظات` | No | `ActionItem.observations` | Source observations. |
+| `المؤشر` | Required for `PROJECT` | `Indicator.label` | A project row needs an indicator. |
+| `الوحدة` | No | `Indicator.unit` | Imported only when an indicator exists. |
+| `القيمة المستهدفة` | No | `Indicator.target_value` | Numeric target value. |
+| `الأجل` | No | `ActionItem.deadline` | Date cell or ISO-like text. |
+
+### Arabic-Specific Parsing Notes
+
+- Arabic-Indic digits are normalized before numeric parsing.
+- Both `%` and `٪` are accepted for percentages.
+- Header matching is exact after trimming whitespace.
+- Imported text is not translated; user-provided Arabic content is preserved.
+
+### Sanitized Fixture
+
+`apps/imports/tests/fixtures/arabic_action_plan.xlsx` captures Arabic headers,
+RTL sheet view, Arabic-Indic percentage text, and a merged objective.
