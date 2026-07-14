@@ -5,6 +5,7 @@ from django.http import Http404, HttpResponse
 
 from apps.actionplans.models import PlanYear
 from apps.departments.models import Department
+from apps.reports.bilingual import BILINGUAL_TEXT_CONTENT_TYPE, bilingual_action_plan_text
 from apps.reports.data import ReportFilters
 from apps.reports.excel import EXCEL_CONTENT_TYPE, action_plans_workbook
 from apps.reports.pdf import PDF_CONTENT_TYPE, action_plans_pdf
@@ -32,6 +33,17 @@ def action_plans_pdf_view(request):
     response = HttpResponse(content, content_type=PDF_CONTENT_TYPE)
     response["Content-Disposition"] = (
         f'attachment; filename="action-plans-{filters.plan_year.current_year}.pdf"'
+    )
+    return response
+
+
+@login_required
+def bilingual_action_plans_text(request):
+    filters = _report_filters(request)
+    content = bilingual_action_plan_text(filters=filters, actor=request.user)
+    response = HttpResponse(content, content_type=BILINGUAL_TEXT_CONTENT_TYPE)
+    response["Content-Disposition"] = (
+        f'attachment; filename="action-plans-bilingual-{filters.plan_year.current_year}.txt"'
     )
     return response
 
