@@ -23,6 +23,13 @@ class YearCompletion:
     average_completion: Decimal | None
 
 
+@dataclass(frozen=True)
+class StatusMetric:
+    status: str
+    plan_count: int
+    action_count: int
+
+
 def completion_by_department(*, plan_year: PlanYear, actor) -> tuple[DepartmentCompletion, ...]:
     plans = scope_queryset_to_user(
         ActionPlan.objects.filter(plan_year=plan_year),
@@ -92,6 +99,26 @@ def completion_by_year(
                 plan_type=plan_type,
                 action_count=len(progress_values),
                 average_completion=average,
+            )
+        )
+    return tuple(metrics)
+
+
+def actions_by_status(*, plan_year: PlanYear, actor) -> tuple[StatusMetric, ...]:
+    plans = scope_queryset_to_user(
+        ActionPlan.objects.filter(plan_year=plan_year),
+        actor,
+    )
+    metrics = []
+    for status, _label in ActionPlan.Status.choices:
+        status_plans = plans.filter(status=status)
+        metrics.append(
+            StatusMetric(
+                status=status,
+                plan_count=status_plans.count(),
+                action_count=ActionItem.objects.filter(
+                    action_plan__in=status_plans,
+                ).count(),
             )
         )
     return tuple(metrics)
