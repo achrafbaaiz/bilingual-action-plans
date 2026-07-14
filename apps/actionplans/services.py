@@ -26,7 +26,6 @@ ALLOWED_TRANSITIONS = {
     ActionPlan.Status.ARCHIVED: set(),
 }
 
-
 def _ensure_transition(plan: ActionPlan, target_status: str) -> None:
     allowed_targets = ALLOWED_TRANSITIONS.get(plan.status, set())
     if target_status not in allowed_targets:
@@ -127,3 +126,28 @@ def archive_plan(plan: ActionPlan, *, actor) -> ActionPlan:
         plan.status = ActionPlan.Status.ARCHIVED
         plan.save(update_fields=["status", "updated_at"])
     return plan
+
+
+WORKFLOW_ACTIONS = {
+    "submit": submit_plan,
+    "validate": validate_plan,
+    "return": return_plan,
+    "archive": archive_plan,
+}
+
+
+def apply_workflow_action(
+    plan: ActionPlan,
+    *,
+    action: str,
+    actor,
+    reason: str = "",
+) -> ActionPlan:
+    try:
+        handler = WORKFLOW_ACTIONS[action]
+    except KeyError as exc:
+        raise ValidationError({"action": _("Unsupported workflow action.")}) from exc
+
+    if action == "return":
+        return handler(plan, actor=actor, reason=reason)
+    return handler(plan, actor=actor)
