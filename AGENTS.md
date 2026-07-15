@@ -3,20 +3,24 @@
 ## Project Overview
 
 This repository is a Django 5.2 application for managing yearly bilingual
-action plans. French is the default language and Arabic is also supported.
-The project uses SQLite during development and is currently an initial
-scaffold, so keep additions focused and avoid introducing infrastructure that
-is not required by the task.
+institutional action plans. French is the default language and Arabic is
+supported with right-to-left layouts. The platform provides department-scoped
+workspaces, approval workflows, Excel imports, dashboards, reports,
+notifications, and audit history. It uses SQLite during development and
+PostgreSQL in production. Keep additions focused and extend the existing
+domain and permission boundaries instead of creating parallel workflows.
 
 ## Repository Layout
 
 - `manage.py`: Django command-line entry point; defaults to development settings.
 - `config/settings/base.py`: settings shared by every environment.
 - `config/settings/dev.py`: local development overrides.
-- `config/settings/prod.py`: production overrides and future hardening.
+- `config/settings/prod.py`: hardened PostgreSQL and WhiteNoise production settings.
 - `config/urls.py`: project-level URL routing.
 - `apps/`: all project-owned Django applications.
 - `templates/`: project-level templates when they are needed.
+- `docs/`: deployment and Excel import documentation.
+- `memory.md`: implementation and handoff state for future work sessions.
 - `staticfiles/`: collected static output; generated and ignored by Git.
 
 Keep domain code in a dedicated package under `apps/`. Register applications
@@ -33,11 +37,34 @@ python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python manage.py migrate
+python manage.py seed_demo --password 'Demo-2026!'
 python manage.py runserver
 ```
 
 The development server is available at `http://127.0.0.1:8000/`. Do not commit
 `.venv/`, `db.sqlite3`, `.env`, Python cache files, or collected static files.
+
+The demo command creates role-specific accounts and representative records for
+the four active directions. Keep it idempotent when adding demo data.
+
+## Product and Permission Boundaries
+
+- `accounts` owns users and roles.
+- `departments` owns organizational scope and visibility rules.
+- `actionplans` owns plans, actions, indicators, approvals, notifications, and
+  audit events.
+- `imports` owns workbook parsing, validation, and row diagnostics.
+- `reports` owns filtered print and download outputs.
+- `dashboard` owns the role-scoped operational overview.
+- `ai_generation` owns draft generation and mandatory human review safeguards.
+
+The active directions are Direction des Etudes, Direction de la Recherche,
+Direction de la Formation Continue, and Secretariat General. Department users
+must only access their assigned direction. Global administrators have
+cross-department visibility, while normal departmental edits remain restricted
+to the owning direction. Secretariat General reviewers can process the
+cross-department approval queue. Preserve these rules in normal views, exports,
+imports, and service functions.
 
 ## Development Conventions
 
@@ -52,6 +79,9 @@ The development server is available at `http://127.0.0.1:8000/`. Do not commit
 - Give URLs stable names and use namespaced, app-local URL configurations.
 - Use Django templates and static asset conventions; do not place generated
   files in source directories.
+- Preserve the branded sidebar, active-navigation state, and responsive layout
+  when adding normal web pages. New primary workspaces should be represented in
+  `apps.actionplans.context_processors.application_context`.
 - Add short comments only for decisions or behavior that the code does not
   make clear by itself.
 - Keep changes scoped to the requested behavior. Do not combine feature work
@@ -97,6 +127,8 @@ python manage.py migrate
 - Keep shared defaults in `base.py` and environment-specific behavior in the
   appropriate settings module.
 - Production secrets and deployment values must come from the environment.
+- Production must use `config.settings.prod` with `POSTGRES_URL` or
+  `DATABASE_URL`; do not add a SQLite production fallback.
 - Preserve CSRF protection, authentication checks, and Django's automatic
   escaping. Validate uploaded files and user-controlled input at trust
   boundaries.

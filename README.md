@@ -5,8 +5,8 @@ plans in French and Arabic. It replaces shared Excel tracking with scoped
 department workspaces, approval workflows, live indicators, notifications,
 exports, and an audit history.
 
-French is the default language. Arabic is supported as a first-class locale,
-including future right-to-left interface work.
+French is the default language. Arabic is supported as a first-class locale
+with right-to-left layouts and localized report output.
 
 ## Requirements
 
@@ -83,6 +83,27 @@ The sidebar uses the institution logo and keeps the current workspace visibly
 selected. The **Reports** entry opens `/reports/`, where users select a planning
 cycle and visible department before opening a French, Arabic, or bilingual
 print report or downloading Excel, PDF, and text exports.
+
+## Main Workflow
+
+1. A department manager or contributor creates an action in the appropriate
+   planning cycle and records its objective, measure, deadline, budget,
+   responsible user, progress, observations, and primary indicator.
+2. Department users update progress and achieved indicator values throughout
+   the cycle. Their dashboard immediately reflects scoped totals, overdue work,
+   category distribution, and indicator progress.
+3. Plans move from draft to submitted, then to validated or returned. Actions
+   that need an institutional decision can be sent separately to the approval
+   queue.
+4. Secretariat General reviewers approve or reject requests. The requester is
+   notified and the decision is recorded in the audit history.
+5. Authorized users validate/import Excel data and generate filtered reports
+   for a planning cycle and department.
+
+The operational pages are `/`, `/actions/`, `/actions/approvals/`,
+`/actions/audit/`, `/actions/notifications/`, `/imports/`, and `/reports/`.
+Django administration remains available at `/admin/` for master-data and user
+administration.
 
 ## Verification
 

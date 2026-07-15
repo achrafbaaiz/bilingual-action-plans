@@ -24,6 +24,14 @@ Optional production variables:
 
 - `DJANGO_CSRF_TRUSTED_ORIGINS`: comma-separated trusted HTTPS origins for
   cross-origin form posts.
+- `POSTGRES_CONN_MAX_AGE`: database connection lifetime in seconds; defaults
+  to `60`. Use `0` when the hosting pooler should own connection reuse.
+- `DJANGO_STATIC_URL`: static URL prefix; defaults to `/static/`. WhiteNoise
+  serves compressed manifest assets collected during the production build.
+- `DJANGO_SECURE_HSTS_SECONDS`, `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS`, and
+  `DJANGO_SECURE_HSTS_PRELOAD`: HSTS policy overrides.
+- `DJANGO_EMAIL_BACKEND` and `DJANGO_DEFAULT_FROM_EMAIL`: notification email
+  configuration. The default backend writes email to application logs.
 - `AI_GENERATION_PROVIDER`: defaults to `disabled`. A real provider must be
   enabled explicitly in deployment configuration.
 - `AI_PROVIDER_API_KEY`: API credential for a future real AI provider. Keep this
@@ -34,3 +42,8 @@ Optional production variables:
 AI prompts, API keys, authorization headers, and token-like fields are redacted
 from application-owned AI logs by `RedactAISecretsFilter`. Do not log raw
 provider requests or responses outside `apps.ai_generation`.
+
+Supabase and Vercel connection URLs can include provider-specific query
+metadata. Production settings pass only supported SSL options to psycopg, which
+prevents unknown parameters such as `supa` from becoming invalid connection
+options.

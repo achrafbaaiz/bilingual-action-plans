@@ -8,6 +8,7 @@
 - Latest completed backlog commit: `4b7abf4 Configure PostgreSQL for production`
 - Latest platform upgrade commit: `a09c171 Build institutional monitoring platform`.
 - Latest UI upgrade commit: `fdf1980 Add branded navigation and report center`.
+- Documentation baseline before this update: `c21669d Update project memory after completion`.
 
 ## Product
 
@@ -16,7 +17,7 @@ and Arabic. Core domains are accounts, departments, action plans, imports,
 reports, dashboard, and AI-assisted generation.
 
 French is the default locale. Arabic is supported with right-to-left layout
-foundation.
+and localized report output.
 
 ## Institutional Platform Upgrade
 
@@ -293,6 +294,9 @@ Result:
 ## Notes For Next Work
 
 - The GitHub project backlog is complete.
+- The user-facing README, contributor guidance, deployment notes, settings
+  reference, app ownership guide, and this handoff were reconciled with the
+  completed platform on 2026-07-15.
 - Future work should focus on deployment-specific support, a real AI provider,
   or dedicated student/research/finance master-data modules if the institution
   decides to track those entities beyond action-plan records.

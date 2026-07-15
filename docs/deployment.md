@@ -92,7 +92,7 @@ If a release fails after migrations:
 4. Re-run smoke checks:
    - `/admin/`
    - `/`
-   - `/reports/action-plans/print/`
+   - `/reports/`
 
 Avoid destructive data migrations unless a backup and rollback plan have been
 tested.
@@ -118,7 +118,8 @@ Then verify in a browser:
 - Action item creation can auto-create an action plan from year, department,
   and plan type.
 - Dashboard CSV export downloads.
-- Printable report view renders.
+- The `/reports/` center filters by planning cycle and permitted department.
+- French, Arabic, and bilingual print views render, and report downloads work.
 
 ## Monitoring
 

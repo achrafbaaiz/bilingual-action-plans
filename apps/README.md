@@ -7,8 +7,8 @@ inside the owning app unless the code is genuinely shared.
 ## `accounts`
 
 Authentication-adjacent behavior owned by the project. This app is responsible
-for custom user roles, role labels, account admin customization, and future
-user-facing account views.
+for custom user roles, role labels, account admin customization, and the
+user-facing login and logout views.
 
 Keep department authorization checks in `departments` when the rule is about
 department scope, even when the current user is the input.
@@ -44,8 +44,8 @@ of duplicating domain concepts inside import-only models.
 ## `reports`
 
 Read-side reporting for validated action-plan data. This app is responsible
-for report queries, exports, and presentation-specific aggregation that should
-not mutate plan workflow state.
+for the filtered report center, report queries, print views, exports, and
+presentation-specific aggregation that should not mutate plan workflow state.
 
 Keep dashboard summaries in `dashboard` when they are optimized for the main
 operational landing page rather than reusable reports or exports.
@@ -67,3 +67,7 @@ content.
 
 Generated content should remain draft data until reviewed and saved through
 the `actionplans` domain.
+
+The current provider is intentionally disabled unless deployment configuration
+selects one. Provider output must remain a proposal until a human accepts or
+rejects it; do not save generated text directly as an official plan.
