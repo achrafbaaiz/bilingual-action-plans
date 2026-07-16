@@ -66,11 +66,11 @@ def action_list(request):
     )
     selected_period = request.GET.get(
         "period",
-        ActionPlan.PlanType.ADVANCEMENT,
+        "ALL",
     )
     valid_periods = {value for value, _label in ActionPlan.PlanType.choices}
     if selected_period not in valid_periods and selected_period != "ALL":
-        selected_period = ActionPlan.PlanType.ADVANCEMENT
+        selected_period = "ALL"
     selected_status = request.GET.get("status", "")
     query = request.GET.get("q", "").strip()
     if selected_cycle is None:

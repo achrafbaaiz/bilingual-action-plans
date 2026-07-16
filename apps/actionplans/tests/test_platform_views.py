@@ -118,7 +118,30 @@ class OperationalPlatformViewTests(TestCase):
         self.assertNotContains(first_page, "Action paginee 30")
         self.assertContains(second_page, "Action paginee 30")
 
-    def test_contributor_creates_department_action_and_audit_event(self):
+    def test_contributor_can_create_current_year_action(self):
+        self.client.force_login(self.studies_user)
+
+        response = self.client.post(
+            reverse("actionplans:action-create"),
+            {
+                "reference_year": self.year.current_year,
+                "plan_type": ActionPlan.PlanType.ADVANCEMENT,
+                "category": ActionItem.TrackingCategory.ACADEMIC_CALENDAR,
+                "objective": "Suivre le calendrier academique 2026",
+                "measure": "Mettre a jour les principales echeances",
+                "progress_rate": "25",
+            },
+        )
+
+        item = ActionItem.objects.get(objective="Suivre le calendrier academique 2026")
+        self.assertRedirects(
+            response,
+            reverse("actionplans:action-detail", args=[item.pk]),
+        )
+        self.assertEqual(item.action_plan.plan_type, ActionPlan.PlanType.ADVANCEMENT)
+        self.assertEqual(item.action_plan.expected_calendar_year, 2026)
+
+    def test_contributor_can_create_next_year_action_and_audit_event(self):
         self.client.force_login(self.studies_user)
 
         response = self.client.post(
@@ -153,6 +176,65 @@ class OperationalPlatformViewTests(TestCase):
             ).exists()
         )
 
+    def test_contributor_can_modify_previous_year_action(self):
+        previous_plan = ActionPlan.objects.create(
+            plan_year=self.year,
+            department=self.studies,
+            plan_type=ActionPlan.PlanType.BILAN,
+        )
+        previous_item = ActionItem.objects.create(
+            action_plan=previous_plan,
+            order=1,
+            category=ActionItem.TrackingCategory.ACADEMIC_CALENDAR,
+            objective="Cloturer le calendrier academique 2025",
+            measure="Archiver les echeances realisees",
+            realization="Calendrier cloture",
+            progress_rate=80,
+        )
+        self.client.force_login(self.studies_user)
+
+        edit_page = self.client.get(
+            reverse("actionplans:action-edit", args=[previous_item.pk])
+        )
+        response = self.client.post(
+            reverse("actionplans:action-edit", args=[previous_item.pk]),
+            {
+                "category": ActionItem.TrackingCategory.ACADEMIC_CALENDAR,
+                "objective": "Cloturer le calendrier academique 2025",
+                "measure": "Archiver et verifier toutes les echeances",
+                "realization": "Calendrier cloture et archive",
+                "progress_rate": "100",
+            },
+        )
+
+        self.assertEqual(edit_page.status_code, 200)
+        self.assertEqual(
+            edit_page.context["form"]["reference_year"].value(),
+            self.year.current_year,
+        )
+        self.assertEqual(
+            edit_page.context["form"]["plan_type"].value(),
+            ActionPlan.PlanType.BILAN,
+        )
+        self.assertRedirects(
+            response,
+            reverse("actionplans:action-detail", args=[previous_item.pk]),
+        )
+        previous_item.refresh_from_db()
+        self.assertEqual(previous_item.action_plan.expected_calendar_year, 2025)
+        self.assertEqual(previous_item.progress_rate, 100)
+        self.assertEqual(
+            previous_item.realization,
+            "Calendrier cloture et archive",
+        )
+        self.assertTrue(
+            AuditEvent.objects.filter(
+                action_item=previous_item,
+                event_type=AuditEvent.EventType.UPDATED,
+                actor=self.studies_user,
+            ).exists()
+        )
+
     def test_action_register_switches_between_previous_current_and_next_year(self):
         previous_plan = ActionPlan.objects.create(
             plan_year=self.year,
@@ -180,7 +262,11 @@ class OperationalPlatformViewTests(TestCase):
         )
         self.client.force_login(self.studies_user)
 
-        current_response = self.client.get(reverse("actionplans:action-list"))
+        all_periods_response = self.client.get(reverse("actionplans:action-list"))
+        current_response = self.client.get(
+            reverse("actionplans:action-list"),
+            {"cycle": self.year.pk, "period": ActionPlan.PlanType.ADVANCEMENT},
+        )
         previous_response = self.client.get(
             reverse("actionplans:action-list"),
             {"cycle": self.year.pk, "period": ActionPlan.PlanType.BILAN},
@@ -190,6 +276,10 @@ class OperationalPlatformViewTests(TestCase):
             {"cycle": self.year.pk, "period": ActionPlan.PlanType.PROJECT},
         )
 
+        self.assertContains(all_periods_response, self.studies_item.objective)
+        self.assertContains(all_periods_response, previous_item.objective)
+        self.assertContains(all_periods_response, next_item.objective)
+        self.assertContains(all_periods_response, 'value="ALL" aria-pressed="true"')
         self.assertContains(current_response, self.studies_item.objective)
         self.assertContains(current_response, 'class="period-button is-selected"')
         self.assertContains(current_response, 'type="submit" name="period"')
@@ -201,6 +291,29 @@ class OperationalPlatformViewTests(TestCase):
         self.assertContains(next_response, next_item.objective)
         self.assertContains(next_response, "2027")
         self.assertNotContains(next_response, self.studies_item.objective)
+
+    def test_validated_next_year_action_is_visible_in_default_register(self):
+        next_plan = ActionPlan.objects.create(
+            plan_year=self.year,
+            department=self.research,
+            plan_type=ActionPlan.PlanType.PROJECT,
+            status=ActionPlan.Status.VALIDATED,
+        )
+        next_item = ActionItem.objects.create(
+            action_plan=next_plan,
+            order=1,
+            category=ActionItem.TrackingCategory.RESEARCH_MILESTONE,
+            objective="Preparer le programme de recherche 2027",
+            measure="Valider les jalons scientifiques",
+            progress_rate=0,
+        )
+        self.client.force_login(self.research_user)
+
+        response = self.client.get(reverse("actionplans:action-list"))
+
+        self.assertEqual(response.context["selected_period"], "ALL")
+        self.assertContains(response, next_item.objective)
+        self.assertIn(next_item, list(response.context["items"]))
 
     def test_new_action_link_preselects_cycle_and_action_year(self):
         self.client.force_login(self.studies_user)
