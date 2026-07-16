@@ -291,8 +291,17 @@ class ApprovalReviewForm(forms.Form):
     comment = forms.CharField(
         label=_("Comment"),
         required=False,
-        widget=forms.Textarea(attrs={"rows": 2}),
+        help_text=_("Required when rejecting."),
+        widget=forms.Textarea(
+            attrs={"rows": 3, "data-conditionally-required": ""},
+        ),
     )
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("decision") == "reject" and not cleaned.get("comment", "").strip():
+            self.add_error("comment", _("A comment is required when rejecting a request."))
+        return cleaned
 
 
 class PlanReviewForm(forms.Form):
@@ -303,5 +312,14 @@ class PlanReviewForm(forms.Form):
     reason = forms.CharField(
         label=_("Return reason"),
         required=False,
-        widget=forms.Textarea(attrs={"rows": 2}),
+        help_text=_("Required when returning the plan."),
+        widget=forms.Textarea(
+            attrs={"rows": 3, "data-conditionally-required": ""},
+        ),
     )
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("decision") == "return" and not cleaned.get("reason", "").strip():
+            self.add_error("reason", _("A return reason is required."))
+        return cleaned

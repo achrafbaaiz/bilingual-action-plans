@@ -2,10 +2,10 @@
 {% load i18n %}
 {% block title %}{% trans "Excel import" %} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
-  <div class="page-header"><div><p class="eyebrow">{% trans "Data migration" %}</p><h1>{% trans "Excel import" %}</h1><p>{% trans "Validate and import an existing bilingual action-plan worksheet" %}</p></div></div>
-  <form method="post" enctype="multipart/form-data" class="record-form import-form">{% csrf_token %}
-    {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
-    <section class="form-section"><div class="form-section__heading"><span>1</span><div><h2>{% trans "Workbook settings" %}</h2><p>{% trans "File, language, worksheet and destination" %}</p></div></div><div class="form-grid">{% for field in form %}<div class="field{% if field.name == 'workbook' %} field--wide file-field{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}</div></section>
+  <div class="page-header"><div><h1>{% trans "Excel import" %}</h1><p>{% trans "Validate and import an existing bilingual action-plan worksheet" %}</p></div></div>
+  <form method="post" enctype="multipart/form-data" class="record-form import-form" novalidate>{% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    <section class="form-section"><div class="form-section__heading"><div><h2>{% trans "Workbook settings" %}</h2><p>{% trans "File, language, worksheet and destination" %}</p></div></div><div class="form-grid">{% for field in form %}{% if field.name == 'workbook' %}{% include "includes/form_field.html" with field=field wide=True extra_class="file-field" %}{% else %}{% include "includes/form_field.html" with field=field %}{% endif %}{% endfor %}</div></section>
     <div class="form-actions"><button class="button button--secondary" type="submit" name="action" value="validate" data-loading-label="{% trans 'Validating...' %}">{% trans "Validate only" %}</button><button class="button button--primary" type="submit" name="action" value="import" data-confirm="{% trans 'Import the validated actions into the platform?' %}" data-loading-label="{% trans 'Importing...' %}">{% trans "Import actions" %}</button></div>
   </form>
   {% if result and result.dry_run %}<section class="validation-result"><span class="validation-result__mark">✓</span><div><strong>{% trans "Workbook valid" %}</strong><p>{% trans "Rows ready to import" %}: {{ result.created_items }}</p></div></section>{% endif %}

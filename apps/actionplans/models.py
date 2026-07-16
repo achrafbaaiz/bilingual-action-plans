@@ -415,6 +415,7 @@ class ApprovalRequest(models.Model):
         PENDING = "PENDING", _("Pending")
         APPROVED = "APPROVED", _("Approved")
         REJECTED = "REJECTED", _("Rejected")
+        CANCELLED = "CANCELLED", _("Cancelled")
 
     action_item = models.ForeignKey(
         ActionItem,
@@ -494,6 +495,7 @@ class AuditEvent(models.Model):
         VALIDATED = "VALIDATED", _("Validated")
         RETURNED = "RETURNED", _("Returned")
         APPROVAL_REQUESTED = "APPROVAL_REQUESTED", _("Approval requested")
+        APPROVAL_CANCELLED = "APPROVAL_CANCELLED", _("Approval cancelled")
         APPROVED = "APPROVED", _("Approved")
         REJECTED = "REJECTED", _("Rejected")
 

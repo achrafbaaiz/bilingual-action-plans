@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -38,11 +41,29 @@ class InterfaceTranslationTests(TestCase):
             self.assertEqual(gettext("Accounts"), "Comptes")
             self.assertEqual(gettext("Reports"), "Rapports")
             self.assertEqual(gettext("AI generation"), "Generation IA")
+            self.assertEqual(gettext("Approval request"), "Demande d'approbation")
+            self.assertEqual(gettext("Submitted by"), "Soumis par")
+            self.assertEqual(gettext("Return reason"), "Motif du retour")
+            self.assertEqual(gettext("Mark all as read"), "Tout marquer comme lu")
+            self.assertEqual(gettext("Cancel request"), "Annuler la demande")
+            self.assertEqual(
+                gettext("Please correct the following errors."),
+                "Veuillez corriger les erreurs suivantes.",
+            )
 
         with translation.override("ar"):
             self.assertEqual(gettext("Accounts"), "الحسابات")
             self.assertEqual(gettext("Reports"), "التقارير")
             self.assertEqual(gettext("AI generation"), "التوليد بالذكاء الاصطناعي")
+            self.assertEqual(gettext("Approval request"), "طلب الموافقة")
+            self.assertEqual(gettext("Submitted by"), "مقدم من")
+            self.assertEqual(gettext("Return reason"), "سبب الإرجاع")
+            self.assertEqual(gettext("Mark all as read"), "تعيين الكل كمقروء")
+            self.assertEqual(gettext("Cancel request"), "إلغاء الطلب")
+            self.assertEqual(
+                gettext("Please correct the following errors."),
+                "يرجى تصحيح الأخطاء التالية.",
+            )
 
     def test_sidebar_uses_logo_and_marks_dashboard_active(self):
         response = self.client.get(reverse("dashboard:index"))
@@ -61,6 +82,27 @@ class InterfaceTranslationTests(TestCase):
         response = self.client.get(reverse("accounts:login"))
 
         self.assertContains(response, 'src="/static/images/inau_logo.png"')
+
+    def test_login_summarizes_all_errors_and_marks_required_fields(self):
+        self.client.logout()
+
+        response = self.client.post(reverse("accounts:login"), {})
+
+        self.assertContains(response, 'class="form-alert form-error-summary"')
+        self.assertContains(response, 'href="#id_username"')
+        self.assertContains(response, 'href="#id_password"')
+        self.assertContains(response, 'class="required-marker"', count=2)
+
+    def test_shared_shell_uses_breadcrumbs_and_custom_confirmation_dialog(self):
+        response = self.client.get(reverse("dashboard:index"))
+        script = (
+            Path(settings.BASE_DIR)
+            / "apps/dashboard/static/dashboard/js/app.js"
+        ).read_text(encoding="utf-8")
+
+        self.assertContains(response, 'class="breadcrumbs"')
+        self.assertContains(response, 'id="confirmation-dialog"')
+        self.assertNotIn("window.confirm", script)
 
     def test_sidebar_marks_nested_action_sections_active(self):
         actions = self.client.get(reverse("actionplans:action-list"))

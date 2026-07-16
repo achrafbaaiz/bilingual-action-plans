@@ -1093,3 +1093,137 @@ msgstr "هل تريد إرسال طلب الموافقة هذا؟"
 
 msgid "Sending..."
 msgstr "جارٍ الإرسال..."
+
+msgid "Please correct the following errors."
+msgstr "يرجى تصحيح الأخطاء التالية."
+
+msgid "Breadcrumb"
+msgstr "مسار التنقل"
+
+msgid "Confirmation"
+msgstr "تأكيد"
+
+msgid "Continue"
+msgstr "متابعة"
+
+msgid "Required when rejecting."
+msgstr "مطلوب عند الرفض."
+
+msgid "Required when returning the plan."
+msgstr "مطلوب عند إعادة الخطة."
+
+msgid "View details"
+msgstr "عرض التفاصيل"
+
+msgid "Approval request"
+msgstr "طلب الموافقة"
+
+msgid "Information required to make an informed decision"
+msgstr "المعلومات اللازمة لاتخاذ قرار مستنير"
+
+msgid "Objective"
+msgstr "الهدف"
+
+msgid "Request details"
+msgstr "تفاصيل الطلب"
+
+msgid "Reason and decision history"
+msgstr "سبب الطلب وسجل القرار"
+
+msgid "Requested by"
+msgstr "مقدم الطلب"
+
+msgid "Request date"
+msgstr "تاريخ الطلب"
+
+msgid "Approve this approval request?"
+msgstr "هل تريد الموافقة على طلب الموافقة هذا؟"
+
+msgid "Plan review"
+msgstr "مراجعة الخطة"
+
+msgid "Actions in this plan"
+msgstr "إجراءات هذه الخطة"
+
+msgid "Validate the plan or return it for correction"
+msgstr "اعتماد الخطة أو إعادتها للتصحيح"
+
+msgid "Submission date"
+msgstr "تاريخ التقديم"
+
+msgid "Validate this action plan?"
+msgstr "هل تريد اعتماد خطة العمل هذه؟"
+
+msgid "Comment"
+msgstr "تعليق"
+
+msgid "Return reason"
+msgstr "سبب الإرجاع"
+
+msgid "Submitted by"
+msgstr "مقدم من"
+
+msgid "You cannot cancel this approval request."
+msgstr "لا يمكنك إلغاء طلب الموافقة هذا."
+
+msgid "Only pending approval requests can be cancelled."
+msgstr "لا يمكن إلغاء سوى طلبات الموافقة قيد الانتظار."
+
+msgid "Approval request cancelled"
+msgstr "تم إلغاء طلب الموافقة"
+
+#, python-format
+msgid "%(user)s cancelled the approval request for %(action)s."
+msgstr "ألغى %(user)s طلب الموافقة على %(action)s."
+
+#, python-format
+msgid "Approval request cancelled for action %(action)s."
+msgstr "تم إلغاء طلب الموافقة على الإجراء %(action)s."
+
+msgid "Only pending approval requests can be reviewed."
+msgstr "لا يمكن مراجعة سوى طلبات الموافقة قيد الانتظار."
+
+msgid "Cancelled"
+msgstr "ملغى"
+
+msgid "Approval cancelled"
+msgstr "موافقة ملغاة"
+
+msgid "The approval request was cancelled."
+msgstr "تم إلغاء طلب الموافقة."
+
+msgid "All notifications were marked as read."
+msgstr "تم تعيين جميع الإشعارات كمقروءة."
+
+msgid "There are no unread notifications."
+msgstr "لا توجد إشعارات غير مقروءة."
+
+msgid "Cancel this approval request?"
+msgstr "هل تريد إلغاء طلب الموافقة هذا؟"
+
+msgid "Cancel request"
+msgstr "إلغاء الطلب"
+
+msgid "Cancelling..."
+msgstr "جارٍ الإلغاء..."
+
+msgid "Mark all notifications as read?"
+msgstr "هل تريد تعيين جميع الإشعارات كمقروءة؟"
+
+msgid "Mark all as read"
+msgstr "تعيين الكل كمقروء"
+
+msgid "Updating..."
+msgstr "جارٍ التحديث..."
+
+msgid "Notification status"
+msgstr "حالة الإشعارات"
+
+msgid "Unread"
+msgstr "غير مقروء"
+
+msgid "Read"
+msgstr "مقروء"
+
+msgid "There are no read notifications."
+msgstr "لا توجد إشعارات مقروءة."

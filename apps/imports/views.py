@@ -21,7 +21,11 @@ def _can_import(actor) -> bool:
 def workbook_import(request):
     if not _can_import(request.user):
         raise PermissionDenied
-    form = WorkbookImportForm(request.POST or None, request.FILES or None, actor=request.user)
+    form = WorkbookImportForm(
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+        actor=request.user,
+    )
     result = None
     if request.method == "POST" and form.is_valid():
         if form.selected_department is None:

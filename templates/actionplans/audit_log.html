@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{% trans "Audit history" %} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
-  <div class="page-header"><div><p class="eyebrow">{% trans "Traceability" %}</p><h1>{% trans "Audit history" %}</h1><p>{% trans "Who changed what, and when" %}</p></div></div>
+  <div class="page-header"><div><h1>{% trans "Audit history" %}</h1><p>{% trans "Who changed what, and when" %}</p></div></div>
   <form method="get" class="audit-filter-bar">
     <div class="field"><label for="audit-q">{% trans "Search" %}</label><input id="audit-q" name="q" value="{{ query }}" placeholder="{% trans 'User, action or details' %}"></div>
     <div class="field"><label for="audit-event">{% trans "Event" %}</label><select id="audit-event" name="event" data-auto-submit><option value="">{% trans "All events" %}</option>{% for value,label in event_types %}<option value="{{ value }}"{% if selected_event == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>

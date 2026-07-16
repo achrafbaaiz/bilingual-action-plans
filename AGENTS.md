@@ -83,7 +83,10 @@ imports, and service functions.
   when adding normal web pages. New primary workspaces should be represented in
   `apps.actionplans.context_processors.application_context`.
 - Reuse `templates/includes/form_field.html` and
-  `templates/includes/pagination.html` for normal forms and paginated lists.
+  `templates/includes/form_errors.html` for normal forms, and
+  `templates/includes/pagination.html` for paginated lists. A bound form must
+  show every field and non-field error in the summary and inline, and every
+  required field must retain the visible required marker.
   Extend `apps/dashboard/static/dashboard/js/app.js` for small shared
   interactions instead of introducing page-specific frameworks.
 - Add short comments only for decisions or behavior that the code does not
@@ -121,15 +124,46 @@ unless the task explicitly introduces that tooling.
   authorization.
 - Preserve the off-canvas mobile sidebar, sticky top bar, dismissible messages,
   loading feedback, confirmation prompts, and mobile record-table treatment.
+- Preserve the current light sidebar, transparent logo treatment, restrained
+  green active state, compact metric strip, natural-height dashboard sections,
+  and unnumbered form-section hierarchy. Do not reintroduce a dark logo card,
+  decorative step circles, generic marketing eyebrows, or stretched empty
+  dashboard panels.
 - Use real buttons for state-changing or form-submission controls and links for
   navigation. Preserve the submitted button name/value when adding loading
   states because period selection relies on those values.
+- Never use browser `alert()` or `confirm()`. Use the shared dialog and
+  `data-confirm` contract in `templates/base.html` and
+  `apps/dashboard/static/dashboard/js/app.js`; destructive commands must
+  retain destructive confirmation styling.
+- Keep the global breadcrumb on operational pages. When a workflow starts from
+  Notifications, preserve the Notifications origin through detail, review,
+  cancellation, and validation redirects.
 - Every new user-facing string must be added to both French and Arabic catalogs.
   Compile catalogs with `scripts/compile_messages.py` when GNU gettext is not
   installed.
 - For substantial interface changes, verify representative desktop and mobile
   pages and check for document overflow, inaccessible controls, and browser
   console errors.
+
+## Approval And Notification Workflow
+
+- Approval and submitted-plan notifications must link to their exact review
+  records, not the generic approval queue. Preserve the legacy-link repair in
+  migration `0007_repair_notification_links`.
+- Visiting the notification list must not mark notifications read. Opening an
+  owned notification marks only that record read; bulk read is a CSRF-protected
+  POST scoped to the authenticated recipient. Never redirect to an external
+  notification URL.
+- Only the requester may cancel their own `PENDING` approval request. Do not
+  delete the action when withdrawing a request, and do not allow cancellation
+  to replace reviewer approval/rejection. Cancellation must remain audited and
+  notify institutional reviewers.
+- Approval review and cancellation use row locking in the domain service so a
+  concurrent decision cannot overwrite a cancellation or another review.
+- Secretariat reviewers may use dedicated approval and plan-review detail
+  routes for cross-department decisions. Do not relax normal action-detail
+  department scoping to make those pages work.
 
 ## Bilingual Behavior
 

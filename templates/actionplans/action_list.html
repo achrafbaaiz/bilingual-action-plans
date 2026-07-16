@@ -3,7 +3,7 @@
 {% block title %}{% trans "Actions" %} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
   <div class="page-header">
-    <div><p class="eyebrow">{% trans "Department workspace" %}</p><h1>{% trans "Actions" %}</h1><p>{{ result_count }} {% trans "actions" %}</p></div>
+    <div><h1>{% trans "Actions" %}</h1><p>{{ result_count }} {% trans "actions" %}</p></div>
     {% if can_create %}
       <a class="button button--primary" href="{% url 'actionplans:action-create' %}{% if selected_cycle %}?reference_year={{ selected_cycle.current_year }}{% if selected_period != 'ALL' %}&amp;plan_type={{ selected_period }}{% endif %}{% endif %}">{% trans "New action" %}</a>
     {% endif %}

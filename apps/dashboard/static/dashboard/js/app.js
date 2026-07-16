@@ -24,11 +24,61 @@
     select.addEventListener("change", () => select.form?.requestSubmit());
   });
 
+  const confirmationDialog = document.getElementById("confirmation-dialog");
+  const confirmationMessage = document.getElementById("confirmation-message");
+  const confirmationAccept = confirmationDialog?.querySelector("[data-confirm-accept]");
+  const confirmationCancel = confirmationDialog?.querySelector("[data-confirm-cancel]");
+  const defaultConfirmationLabel = confirmationAccept?.textContent || "";
+  let pendingSubmission = null;
+
+  const closeConfirmation = () => {
+    if (!confirmationDialog) return;
+    if (typeof confirmationDialog.close === "function") confirmationDialog.close();
+    else confirmationDialog.removeAttribute("open");
+  };
+
+  const openConfirmation = (form, submitter) => {
+    if (!confirmationDialog || !confirmationMessage || !confirmationAccept) return false;
+    pendingSubmission = { form, submitter };
+    confirmationMessage.textContent = submitter.dataset.confirm;
+    confirmationAccept.textContent =
+      submitter.dataset.confirmLabel || defaultConfirmationLabel;
+    const isDangerous = submitter.classList.contains("button--danger");
+    confirmationAccept.classList.toggle("button--danger", isDangerous);
+    confirmationAccept.classList.toggle("button--primary", !isDangerous);
+    if (typeof confirmationDialog.showModal === "function") confirmationDialog.showModal();
+    else confirmationDialog.setAttribute("open", "");
+    confirmationCancel?.focus();
+    return true;
+  };
+
+  confirmationCancel?.addEventListener("click", () => {
+    pendingSubmission = null;
+    closeConfirmation();
+  });
+  confirmationDialog?.addEventListener("cancel", () => {
+    pendingSubmission = null;
+  });
+  confirmationAccept?.addEventListener("click", () => {
+    const submission = pendingSubmission;
+    pendingSubmission = null;
+    closeConfirmation();
+    if (!submission) return;
+    submission.submitter.dataset.confirmed = "true";
+    submission.form.requestSubmit(submission.submitter);
+  });
+
   document.querySelectorAll("form").forEach((form) => {
     form.addEventListener("submit", (event) => {
       const submitter = event.submitter;
+      const requiredTargetId = submitter?.dataset.requireTarget || "";
+      form.querySelectorAll("[data-conditionally-required]").forEach((target) => {
+        const required = target.id === requiredTargetId;
+        target.required = required;
+        target.closest(".field")?.classList.toggle("is-required", required);
+      });
       const requiredTarget = document.getElementById(
-        submitter?.dataset.requireTarget || ""
+        requiredTargetId
       );
       if (requiredTarget && !requiredTarget.value.trim()) {
         event.preventDefault();
@@ -38,10 +88,11 @@
         return;
       }
       const message = submitter?.dataset.confirm;
-      if (message && !window.confirm(message)) {
+      if (message && submitter.dataset.confirmed !== "true" && openConfirmation(form, submitter)) {
         event.preventDefault();
         return;
       }
+      if (submitter?.dataset.confirmed === "true") delete submitter.dataset.confirmed;
       if (submitter?.dataset.loadingLabel) {
         submitter.classList.add("is-loading");
         submitter.setAttribute("aria-disabled", "true");

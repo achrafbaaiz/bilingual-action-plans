@@ -2,7 +2,56 @@
 {% load i18n %}
 {% block title %}{% trans "Notifications" %} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
-  <div class="page-header"><div><p class="eyebrow">{% trans "Workflow updates" %}</p><h1>{% trans "Notifications" %}</h1><p>{% trans "Decisions and changes that require your attention" %}</p></div></div>
-  <section class="panel panel--flush"><div class="notification-list">{% for notification in notifications %}<a class="notification-item" href="{{ notification.link|default:'#' }}"><span class="notification-marker" aria-hidden="true"></span><div><strong>{{ notification.title }}</strong><p>{{ notification.body }}</p></div><time>{{ notification.created_at|date:"d/m/Y H:i" }}</time></a>{% empty %}<div class="empty-state"><strong>{% trans "You have no notifications." %}</strong><span>{% trans "Workflow updates will appear here." %}</span></div>{% endfor %}</div></section>
+  <div class="page-header">
+    <div>
+      <h1>{% trans "Notifications" %}</h1>
+      <p>{% trans "Decisions and changes that require your attention" %}</p>
+    </div>
+    {% if unread_notification_count %}
+      <div class="page-actions">
+        <form method="post" action="{% url 'actionplans:notifications-mark-all-read' %}">
+          {% csrf_token %}
+          <button class="button button--secondary" type="submit" data-confirm="{% trans 'Mark all notifications as read?' %}" data-confirm-label="{% trans 'Mark all as read' %}" data-loading-label="{% trans 'Updating...' %}">{% trans "Mark all as read" %}</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <nav class="notification-filters" aria-label="{% trans 'Notification status' %}">
+    <a href="?status=all"{% if selected_status == 'all' %} class="is-selected" aria-current="page"{% endif %}>{% trans "All" %}</a>
+    <a href="?status=unread"{% if selected_status == 'unread' %} class="is-selected" aria-current="page"{% endif %}>{% trans "Unread" %}</a>
+    <a href="?status=read"{% if selected_status == 'read' %} class="is-selected" aria-current="page"{% endif %}>{% trans "Read" %}</a>
+  </nav>
+
+  <section class="panel panel--flush">
+    <div class="notification-list">
+      {% for notification in notifications %}
+        <article class="notification-item {% if notification.read_at %}is-read{% else %}is-unread{% endif %}">
+          <a class="notification-item__link" href="{% url 'actionplans:notification-open' notification.pk %}">
+            <span class="notification-marker" aria-hidden="true"></span>
+            <div class="notification-item__content">
+              <div class="notification-item__heading">
+                <strong>{{ notification.title }}</strong>
+                <span class="notification-state">{% if notification.read_at %}{% trans "Read" %}{% else %}{% trans "Unread" %}{% endif %}</span>
+              </div>
+              <p>{{ notification.body }}</p>
+            </div>
+            <time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"d/m/Y H:i" }}</time>
+          </a>
+        </article>
+      {% empty %}
+        <div class="empty-state">
+          {% if selected_status == 'unread' %}
+            <strong>{% trans "There are no unread notifications." %}</strong>
+          {% elif selected_status == 'read' %}
+            <strong>{% trans "There are no read notifications." %}</strong>
+          {% else %}
+            <strong>{% trans "You have no notifications." %}</strong>
+            <span>{% trans "Workflow updates will appear here." %}</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
   {% include "includes/pagination.html" %}
 {% endblock %}

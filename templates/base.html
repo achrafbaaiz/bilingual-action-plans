@@ -50,6 +50,23 @@
           <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button class="topbar-action" type="submit">{% trans "Sign out" %}</button></form>
         </header>
         <main class="app-main" id="main-content">
+          <nav class="breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
+            <a href="{% url 'dashboard:index' %}">{% trans "Dashboard" %}</a>
+            {% if breadcrumb_from_notifications and active_navigation != 'notifications' %}
+              <span aria-hidden="true">/</span>
+              <a href="{% url 'actionplans:notifications' %}">{% trans "Notifications" %}</a>
+            {% endif %}
+            {% if active_navigation and active_navigation != 'dashboard' %}
+              <span aria-hidden="true">/</span>
+              {% if active_navigation == 'actions' %}<a href="{% url 'actionplans:action-list' %}">{% trans "Actions" %}</a>{% endif %}
+              {% if active_navigation == 'approvals' %}<a href="{% url 'actionplans:approval-queue' %}">{% trans "Approvals" %}</a>{% endif %}
+              {% if active_navigation == 'audit' %}<a href="{% url 'actionplans:audit-log' %}">{% trans "Audit history" %}</a>{% endif %}
+              {% if active_navigation == 'imports' %}<a href="{% url 'imports:workbook-import' %}">{% trans "Excel import" %}</a>{% endif %}
+              {% if active_navigation == 'reports' %}<a href="{% url 'reports:index' %}">{% trans "Reports" %}</a>{% endif %}
+              {% if active_navigation == 'notifications' %}<a href="{% url 'actionplans:notifications' %}">{% trans "Notifications" %}</a>{% endif %}
+              {% if active_navigation == 'admin' %}<a href="{% url 'admin:index' %}">{% trans "Administration" %}</a>{% endif %}
+            {% endif %}
+          </nav>
           {% if messages %}
             <div class="messages" aria-live="polite">
               {% for message in messages %}<div class="message message--{{ message.tags|default:'info' }}"><span>{{ message }}</span><button type="button" data-dismiss-message aria-label="{% trans 'Dismiss' %}">×</button></div>{% endfor %}
@@ -59,6 +76,16 @@
         </main>
       </div>
     </div>
+    <dialog class="confirm-dialog" id="confirmation-dialog" aria-labelledby="confirmation-title" aria-describedby="confirmation-message">
+      <div class="confirm-dialog__body">
+        <h2 id="confirmation-title">{% trans "Confirmation" %}</h2>
+        <p id="confirmation-message"></p>
+      </div>
+      <div class="confirm-dialog__actions">
+        <button class="button button--secondary" type="button" data-confirm-cancel>{% trans "Cancel" %}</button>
+        <button class="button button--primary" type="button" data-confirm-accept>{% trans "Continue" %}</button>
+      </div>
+    </dialog>
   {% else %}
     <main class="auth-main">{% block public_content %}{% endblock %}</main>
   {% endif %}

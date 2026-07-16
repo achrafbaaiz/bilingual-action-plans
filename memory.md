@@ -10,6 +10,11 @@
 - Latest UI upgrade commit: `fdf1980 Add branded navigation and report center`.
 - Latest workflow and usability commit: `29adaaf Improve platform usability and year workflows`.
 - Latest action visibility fix: `c7739e0 Keep validated future actions visible`.
+- Last synchronized commit before this handoff: `4a757ab Update memory after
+  action visibility fix`.
+- Current handoff adds detailed review routes, explicit notification read
+  state, approval-request cancellation, complete form-error presentation, and
+  the refined operational interface described below.
 - Documentation baseline before this update: `6f2b86a Update project handoff documentation`.
 
 ## Product
@@ -40,6 +45,20 @@ web interface now provides a complete operational workflow:
   direction.
 - Action-level approval requests route to application administrators and the
   Secretariat General. Decisions notify the requester.
+- Each action approval and submitted plan now has a dedicated review page.
+  Notifications link to the exact request or plan instead of a generic queue,
+  and migration `0007_repair_notification_links` repairs older generic links
+  where the matching workflow record can be identified.
+- Notifications remain unread when the list is visited. Opening one marks only
+  that notification as read, All/Unread/Read filters are available, and the
+  authenticated user can mark all of their own notifications as read with a
+  POST action. Stored destinations are restricted to internal paths.
+- A requester can cancel their own pending approval request without deleting
+  the action. Cancellation removes the request from the pending queue, marks
+  the stale reviewer notification read, sends reviewers a cancellation update,
+  and records `APPROVAL_CANCELLED` in the audit trail. Approved, rejected, or
+  another user's request cannot be cancelled. Migration `0008` adds the
+  `CANCELLED` approval status and cancellation audit-event choice.
 - Plan submission, validation, and return remain available and now create
   audit events and notifications.
 - `/actions/approvals/`, `/actions/audit/`, and `/actions/notifications/`
@@ -60,6 +79,16 @@ web interface now provides a complete operational workflow:
 - The shared interface has a responsive off-canvas mobile sidebar, sticky top
   toolbar, consistent buttons and form states, dismissible messages, and
   loading or confirmation feedback for workflow operations.
+- Browser-native alert/confirm prompts are not used. Shared `data-confirm`
+  controls open the accessible dialog in `templates/base.html`, preserve the
+  original submitter value, and use destructive styling for dangerous actions.
+- Normal forms use `templates/includes/form_errors.html` and
+  `templates/includes/form_field.html` to show every field/non-field error,
+  link the summary to invalid controls, and mark required fields with a visible
+  star. Empty POST requests remain bound so required-field errors are not lost.
+- The global breadcrumb is present on operational pages. Opening a notification
+  inserts Notifications into the destination breadcrumb and preserves that
+  origin through approval, plan-review, and cancellation submissions.
 - Action records are paginated at 25 rows, audit history is searchable and
   paginated at 50 rows, and notifications are paginated at 30 rows.
 - The action register defaults to All periods for the selected cycle, so Bilan
@@ -78,6 +107,11 @@ web interface now provides a complete operational workflow:
   gettext is unavailable.
 - Production uses WhiteNoise compressed manifest storage so Vercel can serve
   collected CSS and other static assets without a separate static server.
+- The current visual baseline uses a light institutional sidebar so the
+  source-controlled logo blends naturally, restrained green active states,
+  standard typography weights, a compact dashboard metric strip, useful annual
+  period summaries, natural-height progress/category panels, a full-width KPI
+  register, and forms without decorative step circles.
 
 ## Runtime And Setup
 
@@ -307,11 +341,13 @@ git diff --check
 
 Result:
 
-- 219 tests passed after the action visibility and year-workflow regression
-  coverage was added.
-- Playwright verification covered desktop dashboard/actions/form views and
-  mobile dashboard/actions/sidebar views with no document overflow or browser
-  console errors. Period buttons and the mobile menu were exercised directly.
+- 230 tests passed after notification ownership/read-state, approval
+  cancellation, detailed review, form-error, and interface regression coverage
+  was added.
+- Playwright verification covered the dashboard, actions, action form,
+  notifications, review details, confirmation dialogs, and sidebar at desktop
+  and mobile widths. French and Arabic RTL dashboards had no document overflow
+  or browser console errors.
 - Django system check passed.
 - No missing migrations.
 - Whitespace check passed.
@@ -325,7 +361,7 @@ Result:
 - The GitHub project backlog is complete.
 - The user-facing README, contributor guidance, deployment notes, settings
   reference, app ownership guide, and this handoff were reconciled with the
-  completed platform through commit `c7739e0` on 2026-07-16.
+  completed platform through the 2026-07-17 interface/workflow handoff.
 - Future work should focus on deployment-specific support, a real AI provider,
   or dedicated student/research/finance master-data modules if the institution
   decides to track those entities beyond action-plan records.
@@ -369,7 +405,33 @@ KPIs, audit events, notifications, and a pending research-budget approval.
 - Shared interface behavior lives in
   `apps/dashboard/static/dashboard/js/app.js`, with reusable form and pagination
   fragments under `templates/includes/`.
-- The latest full verification passed all 219 tests. Desktop and mobile
+- The latest full verification passed all 230 tests. Desktop and mobile
   Playwright checks found no document overflow or browser console errors.
 - Local `main` is intended to be synchronized completely with `origin/main`
   as part of this handoff.
+
+## 2026-07-17 Handoff
+
+- Approval notifications open `/actions/approvals/<id>/`; submitted-plan
+  notifications open `/actions/plans/<id>/review/`. Secretariat reviewers can
+  inspect the action, measure, period, responsible person, deadline, budget,
+  indicators, requester, and reason before deciding.
+- The notification center does not mark records read on page load. Opening a
+  notification marks only that owned record read, while the bulk action updates
+  all unread notifications owned by the signed-in user. Read and unread rows
+  are visibly distinct and filterable.
+- Pending approval requests can be withdrawn only by their requester. The
+  underlying action remains available and can receive a later request.
+- Required fields have a visible star. Action, login, import, approval-review,
+  and plan-review forms expose complete error summaries and all inline errors.
+- Shared confirmations use the application dialog; do not reintroduce
+  `window.alert` or `window.confirm`.
+- The current interface baseline is the white/light sidebar, transparent logo
+  treatment, compact metric strip, real-year period controls with counts and
+  progress, full-width department KPI register, sentence-case table labels,
+  and unnumbered form sections.
+- French and Arabic catalogs each compile 403 messages with
+  `scripts/compile_messages.py`.
+- Final verification on 2026-07-17: 230 tests passed; `manage.py check`,
+  `makemigrations --check`, and `git diff --check` passed; desktop/mobile French
+  and mobile Arabic RTL browser checks reported no overflow or console errors.

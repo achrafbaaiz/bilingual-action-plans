@@ -1,11 +1,96 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}
+{% load i18n %}
 {% block title %}{{ item.objective }} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
-  <div class="page-header"><div><a class="back-link" href="{% url 'actionplans:action-list' %}?cycle={{ item.action_plan.plan_year_id }}&amp;period={{ item.action_plan.plan_type }}">← {% trans "Actions" %}</a><p class="eyebrow">{{ item.get_category_display }}</p><h1>{{ item.objective }}</h1><p>{{ item.action_plan.department }} · {{ item.action_plan.get_plan_type_display }} {{ item.action_plan.expected_calendar_year }}</p></div><div class="page-actions">{% if can_edit %}<a class="button button--secondary" href="{% url 'actionplans:action-edit' item.pk %}">{% trans "Edit" %}</a>{% endif %}{% if can_submit %}<form method="post" action="{% url 'actionplans:plan-submit' item.action_plan_id %}">{% csrf_token %}<button class="button button--primary" type="submit" data-confirm="{% trans 'Submit this plan for validation?' %}" data-loading-label="{% trans 'Submitting...' %}">{% trans "Submit plan" %}</button></form>{% endif %}</div></div>
-  {% if item.action_plan.return_reason %}<div class="message message--warning"><strong>{% trans "Return reason" %}</strong><br>{{ item.action_plan.return_reason }}</div>{% endif %}
-  <div class="detail-layout"><section class="panel"><div class="detail-grid"><div><span>{% trans "Status" %}</span><strong><span class="status-pill status-pill--{{ item.action_plan.status|lower }}">{{ item.action_plan.get_status_display }}</span></strong></div><div><span>{% trans "Progress" %}</span><strong>{{ item.progress_rate|default:0|floatformat:0 }}%</strong></div><div><span>{% trans "Responsible" %}</span><strong>{{ item.responsible|default:"—" }}</strong></div><div><span>{% trans "Deadline" %}</span><strong>{{ item.deadline|date:"d/m/Y"|default:"—" }}</strong></div><div><span>{% trans "Budget" %}</span><strong>{{ item.budget_amount|default:"—" }}</strong></div><div><span>{% trans "Last update" %}</span><strong>{{ item.updated_at|date:"d/m/Y H:i" }}</strong></div></div><div class="content-block"><h2>{% trans "Measure" %}</h2><p>{{ item.measure|linebreaksbr }}</p></div>{% if item.forecast %}<div class="content-block"><h2>{% trans "Forecast" %}</h2><p>{{ item.forecast|linebreaksbr }}</p></div>{% endif %}{% if item.realization %}<div class="content-block"><h2>{% trans "Realization" %}</h2><p>{{ item.realization|linebreaksbr }}</p></div>{% endif %}{% if item.description %}<div class="content-block"><h2>{% trans "Description" %}</h2><p>{{ item.description|linebreaksbr }}</p></div>{% endif %}{% if item.observations %}<div class="content-block"><h2>{% trans "Observations" %}</h2><p>{{ item.observations|linebreaksbr }}</p></div>{% endif %}</section>
-    <aside class="panel"><div class="section-heading"><div><h2>{% trans "Approval" %}</h2><p>{% trans "Institutional decision requests" %}</p></div></div>{% for approval in item.approval_requests.all %}<div class="timeline-entry"><span class="status-pill status-pill--{{ approval.status|lower }}">{{ approval.get_status_display }}</span><strong>{{ approval.reason }}</strong><small>{{ approval.created_at|date:"d/m/Y H:i" }} · {{ approval.requested_by }}</small>{% if approval.review_comment %}<p>{{ approval.review_comment }}</p>{% endif %}</div>{% empty %}<div class="empty-state"><strong>{% trans "No approval request." %}</strong></div>{% endfor %}{% if can_edit %}<form method="post" action="{% url 'actionplans:request-approval' item.pk %}" class="stacked-form">{% csrf_token %}{{ approval_form.reason.label_tag }}{{ approval_form.reason }}<button class="button button--secondary" type="submit" data-confirm="{% trans 'Send this approval request?' %}" data-loading-label="{% trans 'Sending...' %}">{% trans "Request approval" %}</button></form>{% endif %}</aside>
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">{{ item.get_category_display }}</p>
+      <h1>{{ item.objective }}</h1>
+      <p>{{ item.action_plan.department }} · {{ item.action_plan.get_plan_type_display }} {{ item.action_plan.expected_calendar_year }}</p>
+    </div>
+    <div class="page-actions">
+      {% if can_edit %}<a class="button button--secondary" href="{% url 'actionplans:action-edit' item.pk %}{% if breadcrumb_from_notifications %}?from=notifications{% endif %}">{% trans "Edit" %}</a>{% endif %}
+      {% if can_submit %}
+        <form method="post" action="{% url 'actionplans:plan-submit' item.action_plan_id %}">
+          {% csrf_token %}
+          <button class="button button--primary" type="submit" data-confirm="{% trans 'Submit this plan for validation?' %}" data-loading-label="{% trans 'Submitting...' %}">{% trans "Submit plan" %}</button>
+        </form>
+      {% endif %}
+    </div>
   </div>
-  <section class="panel"><div class="section-heading"><div><h2>{% trans "Key indicators" %}</h2><p>{% trans "Measured results for this action" %}</p></div></div><div class="indicator-grid">{% for indicator in item.indicators.all %}<div><span>{{ indicator.label }}</span><strong>{{ indicator.achieved_value|default:"—" }}{% if indicator.target_value %} / {{ indicator.target_value }}{% endif %} {{ indicator.unit }}</strong></div>{% empty %}<p class="empty-state">{% trans "No KPI has been recorded." %}</p>{% endfor %}</div></section>
-  <section class="panel"><div class="section-heading"><div><h2>{% trans "Activity history" %}</h2><p>{% trans "Recorded changes to this action" %}</p></div></div><div class="timeline">{% for event in item.audit_events.all %}<div class="timeline-entry"><strong>{{ event.get_event_type_display }}</strong><span>{{ event.description }}</span><small>{{ event.created_at|date:"d/m/Y H:i" }} · {{ event.actor|default:_('System') }}</small></div>{% empty %}<p class="empty-state">{% trans "No activity has been recorded." %}</p>{% endfor %}</div></section>
+
+  {% if item.action_plan.return_reason %}
+    <div class="message message--warning"><strong>{% trans "Return reason" %}</strong><br>{{ item.action_plan.return_reason }}</div>
+  {% endif %}
+
+  <div class="detail-layout">
+    <section class="panel">
+      <div class="detail-grid">
+        <div><span>{% trans "Status" %}</span><strong><span class="status-pill status-pill--{{ item.action_plan.status|lower }}">{{ item.action_plan.get_status_display }}</span></strong></div>
+        <div><span>{% trans "Progress" %}</span><strong>{{ item.progress_rate|default:0|floatformat:0 }}%</strong></div>
+        <div><span>{% trans "Responsible" %}</span><strong>{{ item.responsible|default:"—" }}</strong></div>
+        <div><span>{% trans "Deadline" %}</span><strong>{{ item.deadline|date:"d/m/Y"|default:"—" }}</strong></div>
+        <div><span>{% trans "Budget" %}</span><strong>{{ item.budget_amount|default:"—" }}</strong></div>
+        <div><span>{% trans "Last update" %}</span><strong>{{ item.updated_at|date:"d/m/Y H:i" }}</strong></div>
+      </div>
+      <div class="content-block"><h2>{% trans "Measure" %}</h2><p>{{ item.measure|linebreaksbr }}</p></div>
+      {% if item.forecast %}<div class="content-block"><h2>{% trans "Forecast" %}</h2><p>{{ item.forecast|linebreaksbr }}</p></div>{% endif %}
+      {% if item.realization %}<div class="content-block"><h2>{% trans "Realization" %}</h2><p>{{ item.realization|linebreaksbr }}</p></div>{% endif %}
+      {% if item.description %}<div class="content-block"><h2>{% trans "Description" %}</h2><p>{{ item.description|linebreaksbr }}</p></div>{% endif %}
+      {% if item.observations %}<div class="content-block"><h2>{% trans "Observations" %}</h2><p>{{ item.observations|linebreaksbr }}</p></div>{% endif %}
+    </section>
+
+    <aside class="panel">
+      <div class="section-heading">
+        <div><h2>{% trans "Approval" %}</h2><p>{% trans "Institutional decision requests" %}</p></div>
+      </div>
+      {% for approval in item.approval_requests.all %}
+        <div class="timeline-entry">
+          <span class="status-pill status-pill--{{ approval.status|lower }}">{{ approval.get_status_display }}</span>
+          <strong>{{ approval.reason }}</strong>
+          <small>{{ approval.created_at|date:"d/m/Y H:i" }} · {{ approval.requested_by }}</small>
+          {% if approval.review_comment %}<p>{{ approval.review_comment }}</p>{% endif %}
+          {% if approval.status == 'PENDING' and approval.requested_by_id == request.user.id %}
+            <form method="post" action="{% url 'actionplans:approval-cancel' approval.pk %}" class="timeline-entry__action">
+              {% csrf_token %}
+              {% if breadcrumb_from_notifications %}<input type="hidden" name="from_notifications" value="1">{% endif %}
+              <button class="button button--danger" type="submit" data-confirm="{% trans 'Cancel this approval request?' %}" data-confirm-label="{% trans 'Cancel request' %}" data-loading-label="{% trans 'Cancelling...' %}">{% trans "Cancel request" %}</button>
+            </form>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="empty-state"><strong>{% trans "No approval request." %}</strong></div>
+      {% endfor %}
+      {% if can_request_approval %}
+        <form method="post" action="{% url 'actionplans:request-approval' item.pk %}" class="stacked-form" novalidate>
+          {% csrf_token %}
+          {% include "includes/form_errors.html" with form=approval_form %}
+          {% include "includes/form_field.html" with field=approval_form.reason %}
+          <button class="button button--secondary" type="submit" data-confirm="{% trans 'Send this approval request?' %}" data-loading-label="{% trans 'Sending...' %}">{% trans "Request approval" %}</button>
+        </form>
+      {% endif %}
+    </aside>
+  </div>
+
+  <section class="panel">
+    <div class="section-heading"><div><h2>{% trans "Key indicators" %}</h2><p>{% trans "Measured results for this action" %}</p></div></div>
+    <div class="indicator-grid">
+      {% for indicator in item.indicators.all %}
+        <div><span>{{ indicator.label }}</span><strong>{{ indicator.achieved_value|default:"—" }}{% if indicator.target_value %} / {{ indicator.target_value }}{% endif %} {{ indicator.unit }}</strong></div>
+      {% empty %}
+        <p class="empty-state">{% trans "No KPI has been recorded." %}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-heading"><div><h2>{% trans "Activity history" %}</h2><p>{% trans "Recorded changes to this action" %}</p></div></div>
+    <div class="timeline">
+      {% for event in item.audit_events.all %}
+        <div class="timeline-entry"><strong>{{ event.get_event_type_display }}</strong><span>{{ event.description }}</span><small>{{ event.created_at|date:"d/m/Y H:i" }} · {{ event.actor|default:_('System') }}</small></div>
+      {% empty %}
+        <p class="empty-state">{% trans "No activity has been recorded." %}</p>
+      {% endfor %}
+    </div>
+  </section>
 {% endblock %}

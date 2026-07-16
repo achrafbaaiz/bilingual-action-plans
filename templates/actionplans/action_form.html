@@ -4,7 +4,6 @@
 {% block content %}
   <div class="page-header">
     <div>
-      <a class="back-link" href="{% if item %}{% url 'actionplans:action-detail' item.pk %}{% else %}{% url 'actionplans:action-list' %}{% if return_cycle %}?cycle={{ return_cycle.pk }}&amp;period={{ return_period }}{% endif %}{% endif %}">← {% trans "Back" %}</a>
       <h1>{{ page_title }}</h1>
       <p>{% if request.user.department %}{{ request.user.department }}{% endif %}</p>
     </div>
@@ -12,15 +11,15 @@
 
   <form method="post" class="record-form" novalidate>
     {% csrf_token %}
-    {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% include "includes/form_errors.html" %}
 
     <section class="form-section">
-      <div class="form-section__heading"><span>1</span><div><h2>{% trans "Planning" %}</h2><p>{% trans "Cycle, action year and operational category" %}</p></div></div>
+      <div class="form-section__heading"><div><h2>{% trans "Planning" %}</h2><p>{% trans "Cycle, action year and operational category" %}</p></div></div>
       <div class="form-grid">
         {% include "includes/form_field.html" with field=form.reference_year %}
         {% if form.department %}{% include "includes/form_field.html" with field=form.department %}{% endif %}
         <div class="field field--wide">
-          <span class="field-label">{{ form.plan_type.label }} <span aria-hidden="true">*</span></span>
+          <span class="field-label">{{ form.plan_type.label }} <span class="required-marker" aria-hidden="true">*</span></span>
           <div class="year-option-group" role="radiogroup" aria-label="{{ form.plan_type.label }}">
             {% for option in period_options %}
               <label class="year-option" for="id_plan_type_{{ forloop.counter0 }}">
@@ -37,7 +36,7 @@
     </section>
 
     <section class="form-section">
-      <div class="form-section__heading"><span>2</span><div><h2>{% trans "Action details" %}</h2><p>{% trans "Objective, measure, owner and deadline" %}</p></div></div>
+      <div class="form-section__heading"><div><h2>{% trans "Action details" %}</h2><p>{% trans "Objective, measure, owner and deadline" %}</p></div></div>
       <div class="form-grid">
         {% include "includes/form_field.html" with field=form.objective wide=True %}
         {% include "includes/form_field.html" with field=form.measure wide=True %}
@@ -47,7 +46,7 @@
     </section>
 
     <section class="form-section">
-      <div class="form-section__heading"><span>3</span><div><h2>{% trans "Operational tracking" %}</h2><p>{% trans "Progress, budget and execution information" %}</p></div></div>
+      <div class="form-section__heading"><div><h2>{% trans "Operational tracking" %}</h2><p>{% trans "Progress, budget and execution information" %}</p></div></div>
       <div class="form-grid">
         {% include "includes/form_field.html" with field=form.progress_rate %}
         {% include "includes/form_field.html" with field=form.budget_amount %}
@@ -59,7 +58,7 @@
     </section>
 
     <section class="form-section">
-      <div class="form-section__heading"><span>4</span><div><h2>{% trans "Primary indicator" %}</h2><p>{% trans "Target and achieved value" %}</p></div></div>
+      <div class="form-section__heading"><div><h2>{% trans "Primary indicator" %}</h2><p>{% trans "Target and achieved value" %}</p></div></div>
       <div class="form-grid">
         {% include "includes/form_field.html" with field=form.indicator_label %}
         {% include "includes/form_field.html" with field=form.indicator_unit %}

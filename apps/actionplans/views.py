@@ -1,3 +1,5 @@
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -12,6 +14,7 @@ from django.utils.translation import gettext as _
 from apps.accounts.permissions import Capability, user_has_capability
 from apps.accounts.services import user_can_review_department_plans
 from apps.actionplans.approvals import (
+    cancel_item_approval,
     can_review_institutional_approvals,
     request_item_approval,
     review_item_approval,
@@ -33,7 +36,7 @@ from apps.actionplans.models import (
 )
 from apps.actionplans.periods import period_definitions
 from apps.actionplans.services import return_plan, submit_plan, validate_plan
-from apps.departments.permissions import scope_queryset_to_user
+from apps.departments.permissions import scope_queryset_to_user, user_can_access_department
 
 
 def _scoped_items(actor):
@@ -56,6 +59,69 @@ def _validation_message(exc: ValidationError) -> str:
             for message in field_messages
         )
     return " ".join(str(message) for message in exc.messages)
+
+
+def _add_validation_errors(form, exc: ValidationError) -> None:
+    if hasattr(exc, "message_dict"):
+        for field_name, field_messages in exc.message_dict.items():
+            target = field_name if field_name in form.fields else None
+            for message in field_messages:
+                form.add_error(target, message)
+        return
+    for message in exc.messages:
+        form.add_error(None, message)
+
+
+def _with_notifications_origin(url: str) -> str:
+    parts = urlsplit(url)
+    query = dict(parse_qsl(parts.query, keep_blank_values=True))
+    query["from"] = "notifications"
+    return urlunsplit(
+        (parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)
+    )
+
+
+def _redirect_to_detail(name: str, pk: int, *, from_notifications: bool):
+    url = reverse(name, args=[pk])
+    if from_notifications:
+        url = _with_notifications_origin(url)
+    return redirect(url)
+
+
+def _can_edit_item(actor, item: ActionItem) -> bool:
+    return bool(
+        item.action_plan.status
+        in {ActionPlan.Status.DRAFT, ActionPlan.Status.RETURNED}
+        and (
+            actor.is_superuser
+            or (
+                user_has_capability(actor, Capability.CONTRIBUTE_ACTION_ITEMS)
+                and actor.department_id == item.action_plan.department_id
+            )
+        )
+    )
+
+
+def _render_action_detail(request, item: ActionItem, *, approval_form=None):
+    can_edit = _can_edit_item(request.user, item)
+    has_pending_approval = item.approval_requests.filter(
+        status=ApprovalRequest.Status.PENDING
+    ).exists()
+    return render(
+        request,
+        "actionplans/action_detail.html",
+        {
+            "item": item,
+            "can_edit": can_edit,
+            "can_submit": can_edit and item.action_plan.items.exists(),
+            "can_request_approval": can_edit
+            and (
+                not has_pending_approval
+                or bool(approval_form and approval_form.errors)
+            ),
+            "approval_form": approval_form or ApprovalRequestForm(),
+        },
+    )
 
 
 @login_required
@@ -150,31 +216,7 @@ def action_detail(request, pk: int):
         ),
         pk=pk,
     )
-    can_edit = (
-        item.action_plan.status
-        in {ActionPlan.Status.DRAFT, ActionPlan.Status.RETURNED}
-        and (
-            request.user.is_superuser
-            or (
-                user_has_capability(
-                    request.user,
-                    Capability.CONTRIBUTE_ACTION_ITEMS,
-                )
-                and request.user.department_id == item.action_plan.department_id
-            )
-        )
-    )
-    can_submit = can_edit and item.action_plan.items.exists()
-    return render(
-        request,
-        "actionplans/action_detail.html",
-        {
-            "item": item,
-            "can_edit": can_edit,
-            "can_submit": can_submit,
-            "approval_form": ApprovalRequestForm(),
-        },
-    )
+    return _render_action_detail(request, item)
 
 
 @login_required
@@ -193,12 +235,16 @@ def action_create(request):
                 ActionPlan.PlanType.ADVANCEMENT,
             ),
         }
-    form = ActionRecordForm(request.POST or None, actor=request.user, initial=initial)
+    form = ActionRecordForm(
+        request.POST if request.method == "POST" else None,
+        actor=request.user,
+        initial=initial,
+    )
     if request.method == "POST" and form.is_valid():
         try:
             item = form.save_record()
         except ValidationError as exc:
-            form.add_error(None, _validation_message(exc))
+            _add_validation_errors(form, exc)
         else:
             record_audit_event(
                 actor=request.user,
@@ -232,14 +278,18 @@ def action_edit(request, pk: int):
         )
     ):
         raise PermissionDenied
-    form = ActionRecordForm(request.POST or None, instance=item, actor=request.user)
+    form = ActionRecordForm(
+        request.POST if request.method == "POST" else None,
+        instance=item,
+        actor=request.user,
+    )
     if request.method == "POST" and form.is_valid():
         try:
             item = form.save_record()
         except (PermissionDenied, ValidationError) as exc:
             if isinstance(exc, PermissionDenied):
                 raise
-            form.add_error(None, _validation_message(exc))
+            _add_validation_errors(form, exc)
         else:
             record_audit_event(
                 actor=request.user,
@@ -286,11 +336,12 @@ def request_approval(request, pk: int):
                 reason=form.cleaned_data["reason"],
             )
         except ValidationError as exc:
-            messages.error(request, _validation_message(exc))
+            _add_validation_errors(form, exc)
         else:
             messages.success(request, _("The approval request was sent."))
-    else:
-        messages.error(request, _("Explain why this action requires approval."))
+            return redirect("actionplans:action-detail", pk=item.pk)
+    if form.errors:
+        return _render_action_detail(request, item, approval_form=form)
     return redirect("actionplans:action-detail", pk=item.pk)
 
 
@@ -328,8 +379,54 @@ def approval_queue(request):
                 Capability.REVIEW_ASSIGNED_PLANS,
             )
             or user_has_capability(request.user, Capability.MANAGE_ACTION_PLANS),
-            "approval_review_form": ApprovalReviewForm(),
-            "plan_review_form": PlanReviewForm(),
+        },
+    )
+
+
+@login_required
+def approval_detail(request, pk: int):
+    approval = get_object_or_404(
+        ApprovalRequest.objects.select_related(
+            "action_item__action_plan__department",
+            "action_item__action_plan__plan_year",
+            "action_item__responsible",
+            "requested_by",
+            "reviewed_by",
+        ).prefetch_related("action_item__indicators"),
+        pk=pk,
+    )
+    if not (
+        can_review_institutional_approvals(request.user)
+        or user_can_access_department(
+            request.user,
+            approval.action_item.action_plan.department,
+        )
+    ):
+        raise PermissionDenied
+    return _render_approval_detail(request, approval)
+
+
+def _render_approval_detail(request, approval, *, form=None):
+    can_review = (
+        can_review_institutional_approvals(request.user)
+        and approval.status == ApprovalRequest.Status.PENDING
+    )
+    return render(
+        request,
+        "actionplans/approval_detail.html",
+        {
+            "approval": approval,
+            "item": approval.action_item,
+            "review_form": form or ApprovalReviewForm(),
+            "can_review": can_review,
+            "can_cancel": (
+                approval.status == ApprovalRequest.Status.PENDING
+                and approval.requested_by_id == request.user.pk
+                and user_can_access_department(
+                    request.user,
+                    approval.action_item.action_plan.department,
+                )
+            ),
         },
     )
 
@@ -338,7 +435,18 @@ def approval_queue(request):
 def review_approval(request, pk: int):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
-    approval = get_object_or_404(ApprovalRequest, pk=pk)
+    approval = get_object_or_404(
+        ApprovalRequest.objects.select_related(
+            "action_item__action_plan__department",
+            "action_item__action_plan__plan_year",
+            "action_item__responsible",
+            "requested_by",
+            "reviewed_by",
+        ).prefetch_related("action_item__indicators"),
+        pk=pk,
+    )
+    if not can_review_institutional_approvals(request.user):
+        raise PermissionDenied
     form = ApprovalReviewForm(request.POST)
     if form.is_valid():
         try:
@@ -349,10 +457,56 @@ def review_approval(request, pk: int):
                 comment=form.cleaned_data["comment"],
             )
         except ValidationError as exc:
-            messages.error(request, _validation_message(exc))
+            _add_validation_errors(form, exc)
         else:
             messages.success(request, _("The approval decision was recorded."))
+            if request.POST.get("return_to") == "detail":
+                return _redirect_to_detail(
+                    "actionplans:approval-detail",
+                    approval.pk,
+                    from_notifications=(
+                        request.POST.get("from_notifications") == "1"
+                    ),
+                )
+            return redirect("actionplans:approval-queue")
+    if form.errors:
+        return _render_approval_detail(request, approval, form=form)
     return redirect("actionplans:approval-queue")
+
+
+@login_required
+def cancel_approval(request, pk: int):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    approval = get_object_or_404(
+        ApprovalRequest.objects.select_related(
+            "action_item__action_plan__department",
+            "requested_by",
+        ),
+        pk=pk,
+    )
+    try:
+        cancel_item_approval(approval, actor=request.user)
+    except ValidationError as exc:
+        messages.error(request, _validation_message(exc))
+    else:
+        messages.success(request, _("The approval request was cancelled."))
+
+    destination = (
+        "actionplans:approval-detail"
+        if request.POST.get("return_to") == "detail"
+        else "actionplans:action-detail"
+    )
+    destination_pk = (
+        approval.pk
+        if destination.endswith("approval-detail")
+        else approval.action_item_id
+    )
+    return _redirect_to_detail(
+        destination,
+        destination_pk,
+        from_notifications=request.POST.get("from_notifications") == "1",
+    )
 
 
 @login_required
@@ -374,27 +528,55 @@ def submit_action_plan(request, pk: int):
 
 @login_required
 def review_action_plan(request, pk: int):
-    if request.method != "POST":
-        return HttpResponseNotAllowed(["POST"])
-    plan = get_object_or_404(ActionPlan, pk=pk)
-    if not user_can_review_department_plans(request.user, plan.department):
+    plan = get_object_or_404(
+        ActionPlan.objects.select_related(
+            "department",
+            "plan_year",
+            "submitted_by",
+            "validated_by",
+        ).prefetch_related("items__responsible", "items__indicators"),
+        pk=pk,
+    )
+    can_review = user_can_review_department_plans(request.user, plan.department)
+    if not can_review and not user_can_access_department(request.user, plan.department):
         raise PermissionDenied
-    form = PlanReviewForm(request.POST)
-    if form.is_valid():
-        try:
-            if form.cleaned_data["decision"] == "validate":
-                validate_plan(plan, actor=request.user)
+    form = PlanReviewForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST":
+        if not can_review:
+            raise PermissionDenied
+        if form.is_valid():
+            try:
+                if form.cleaned_data["decision"] == "validate":
+                    validate_plan(plan, actor=request.user)
+                else:
+                    return_plan(
+                        plan,
+                        actor=request.user,
+                        reason=form.cleaned_data["reason"],
+                    )
+            except ValidationError as exc:
+                _add_validation_errors(form, exc)
             else:
-                return_plan(
-                    plan,
-                    actor=request.user,
-                    reason=form.cleaned_data["reason"],
-                )
-        except ValidationError as exc:
-            messages.error(request, _validation_message(exc))
-        else:
-            messages.success(request, _("The plan review decision was recorded."))
-    return redirect("actionplans:approval-queue")
+                messages.success(request, _("The plan review decision was recorded."))
+                if request.POST.get("return_to") == "detail":
+                    return _redirect_to_detail(
+                        "actionplans:plan-review",
+                        plan.pk,
+                        from_notifications=(
+                            request.POST.get("from_notifications") == "1"
+                        ),
+                    )
+                return redirect("actionplans:approval-queue")
+    return render(
+        request,
+        "actionplans/plan_review_detail.html",
+        {
+            "plan": plan,
+            "items": plan.items.all(),
+            "review_form": form,
+            "can_review": can_review and plan.status == ActionPlan.Status.SUBMITTED,
+        },
+    )
 
 
 @login_required
@@ -440,13 +622,61 @@ def audit_log(request):
 @login_required
 def notifications(request):
     notifications_list = Notification.objects.filter(recipient=request.user)
-    Notification.objects.filter(
-        recipient=request.user,
-        read_at__isnull=True,
-    ).update(read_at=timezone.now())
+    selected_status = request.GET.get("status", "all")
+    if selected_status == "unread":
+        notifications_list = notifications_list.filter(read_at__isnull=True)
+    elif selected_status == "read":
+        notifications_list = notifications_list.filter(read_at__isnull=False)
+    else:
+        selected_status = "all"
+
+    filter_parameters = request.GET.copy()
+    filter_parameters.pop("page", None)
     page_obj = Paginator(notifications_list, 30).get_page(request.GET.get("page"))
     return render(
         request,
         "actionplans/notifications.html",
-        {"notifications": page_obj, "page_obj": page_obj},
+        {
+            "notifications": page_obj,
+            "page_obj": page_obj,
+            "selected_status": selected_status,
+            "filter_query": filter_parameters.urlencode(),
+        },
     )
+
+
+@login_required
+def open_notification(request, pk: int):
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET"])
+    notification = get_object_or_404(
+        Notification,
+        pk=pk,
+        recipient=request.user,
+    )
+    if notification.read_at is None:
+        notification.read_at = timezone.now()
+        notification.save(update_fields=["read_at"])
+
+    target = notification.link
+    parts = urlsplit(target)
+    if parts.scheme or parts.netloc or not parts.path.startswith("/"):
+        target = reverse("actionplans:notifications")
+    else:
+        target = _with_notifications_origin(target)
+    return redirect(target)
+
+
+@login_required
+def mark_all_notifications_read(request):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    updated = Notification.objects.filter(
+        recipient=request.user,
+        read_at__isnull=True,
+    ).update(read_at=timezone.now())
+    if updated:
+        messages.success(request, _("All notifications were marked as read."))
+    else:
+        messages.info(request, _("There are no unread notifications."))
+    return redirect("actionplans:notifications")

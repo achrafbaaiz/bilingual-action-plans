@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Approval request" %} - {% trans "Institutional monitoring" %}{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">{% trans "Approval request" %}</p>
+      <h1>{{ item.objective }}</h1>
+      <p>{{ item.action_plan.department }} · {{ item.action_plan.get_plan_type_display }} {{ item.action_plan.expected_calendar_year }}</p>
+    </div>
+    <span class="status-pill status-pill--{{ approval.status|lower }}">{{ approval.get_status_display }}</span>
+  </div>
+
+  <div class="detail-layout">
+    <section class="panel">
+      <div class="section-heading"><div><h2>{% trans "Action details" %}</h2><p>{% trans "Information required to make an informed decision" %}</p></div></div>
+      <div class="detail-grid">
+        <div><span>{% trans "Department" %}</span><strong>{{ item.action_plan.department }}</strong></div>
+        <div><span>{% trans "Year and plan" %}</span><strong>{{ item.action_plan.expected_calendar_year }} · {{ item.action_plan.get_plan_type_display }}</strong></div>
+        <div><span>{% trans "Responsible" %}</span><strong>{{ item.responsible|default:"—" }}</strong></div>
+        <div><span>{% trans "Progress" %}</span><strong>{{ item.progress_rate|default:0|floatformat:0 }}%</strong></div>
+        <div><span>{% trans "Deadline" %}</span><strong>{{ item.deadline|date:"d/m/Y"|default:"—" }}</strong></div>
+        <div><span>{% trans "Budget" %}</span><strong>{{ item.budget_amount|default:"—" }}</strong></div>
+      </div>
+      <div class="content-block"><h2>{% trans "Objective" %}</h2><p>{{ item.objective|linebreaksbr }}</p></div>
+      <div class="content-block"><h2>{% trans "Measure" %}</h2><p>{{ item.measure|linebreaksbr }}</p></div>
+      {% if item.forecast %}<div class="content-block"><h2>{% trans "Forecast" %}</h2><p>{{ item.forecast|linebreaksbr }}</p></div>{% endif %}
+      {% if item.realization %}<div class="content-block"><h2>{% trans "Realization" %}</h2><p>{{ item.realization|linebreaksbr }}</p></div>{% endif %}
+      {% if item.description %}<div class="content-block"><h2>{% trans "Description" %}</h2><p>{{ item.description|linebreaksbr }}</p></div>{% endif %}
+      {% if item.observations %}<div class="content-block"><h2>{% trans "Observations" %}</h2><p>{{ item.observations|linebreaksbr }}</p></div>{% endif %}
+      <div class="content-block">
+        <h2>{% trans "Key indicators" %}</h2>
+        <div class="indicator-grid">{% for indicator in item.indicators.all %}<div><span>{{ indicator.label }}</span><strong>{{ indicator.achieved_value|default:"—" }}{% if indicator.target_value %} / {{ indicator.target_value }}{% endif %} {{ indicator.unit }}</strong></div>{% empty %}<p>{% trans "No KPI has been recorded." %}</p>{% endfor %}</div>
+      </div>
+    </section>
+
+    <aside class="panel review-panel">
+      <div class="section-heading"><div><h2>{% trans "Request details" %}</h2><p>{% trans "Reason and decision history" %}</p></div></div>
+      <dl class="review-metadata">
+        <div><dt>{% trans "Requested by" %}</dt><dd>{{ approval.requested_by }}</dd></div>
+        <div><dt>{% trans "Request date" %}</dt><dd>{{ approval.created_at|date:"d/m/Y H:i" }}</dd></div>
+      </dl>
+      <div class="content-block"><h2>{% trans "Reason for approval" %}</h2><p>{{ approval.reason|linebreaksbr }}</p></div>
+      {% if approval.reviewed_by %}
+        <div class="review-outcome"><span class="status-pill status-pill--{{ approval.status|lower }}">{{ approval.get_status_display }}</span><strong>{{ approval.reviewed_by }}</strong><small>{{ approval.reviewed_at|date:"d/m/Y H:i" }}</small>{% if approval.review_comment %}<p>{{ approval.review_comment|linebreaksbr }}</p>{% endif %}</div>
+      {% endif %}
+      {% if can_review or review_form.errors %}
+        <form method="post" action="{% url 'actionplans:approval-review' approval.pk %}" class="stacked-form review-decision-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="return_to" value="detail">
+          {% if breadcrumb_from_notifications %}<input type="hidden" name="from_notifications" value="1">{% endif %}
+          {% include "includes/form_errors.html" with form=review_form %}
+          {% include "includes/form_field.html" with field=review_form.comment conditional_required=True %}
+          <div class="decision-actions">
+            <button class="button button--primary" type="submit" name="decision" value="approve" data-confirm="{% trans 'Approve this approval request?' %}" data-confirm-label="{% trans 'Approve' %}" data-loading-label="{% trans 'Saving...' %}">{% trans "Approve" %}</button>
+            <button class="button button--danger" type="submit" name="decision" value="reject" data-require-target="id_comment" data-confirm="{% trans 'Reject this approval request?' %}" data-confirm-label="{% trans 'Reject' %}" data-loading-label="{% trans 'Saving...' %}">{% trans "Reject" %}</button>
+          </div>
+        </form>
+      {% endif %}
+      {% if can_cancel %}
+        <form method="post" action="{% url 'actionplans:approval-cancel' approval.pk %}" class="stacked-form">
+          {% csrf_token %}
+          <input type="hidden" name="return_to" value="detail">
+          {% if breadcrumb_from_notifications %}<input type="hidden" name="from_notifications" value="1">{% endif %}
+          <button class="button button--danger button--wide" type="submit" data-confirm="{% trans 'Cancel this approval request?' %}" data-confirm-label="{% trans 'Cancel request' %}" data-loading-label="{% trans 'Cancelling...' %}">{% trans "Cancel request" %}</button>
+        </form>
+      {% endif %}
+    </aside>
+  </div>
+{% endblock %}

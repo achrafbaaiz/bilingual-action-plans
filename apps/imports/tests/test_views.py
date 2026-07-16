@@ -80,3 +80,17 @@ class WorkbookImportViewTests(TestCase):
         response = self.client.get(reverse("imports:workbook-import"))
 
         self.assertEqual(response.status_code, 403)
+
+    def test_import_form_summarizes_all_required_field_errors(self):
+        self.client.force_login(self.manager)
+
+        response = self.client.post(reverse("imports:workbook-import"), {})
+
+        form = response.context["form"]
+        self.assertTrue(
+            {"workbook", "language", "sheet_name", "plan_year"} <= set(form.errors)
+        )
+        self.assertContains(response, 'class="form-alert form-error-summary"')
+        for field_name in ("workbook", "language", "sheet_name", "plan_year"):
+            self.assertContains(response, f'href="#id_{field_name}"')
+        self.assertContains(response, 'class="required-marker"')

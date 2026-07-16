@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{% trans "Reports" %} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
-  <div class="page-header"><div><p class="eyebrow">{% trans "Analysis and exports" %}</p><h1>{% trans "Reports" %}</h1><p>{% trans "Generate reports for a planning cycle and department" %}</p></div></div>
+  <div class="page-header"><div><h1>{% trans "Reports" %}</h1><p>{% trans "Generate reports for a planning cycle and department" %}</p></div></div>
 
   <form method="get" class="report-filter-bar">
     <div class="field"><label for="report-year">{% trans "Planning cycle" %}</label><select id="report-year" name="plan_year" data-auto-submit>{% for year in plan_years %}<option value="{{ year.pk }}" {% if year == plan_year %}selected{% endif %}>{{ year.current_year }}</option>{% endfor %}</select></div>

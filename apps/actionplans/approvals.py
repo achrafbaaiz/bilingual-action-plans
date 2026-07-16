@@ -68,7 +68,7 @@ def request_item_approval(
             requested_by=actor,
             reason=reason.strip(),
         )
-        link = reverse("actionplans:approval-queue")
+        link = reverse("actionplans:approval-detail", args=[approval.pk])
         Notification.objects.bulk_create(
             [
                 Notification(
@@ -91,6 +91,64 @@ def request_item_approval(
         )
     return approval
 
+
+def cancel_item_approval(
+    approval: ApprovalRequest,
+    *,
+    actor,
+) -> ApprovalRequest:
+    with transaction.atomic():
+        approval = (
+            ApprovalRequest.objects.select_for_update()
+            .select_related("action_item__action_plan__department", "requested_by")
+            .get(pk=approval.pk)
+        )
+        if approval.requested_by_id != actor.pk or not user_can_access_department(
+            actor,
+            approval.action_item.action_plan.department,
+        ):
+            raise PermissionDenied(_("You cannot cancel this approval request."))
+        if approval.status != ApprovalRequest.Status.PENDING:
+            raise ValidationError(
+                {"status": _("Only pending approval requests can be cancelled.")}
+            )
+
+        approval.status = ApprovalRequest.Status.CANCELLED
+        approval.save(update_fields=["status", "updated_at"])
+
+        link = reverse("actionplans:approval-detail", args=[approval.pk])
+        reviewers = approval_reviewers().exclude(pk=actor.pk)
+        Notification.objects.filter(
+            recipient__in=reviewers,
+            link=link,
+            read_at__isnull=True,
+        ).update(read_at=timezone.now())
+        Notification.objects.bulk_create(
+            [
+                Notification(
+                    recipient=reviewer,
+                    title=_("Approval request cancelled"),
+                    body=_("%(user)s cancelled the approval request for %(action)s.")
+                    % {
+                        "user": actor.get_full_name() or actor.username,
+                        "action": approval.action_item,
+                    },
+                    link=link,
+                )
+                for reviewer in reviewers
+            ]
+        )
+        record_audit_event(
+            actor=actor,
+            event_type=AuditEvent.EventType.APPROVAL_CANCELLED,
+            description=_("Approval request cancelled for action %(action)s.")
+            % {"action": approval.action_item},
+            item=approval.action_item,
+            changes={"status": ApprovalRequest.Status.CANCELLED},
+        )
+    return approval
+
+
 def review_item_approval(
     approval: ApprovalRequest,
     *,
@@ -100,8 +158,6 @@ def review_item_approval(
 ) -> ApprovalRequest:
     if not can_review_institutional_approvals(actor):
         raise PermissionDenied(_("You cannot review institutional approvals."))
-    if approval.status != ApprovalRequest.Status.PENDING:
-        raise ValidationError({"status": _("This request has already been reviewed.")})
     if decision not in {"approve", "reject"}:
         raise ValidationError({"decision": _("Select a valid review decision.")})
     if decision == "reject" and not comment.strip():
@@ -120,6 +176,15 @@ def review_item_approval(
         else AuditEvent.EventType.REJECTED
     )
     with transaction.atomic():
+        approval = (
+            ApprovalRequest.objects.select_for_update()
+            .select_related("action_item__action_plan__department", "requested_by")
+            .get(pk=approval.pk)
+        )
+        if approval.status != ApprovalRequest.Status.PENDING:
+            raise ValidationError(
+                {"status": _("Only pending approval requests can be reviewed.")}
+            )
         approval.status = status
         approval.reviewed_by = actor
         approval.review_comment = comment.strip()

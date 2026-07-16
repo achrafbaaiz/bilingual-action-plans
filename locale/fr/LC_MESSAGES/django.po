@@ -1093,3 +1093,137 @@ msgstr "Envoyer cette demande d'approbation ?"
 
 msgid "Sending..."
 msgstr "Envoi..."
+
+msgid "Please correct the following errors."
+msgstr "Veuillez corriger les erreurs suivantes."
+
+msgid "Breadcrumb"
+msgstr "Fil d'Ariane"
+
+msgid "Confirmation"
+msgstr "Confirmation"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Required when rejecting."
+msgstr "Obligatoire en cas de rejet."
+
+msgid "Required when returning the plan."
+msgstr "Obligatoire en cas de retour du plan."
+
+msgid "View details"
+msgstr "Voir les détails"
+
+msgid "Approval request"
+msgstr "Demande d'approbation"
+
+msgid "Information required to make an informed decision"
+msgstr "Informations nécessaires pour prendre une décision éclairée"
+
+msgid "Objective"
+msgstr "Objectif"
+
+msgid "Request details"
+msgstr "Détails de la demande"
+
+msgid "Reason and decision history"
+msgstr "Motif et historique de la décision"
+
+msgid "Requested by"
+msgstr "Demandée par"
+
+msgid "Request date"
+msgstr "Date de la demande"
+
+msgid "Approve this approval request?"
+msgstr "Approuver cette demande d'approbation ?"
+
+msgid "Plan review"
+msgstr "Examen du plan"
+
+msgid "Actions in this plan"
+msgstr "Actions de ce plan"
+
+msgid "Validate the plan or return it for correction"
+msgstr "Valider le plan ou le retourner pour correction"
+
+msgid "Submission date"
+msgstr "Date de soumission"
+
+msgid "Validate this action plan?"
+msgstr "Valider ce plan d'action ?"
+
+msgid "Comment"
+msgstr "Commentaire"
+
+msgid "Return reason"
+msgstr "Motif du retour"
+
+msgid "Submitted by"
+msgstr "Soumis par"
+
+msgid "You cannot cancel this approval request."
+msgstr "Vous ne pouvez pas annuler cette demande d'approbation."
+
+msgid "Only pending approval requests can be cancelled."
+msgstr "Seules les demandes d'approbation en attente peuvent être annulées."
+
+msgid "Approval request cancelled"
+msgstr "Demande d'approbation annulée"
+
+#, python-format
+msgid "%(user)s cancelled the approval request for %(action)s."
+msgstr "%(user)s a annulé la demande d'approbation pour %(action)s."
+
+#, python-format
+msgid "Approval request cancelled for action %(action)s."
+msgstr "Demande d'approbation annulée pour l'action %(action)s."
+
+msgid "Only pending approval requests can be reviewed."
+msgstr "Seules les demandes d'approbation en attente peuvent être examinées."
+
+msgid "Cancelled"
+msgstr "Annulée"
+
+msgid "Approval cancelled"
+msgstr "Approbation annulée"
+
+msgid "The approval request was cancelled."
+msgstr "La demande d'approbation a été annulée."
+
+msgid "All notifications were marked as read."
+msgstr "Toutes les notifications ont été marquées comme lues."
+
+msgid "There are no unread notifications."
+msgstr "Il n'y a aucune notification non lue."
+
+msgid "Cancel this approval request?"
+msgstr "Annuler cette demande d'approbation ?"
+
+msgid "Cancel request"
+msgstr "Annuler la demande"
+
+msgid "Cancelling..."
+msgstr "Annulation..."
+
+msgid "Mark all notifications as read?"
+msgstr "Marquer toutes les notifications comme lues ?"
+
+msgid "Mark all as read"
+msgstr "Tout marquer comme lu"
+
+msgid "Updating..."
+msgstr "Mise à jour..."
+
+msgid "Notification status"
+msgstr "Statut des notifications"
+
+msgid "Unread"
+msgstr "Non lue"
+
+msgid "Read"
+msgstr "Lue"
+
+msgid "There are no read notifications."
+msgstr "Il n'y a aucune notification lue."

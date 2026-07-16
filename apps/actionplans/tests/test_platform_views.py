@@ -141,6 +141,28 @@ class OperationalPlatformViewTests(TestCase):
         self.assertEqual(item.action_plan.plan_type, ActionPlan.PlanType.ADVANCEMENT)
         self.assertEqual(item.action_plan.expected_calendar_year, 2026)
 
+    def test_action_form_summarizes_every_error_and_marks_required_fields(self):
+        self.client.force_login(self.studies_user)
+
+        response = self.client.post(reverse("actionplans:action-create"), {})
+
+        form = response.context["form"]
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            {"reference_year", "plan_type", "category", "objective", "measure"}
+            <= set(form.errors)
+        )
+        self.assertContains(response, 'class="form-alert form-error-summary"')
+        for field_name in (
+            "reference_year",
+            "plan_type",
+            "category",
+            "objective",
+            "measure",
+        ):
+            self.assertContains(response, f'href="#id_{field_name}"')
+        self.assertContains(response, 'class="required-marker"')
+
     def test_contributor_can_create_next_year_action_and_audit_event(self):
         self.client.force_login(self.studies_user)
 
@@ -409,11 +431,25 @@ class OperationalPlatformViewTests(TestCase):
             request_response,
             reverse("actionplans:action-detail", args=[self.research_item.pk]),
         )
-        self.assertTrue(
-            Notification.objects.filter(recipient=self.secretary).exists()
+        notification = Notification.objects.get(recipient=self.secretary)
+        self.assertEqual(
+            notification.link,
+            reverse("actionplans:approval-detail", args=[approval.pk]),
         )
 
         self.client.force_login(self.secretary)
+        scoped_action_page = self.client.get(
+            reverse("actionplans:action-detail", args=[self.research_item.pk])
+        )
+        review_page = self.client.get(notification.link)
+
+        self.assertEqual(scoped_action_page.status_code, 404)
+        self.assertEqual(review_page.status_code, 200)
+        self.assertContains(review_page, self.research_item.objective)
+        self.assertContains(review_page, self.research_item.measure)
+        self.assertContains(review_page, approval.reason)
+        self.assertContains(review_page, "250000")
+
         review_response = self.client.post(
             reverse("actionplans:approval-review", args=[approval.pk]),
             {"decision": "approve", "comment": "Budget confirme."},
@@ -426,6 +462,244 @@ class OperationalPlatformViewTests(TestCase):
         self.assertTrue(
             Notification.objects.filter(recipient=self.research_user).exists()
         )
+
+    def test_each_approval_notification_opens_its_own_request(self):
+        second_item = ActionItem.objects.create(
+            action_plan=self.research_plan,
+            order=2,
+            category=ActionItem.TrackingCategory.RESEARCH_MILESTONE,
+            objective="Verifier le second jalon Atlas",
+            measure="Controler les livrables scientifiques",
+            progress_rate=10,
+        )
+        self.client.force_login(self.research_user)
+        self.client.post(
+            reverse("actionplans:request-approval", args=[self.research_item.pk]),
+            {"reason": "Valider le premier budget."},
+        )
+        self.client.post(
+            reverse("actionplans:request-approval", args=[second_item.pk]),
+            {"reason": "Valider le second jalon."},
+        )
+        approvals = ApprovalRequest.objects.filter(
+            action_item__in=[self.research_item, second_item]
+        )
+
+        self.client.force_login(self.secretary)
+        links = []
+        for approval in approvals:
+            expected_link = reverse("actionplans:approval-detail", args=[approval.pk])
+            links.append(expected_link)
+            self.assertTrue(
+                Notification.objects.filter(
+                    recipient=self.secretary,
+                    link=expected_link,
+                ).exists()
+            )
+            response = self.client.get(expected_link)
+            self.assertContains(response, approval.action_item.objective)
+
+        self.assertEqual(len(set(links)), 2)
+        notification_page = self.client.get(reverse("actionplans:notifications"))
+        for notification in Notification.objects.filter(recipient=self.secretary):
+            open_link = reverse(
+                "actionplans:notification-open",
+                args=[notification.pk],
+            )
+            self.assertContains(notification_page, f'href="{open_link}"')
+
+    def test_opening_notification_marks_only_that_notification_as_read(self):
+        approval = ApprovalRequest.objects.create(
+            action_item=self.research_item,
+            requested_by=self.research_user,
+            reason="Verifier le budget.",
+        )
+        first = Notification.objects.create(
+            recipient=self.secretary,
+            title="Budget a verifier",
+            body="Une decision est attendue.",
+            link=reverse("actionplans:approval-detail", args=[approval.pk]),
+        )
+        second = Notification.objects.create(
+            recipient=self.secretary,
+            title="Autre notification",
+            body="Cette notification doit rester non lue.",
+            link=reverse("actionplans:approval-queue"),
+        )
+        foreign = Notification.objects.create(
+            recipient=self.research_user,
+            title="Notification privee",
+            body="Un autre utilisateur ne doit pas pouvoir l'ouvrir.",
+            link=reverse("actionplans:action-detail", args=[self.research_item.pk]),
+        )
+        self.client.force_login(self.secretary)
+
+        notification_page = self.client.get(reverse("actionplans:notifications"))
+        first.refresh_from_db()
+        second.refresh_from_db()
+
+        self.assertEqual(notification_page.status_code, 200)
+        self.assertIsNone(first.read_at)
+        self.assertIsNone(second.read_at)
+
+        response = self.client.get(
+            reverse("actionplans:notification-open", args=[first.pk])
+        )
+        destination = (
+            f"{reverse('actionplans:approval-detail', args=[approval.pk])}"
+            "?from=notifications"
+        )
+
+        self.assertRedirects(response, destination, fetch_redirect_response=False)
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertIsNotNone(first.read_at)
+        self.assertIsNone(second.read_at)
+        self.assertEqual(
+            self.client.get(
+                reverse("actionplans:notification-open", args=[foreign.pk])
+            ).status_code,
+            404,
+        )
+        foreign.refresh_from_db()
+        self.assertIsNone(foreign.read_at)
+
+        detail_page = self.client.get(destination)
+        self.assertContains(
+            detail_page,
+            f'href="{reverse("actionplans:notifications")}">Notifications</a>',
+        )
+        self.assertContains(
+            detail_page,
+            f'href="{reverse("actionplans:approval-queue")}">',
+        )
+
+    def test_user_can_mark_all_notifications_as_read(self):
+        Notification.objects.create(
+            recipient=self.secretary,
+            title="Premiere notification",
+            body="Premier message.",
+        )
+        Notification.objects.create(
+            recipient=self.secretary,
+            title="Deuxieme notification",
+            body="Deuxieme message.",
+        )
+        foreign = Notification.objects.create(
+            recipient=self.research_user,
+            title="Notification d'un autre compte",
+            body="Ce message doit rester non lu.",
+        )
+        self.client.force_login(self.secretary)
+
+        response = self.client.post(
+            reverse("actionplans:notifications-mark-all-read")
+        )
+
+        self.assertRedirects(response, reverse("actionplans:notifications"))
+        self.assertFalse(
+            Notification.objects.filter(
+                recipient=self.secretary,
+                read_at__isnull=True,
+            ).exists()
+        )
+        foreign.refresh_from_db()
+        self.assertIsNone(foreign.read_at)
+        read_page = self.client.get(
+            reverse("actionplans:notifications"),
+            {"status": "read"},
+        )
+        self.assertContains(read_page, "Premiere notification")
+        self.assertContains(read_page, "Deuxieme notification")
+
+    def test_requester_can_cancel_a_pending_approval_request(self):
+        self.client.force_login(self.research_user)
+        self.client.post(
+            reverse("actionplans:request-approval", args=[self.research_item.pk]),
+            {"reason": "Verifier ce budget avant execution."},
+        )
+        approval = ApprovalRequest.objects.get(action_item=self.research_item)
+        action_page = self.client.get(
+            reverse("actionplans:action-detail", args=[self.research_item.pk])
+        )
+
+        self.assertContains(
+            action_page,
+            reverse("actionplans:approval-cancel", args=[approval.pk]),
+        )
+
+        response = self.client.post(
+            reverse("actionplans:approval-cancel", args=[approval.pk])
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("actionplans:action-detail", args=[self.research_item.pk]),
+        )
+        approval.refresh_from_db()
+        self.assertEqual(approval.status, ApprovalRequest.Status.CANCELLED)
+        self.assertTrue(
+            AuditEvent.objects.filter(
+                action_item=self.research_item,
+                actor=self.research_user,
+                event_type=AuditEvent.EventType.APPROVAL_CANCELLED,
+            ).exists()
+        )
+        approval_link = reverse("actionplans:approval-detail", args=[approval.pk])
+        reviewer_notifications = Notification.objects.filter(
+            recipient=self.secretary,
+            link=approval_link,
+        )
+        self.assertEqual(reviewer_notifications.count(), 2)
+        self.assertEqual(
+            reviewer_notifications.filter(read_at__isnull=True).count(),
+            1,
+        )
+
+        self.client.force_login(self.secretary)
+        queue = self.client.get(reverse("actionplans:approval-queue"))
+        detail = self.client.get(approval_link)
+        self.assertNotContains(queue, self.research_item.objective)
+        self.assertNotContains(
+            detail,
+            reverse("actionplans:approval-review", args=[approval.pk]),
+        )
+
+    def test_other_department_user_cannot_cancel_approval_request(self):
+        approval = ApprovalRequest.objects.create(
+            action_item=self.research_item,
+            requested_by=self.research_user,
+            reason="Verifier la demande.",
+        )
+        self.client.force_login(self.studies_user)
+
+        response = self.client.post(
+            reverse("actionplans:approval-cancel", args=[approval.pk])
+        )
+
+        self.assertEqual(response.status_code, 403)
+        approval.refresh_from_db()
+        self.assertEqual(approval.status, ApprovalRequest.Status.PENDING)
+
+    def test_rejecting_approval_shows_comment_error_on_review_page(self):
+        approval = ApprovalRequest.objects.create(
+            action_item=self.research_item,
+            requested_by=self.research_user,
+            reason="Verifier la decision budgetaire.",
+        )
+        self.client.force_login(self.secretary)
+
+        response = self.client.post(
+            reverse("actionplans:approval-review", args=[approval.pk]),
+            {"decision": "reject", "comment": "", "return_to": "detail"},
+        )
+
+        approval.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(approval.status, ApprovalRequest.Status.PENDING)
+        self.assertIn("comment", response.context["review_form"].errors)
+        self.assertContains(response, 'class="form-alert form-error-summary"')
+        self.assertContains(response, 'href="#id_comment"')
 
     def test_dashboard_uses_real_scoped_metrics(self):
         self.client.force_login(self.studies_user)
@@ -475,6 +749,15 @@ class OperationalPlatformViewTests(TestCase):
             f"{reverse('actionplans:action-list')}?cycle={self.year.pk}"
             f"&period={ActionPlan.PlanType.ADVANCEMENT}",
         )
+        notification = Notification.objects.get(recipient=self.secretary)
+        self.assertEqual(
+            notification.link,
+            reverse("actionplans:plan-review", args=[self.studies_plan.pk]),
+        )
+        self.client.force_login(self.secretary)
+        review_page = self.client.get(notification.link)
+        self.assertContains(review_page, self.studies_item.objective)
+        self.assertContains(review_page, self.studies_item.measure)
 
     def test_general_secretariat_manager_can_validate_cross_department_plan(self):
         self.research_plan.status = ActionPlan.Status.SUBMITTED
@@ -490,3 +773,21 @@ class OperationalPlatformViewTests(TestCase):
         self.assertRedirects(response, reverse("actionplans:approval-queue"))
         self.research_plan.refresh_from_db()
         self.assertEqual(self.research_plan.status, ActionPlan.Status.VALIDATED)
+
+    def test_returning_plan_shows_every_reason_error_on_review_page(self):
+        self.research_plan.status = ActionPlan.Status.SUBMITTED
+        self.research_plan.submitted_by = self.research_user
+        self.research_plan.save(update_fields=["status", "submitted_by"])
+        self.client.force_login(self.secretary)
+
+        response = self.client.post(
+            reverse("actionplans:plan-review", args=[self.research_plan.pk]),
+            {"decision": "return", "reason": "", "return_to": "detail"},
+        )
+
+        self.research_plan.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.research_plan.status, ActionPlan.Status.SUBMITTED)
+        self.assertIn("reason", response.context["review_form"].errors)
+        self.assertContains(response, 'class="form-alert form-error-summary"')
+        self.assertContains(response, 'href="#id_reason"')

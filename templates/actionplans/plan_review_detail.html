@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Plan review" %} - {% trans "Institutional monitoring" %}{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div><p class="eyebrow">{% trans "Plan review" %}</p><h1>{{ plan.department }}</h1><p>{{ plan.get_plan_type_display }} · {{ plan.expected_calendar_year }}</p></div>
+    <span class="status-pill status-pill--{{ plan.status|lower }}">{{ plan.get_status_display }}</span>
+  </div>
+
+  <div class="detail-layout">
+    <section class="panel panel--flush">
+      <div class="review-table-heading"><div><h2>{% trans "Actions in this plan" %}</h2><p>{{ items|length }} {% trans "actions" %}</p></div></div>
+      <div class="table-wrap"><table class="mobile-records"><thead><tr><th>{% trans "Action" %}</th><th>{% trans "Measure" %}</th><th>{% trans "Responsible" %}</th><th>{% trans "Progress" %}</th><th>{% trans "Deadline" %}</th></tr></thead><tbody>
+        {% for item in items %}<tr><td data-label="{% trans 'Action' %}"><strong>{{ item.objective }}</strong><small>{{ item.get_category_display }}</small></td><td data-label="{% trans 'Measure' %}">{{ item.measure }}</td><td data-label="{% trans 'Responsible' %}">{{ item.responsible|default:"—" }}</td><td data-label="{% trans 'Progress' %}">{{ item.progress_rate|default:0|floatformat:0 }}%</td><td data-label="{% trans 'Deadline' %}">{{ item.deadline|date:"d/m/Y"|default:"—" }}</td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state"><strong>{% trans "No actions have been created." %}</strong></div></td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+
+    <aside class="panel review-panel">
+      <div class="section-heading"><div><h2>{% trans "Decision" %}</h2><p>{% trans "Validate the plan or return it for correction" %}</p></div></div>
+      <dl class="review-metadata">
+        <div><dt>{% trans "Submitted by" %}</dt><dd>{{ plan.submitted_by|default:"—" }}</dd></div>
+        <div><dt>{% trans "Submission date" %}</dt><dd>{{ plan.submitted_at|date:"d/m/Y H:i"|default:"—" }}</dd></div>
+      </dl>
+      {% if plan.return_reason %}<div class="message message--warning"><span>{{ plan.return_reason }}</span></div>{% endif %}
+      {% if can_review or review_form.errors %}
+        <form method="post" class="stacked-form review-decision-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="return_to" value="detail">
+          {% if breadcrumb_from_notifications %}<input type="hidden" name="from_notifications" value="1">{% endif %}
+          {% include "includes/form_errors.html" with form=review_form %}
+          {% include "includes/form_field.html" with field=review_form.reason conditional_required=True %}
+          <div class="decision-actions">
+            <button class="button button--primary" type="submit" name="decision" value="validate" data-confirm="{% trans 'Validate this action plan?' %}" data-confirm-label="{% trans 'Validate' %}" data-loading-label="{% trans 'Saving...' %}">{% trans "Validate" %}</button>
+            <button class="button button--danger" type="submit" name="decision" value="return" data-require-target="id_reason" data-confirm="{% trans 'Return this plan for correction?' %}" data-confirm-label="{% trans 'Return' %}" data-loading-label="{% trans 'Saving...' %}">{% trans "Return" %}</button>
+          </div>
+        </form>
+      {% endif %}
+    </aside>
+  </div>
+{% endblock %}

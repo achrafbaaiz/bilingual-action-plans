@@ -88,7 +88,7 @@ def submit_plan(plan: ActionPlan, *, actor) -> ActionPlan:
                     title=_("Action plan submitted"),
                     body=_("%(user)s submitted %(plan)s for validation.")
                     % {"user": actor.get_full_name() or actor.username, "plan": plan},
-                    link=reverse("actionplans:approval-queue"),
+                    link=reverse("actionplans:plan-review", args=[plan.pk]),
                 )
                 for reviewer in approval_reviewers().exclude(pk=actor.pk)
             ]
@@ -126,7 +126,10 @@ def validate_plan(plan: ActionPlan, *, actor) -> ActionPlan:
                 recipient=plan.submitted_by,
                 title=_("Action plan validated"),
                 body=_("%(plan)s was validated.") % {"plan": plan},
-                link=reverse("actionplans:action-list"),
+                link=(
+                    f"{reverse('actionplans:action-list')}?cycle={plan.plan_year_id}"
+                    f"&period={plan.plan_type}"
+                ),
             )
     return plan
 
@@ -160,7 +163,10 @@ def return_plan(plan: ActionPlan, *, actor, reason: str) -> ActionPlan:
                 recipient=plan.submitted_by,
                 title=_("Action plan returned"),
                 body=_("%(plan)s was returned for correction.") % {"plan": plan},
-                link=reverse("actionplans:action-list"),
+                link=(
+                    f"{reverse('actionplans:action-list')}?cycle={plan.plan_year_id}"
+                    f"&period={plan.plan_type}"
+                ),
             )
     return plan
 

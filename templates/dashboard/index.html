@@ -3,7 +3,7 @@
 {% block title %}{% trans "Dashboard" %} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
   <div class="page-header">
-    <div><p class="eyebrow">{% trans "Real-time overview" %}</p><h1>{% trans "Dashboard" %}</h1>{% if request.user.department %}<p>{{ request.user.department }}</p>{% else %}<p>{% trans "All departments" %}</p>{% endif %}</div>
+    <div><h1>{% trans "Dashboard" %}</h1>{% if request.user.department %}<p>{{ request.user.department }}</p>{% else %}<p>{% trans "All departments" %}</p>{% endif %}</div>
     <div class="page-actions">
       <form method="get" class="inline-filter"><label for="plan-year">{% trans "Planning cycle" %}</label><select id="plan-year" name="plan_year" data-auto-submit>{% for year in plan_years %}<option value="{{ year.pk }}" {% if year == plan_year %}selected{% endif %}>{{ year.current_year }}</option>{% endfor %}</select></form>
       {% if can_create_actions and plan_year.active and not plan_year.closed %}<a class="button button--primary" href="{% url 'actionplans:action-create' %}?reference_year={{ plan_year.current_year }}">{% trans "New action" %}</a>{% endif %}
@@ -12,21 +12,21 @@
   </div>
 
   {% if plan_year %}
-    <section class="kpi-grid" aria-label="{% trans 'Key indicators' %}">
-      <article class="kpi"><span>{% trans "Tracked actions" %}</span><strong>{{ total_actions }}</strong><small>{% trans "current cycle" %}</small></article>
-      <article class="kpi"><span>{% trans "Average progress" %}</span><strong>{{ average_progress|floatformat:0 }}%</strong><small>{% trans "all visible actions" %}</small></article>
-      <article class="kpi"><span>{% trans "Completed" %}</span><strong>{{ completed_actions }}</strong><small>{% trans "at 100 percent" %}</small></article>
-      <article class="kpi kpi--warning"><span>{% trans "Late actions" %}</span><strong>{{ late_actions }}</strong><small>{% trans "require attention" %}</small></article>
-      <article class="kpi"><span>{% trans "Pending reviews" %}</span><strong>{{ pending_plans|add:pending_approvals }}</strong><small>{% trans "plans and approvals" %}</small></article>
+    <section class="metric-strip" aria-label="{% trans 'Key indicators' %}">
+      <article class="metric"><span>{% trans "Tracked actions" %}</span><strong>{{ total_actions }}</strong><small>{{ plan_year.current_year }} · {% trans "current cycle" %}</small></article>
+      <article class="metric"><span>{% trans "Average progress" %}</span><strong>{{ average_progress|floatformat:0 }}%</strong><small>{% trans "all visible actions" %}</small></article>
+      <article class="metric"><span>{% trans "Completed" %}</span><strong>{{ completed_actions }}</strong><small>{% trans "at 100 percent" %}</small></article>
+      <article class="metric metric--warning"><span>{% trans "Late actions" %}</span><strong>{{ late_actions }}</strong><small>{% trans "require attention" %}</small></article>
+      <article class="metric"><span>{% trans "Pending reviews" %}</span><strong>{{ pending_plans|add:pending_approvals }}</strong><small>{{ pending_plans }} {% trans "action plans" %} · {{ pending_approvals }} {% trans "approval requests" %}</small></article>
     </section>
 
-    <section class="period-toolbar" aria-label="{% trans 'Annual horizon' %}">
-      <div class="period-toolbar__title"><span>{% trans "Annual horizon" %}</span><strong>{% trans "Access by year" %}</strong></div>
+    <section class="dashboard-periods" aria-label="{% trans 'Annual horizon' %}">
+      <div class="dashboard-periods__heading"><h2>{% trans "Annual horizon" %}</h2><p>{% trans "Access by year" %}</p></div>
       <form method="get" action="{% url 'actionplans:action-list' %}" class="period-button-group">
         <input type="hidden" name="cycle" value="{{ plan_year.pk }}">
         {% for period in period_rows %}
           <button class="period-button" type="submit" name="period" value="{{ period.value }}">
-            <strong>{{ period.year }}</strong><span>{{ period.label }}</span>
+            <strong>{{ period.year }}</strong><span>{{ period.label }}</span><small>{{ period.count }} {% trans "actions" %} · {{ period.average|floatformat:0 }}%</small>
           </button>
         {% endfor %}
       </form>
@@ -44,10 +44,13 @@
       <section class="panel">
         <div class="section-heading"><div><h2>{% trans "Tracking focus" %}</h2><p>{% trans "Actions by operational category" %}</p></div></div>
         <div class="category-list">{% for row in category_rows %}<div><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div>{% empty %}<p class="empty-state">{% trans "No categories yet." %}</p>{% endfor %}</div>
-        <div class="section-heading section-heading--spaced"><div><h2>{% trans "Department KPIs" %}</h2><p>{% trans "Achieved value against target" %}</p></div></div>
-        <div class="kpi-list">{% for indicator in indicators %}<div><span><strong>{{ indicator.label }}</strong><small>{{ indicator.action_item.action_plan.department }}</small></span><b>{{ indicator.achieved_value|default:"—" }}{% if indicator.target_value %} / {{ indicator.target_value }}{% endif %} {{ indicator.unit }}</b></div>{% empty %}<p class="empty-state">{% trans "No KPI has been recorded." %}</p>{% endfor %}</div>
       </section>
     </div>
+
+    <section class="panel">
+      <div class="section-heading"><div><h2>{% trans "Department KPIs" %}</h2><p>{% trans "Achieved value against target" %}</p></div></div>
+      <div class="kpi-list kpi-list--grid">{% for indicator in indicators %}<div><span><strong>{{ indicator.label }}</strong><small>{{ indicator.action_item.action_plan.department }}</small></span><b>{{ indicator.achieved_value|default:"—" }}{% if indicator.target_value %} / {{ indicator.target_value }}{% endif %} {{ indicator.unit }}</b></div>{% empty %}<p class="empty-state">{% trans "No KPI has been recorded." %}</p>{% endfor %}</div>
+    </section>
 
     <section class="panel">
       <div class="section-heading"><div><h2>{% trans "Recently updated" %}</h2><p>{% trans "Latest operational records" %}</p></div><a href="{% url 'actionplans:action-list' %}?cycle={{ plan_year.pk }}&amp;period=ALL">{% trans "View all" %}</a></div>
