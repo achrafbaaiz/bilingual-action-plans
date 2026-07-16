@@ -48,6 +48,8 @@ class InterfaceTranslationTests(TestCase):
         response = self.client.get(reverse("dashboard:index"))
 
         self.assertContains(response, 'src="/static/images/inau_logo.png"')
+        self.assertContains(response, "data-sidebar-toggle")
+        self.assertContains(response, "dashboard/js/app.js")
         self.assertContains(
             response,
             'href="/" class="is-active" aria-current="page"',

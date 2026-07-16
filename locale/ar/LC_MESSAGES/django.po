@@ -923,3 +923,173 @@ msgstr "العودة إلى التقارير"
 
 msgid "Create a planning cycle before generating reports."
 msgstr "أنشئ دورة تخطيط قبل إنشاء التقارير."
+
+msgid "Reference cycle (N)"
+msgstr "الدورة المرجعية (N)"
+
+msgid "Choose the cycle that contains the three working years."
+msgstr "اختر الدورة التي تضم سنوات العمل الثلاث."
+
+msgid "Action year"
+msgstr "سنة الإجراء"
+
+msgid "Planning"
+msgstr "التخطيط"
+
+msgid "Cycle, action year and operational category"
+msgstr "الدورة وسنة الإجراء والفئة التشغيلية"
+
+msgid "Action details"
+msgstr "تفاصيل الإجراء"
+
+msgid "Objective, measure, owner and deadline"
+msgstr "الهدف والتدبير والمسؤول والأجل"
+
+msgid "Operational tracking"
+msgstr "التتبع التشغيلي"
+
+msgid "Progress, budget and execution information"
+msgstr "نسبة التقدم والميزانية ومعلومات التنفيذ"
+
+msgid "Primary indicator"
+msgstr "المؤشر الرئيسي"
+
+msgid "Target and achieved value"
+msgstr "القيمة المستهدفة والقيمة المحققة"
+
+msgid "No open planning cycle is available."
+msgstr "لا توجد دورة تخطيط مفتوحة."
+
+msgid "Annual horizon"
+msgstr "الأفق السنوي"
+
+msgid "Reference cycle"
+msgstr "الدورة المرجعية"
+
+msgid "View all years"
+msgstr "عرض جميع السنوات"
+
+msgid "Year and plan"
+msgstr "السنة والخطة"
+
+msgid "View all actions"
+msgstr "عرض جميع الإجراءات"
+
+#, python-format
+msgid "Cycle %(year)s"
+msgstr "دورة %(year)s"
+
+msgid "Reference year"
+msgstr "السنة المرجعية"
+
+msgid "Bilan"
+msgstr "الحصيلة"
+
+msgid "Current tracking"
+msgstr "التتبع الجاري"
+
+msgid "Programming"
+msgstr "البرمجة"
+
+msgid "This planning year is closed and cannot receive new actions."
+msgstr "سنة التخطيط هذه مغلقة ولا يمكن إضافة إجراءات جديدة إليها."
+
+msgid "Close navigation"
+msgstr "إغلاق قائمة التنقل"
+
+msgid "Workspace"
+msgstr "فضاء العمل"
+
+msgid "Oversight"
+msgstr "القيادة والتتبع"
+
+msgid "Open navigation"
+msgstr "فتح قائمة التنقل"
+
+msgid "Dismiss"
+msgstr "إغلاق"
+
+msgid "Pagination"
+msgstr "ترقيم الصفحات"
+
+#, python-format
+msgid "Page %(current)s of %(total)s"
+msgstr "الصفحة %(current)s من %(total)s"
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "Saving..."
+msgstr "جارٍ الحفظ..."
+
+msgid "Reset"
+msgstr "إعادة الضبط"
+
+msgid "Change the filters or create a new action."
+msgstr "غيّر عوامل التصفية أو أنشئ إجراء جديدا."
+
+msgid "Submit this plan for validation?"
+msgstr "هل تريد إرسال هذه الخطة للمصادقة؟"
+
+msgid "Submitting..."
+msgstr "جارٍ الإرسال..."
+
+msgid "Forecast"
+msgstr "التوقع"
+
+msgid "Realization"
+msgstr "الإنجاز"
+
+msgid "Reject this approval request?"
+msgstr "هل تريد رفض طلب الموافقة هذا؟"
+
+msgid "New requests will appear here."
+msgstr "ستظهر الطلبات الجديدة هنا."
+
+msgid "Return this plan for correction?"
+msgstr "هل تريد إعادة هذه الخطة للتصحيح؟"
+
+msgid "Submitted plans will appear here."
+msgstr "ستظهر الخطط المقدمة هنا."
+
+msgid "User, action or details"
+msgstr "المستخدم أو الإجراء أو التفاصيل"
+
+msgid "All events"
+msgstr "جميع الأحداث"
+
+msgid "Decisions and changes that require your attention"
+msgstr "القرارات والتغييرات التي تتطلب انتباهك"
+
+msgid "Workflow updates will appear here."
+msgstr "ستظهر تحديثات سير العمل هنا."
+
+msgid "Workbook settings"
+msgstr "إعدادات ملف Excel"
+
+msgid "File, language, worksheet and destination"
+msgstr "الملف واللغة والورقة والوجهة"
+
+msgid "Validating..."
+msgstr "جارٍ التحقق..."
+
+msgid "Import the validated actions into the platform?"
+msgstr "هل تريد استيراد الإجراءات المتحقق منها إلى المنصة؟"
+
+msgid "Importing..."
+msgstr "جارٍ الاستيراد..."
+
+msgid "Access by year"
+msgstr "الوصول حسب السنة"
+
+msgid "Signing in..."
+msgstr "جارٍ تسجيل الدخول..."
+
+msgid "Send this approval request?"
+msgstr "هل تريد إرسال طلب الموافقة هذا؟"
+
+msgid "Sending..."
+msgstr "جارٍ الإرسال..."

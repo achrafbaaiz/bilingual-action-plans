@@ -1,0 +1,8 @@
+<div class="field{% if wide %} field--wide{% endif %}"{% if show_for %} data-show-for="{{ show_for }}"{% endif %}>
+  <label for="{{ field.id_for_label }}">
+    {{ field.label }}{% if field.field.required %}<span aria-hidden="true"> *</span>{% endif %}
+  </label>
+  {{ field }}
+  {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+  {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+</div>

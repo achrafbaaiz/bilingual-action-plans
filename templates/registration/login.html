@@ -12,7 +12,7 @@
       <div class="field"><label for="id_username">{% trans "Username" %}</label>{{ form.username }}</div>
       <div class="field"><label for="id_password">{% trans "Password" %}</label>{{ form.password }}</div>
       <input type="hidden" name="next" value="{{ next }}">
-      <button class="button button--primary button--wide" type="submit">{% trans "Sign in" %}</button>
+      <button class="button button--primary button--wide" type="submit" data-loading-label="{% trans 'Signing in...' %}">{% trans "Sign in" %}</button>
     </form>
   </section>
 {% endblock %}

@@ -1,6 +1,92 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}
+{% load i18n %}
 {% block title %}{{ page_title }} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
-  <div class="page-header"><div><a class="back-link" href="{% if item %}{% url 'actionplans:action-detail' item.pk %}{% else %}{% url 'actionplans:action-list' %}{% endif %}">← {% trans "Back" %}</a><h1>{{ page_title }}</h1><p>{% if request.user.department %}{{ request.user.department }}{% endif %}</p></div></div>
-  <form method="post" class="record-form">{% csrf_token %}{% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}<div class="form-grid">{% for field in form %}<div class="field {% if field.name == 'measure' or field.name == 'description' or field.name == 'observations' or field.name == 'forecast' or field.name == 'realization' %}field--wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span aria-hidden="true"> *</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}</div><div class="form-actions"><a class="button button--secondary" href="{% url 'actionplans:action-list' %}">{% trans "Cancel" %}</a><button class="button button--primary" type="submit">{% trans "Save action" %}</button></div></form>
+  <div class="page-header">
+    <div>
+      <a class="back-link" href="{% if item %}{% url 'actionplans:action-detail' item.pk %}{% else %}{% url 'actionplans:action-list' %}{% if return_cycle %}?cycle={{ return_cycle.pk }}&amp;period={{ return_period }}{% endif %}{% endif %}">← {% trans "Back" %}</a>
+      <h1>{{ page_title }}</h1>
+      <p>{% if request.user.department %}{{ request.user.department }}{% endif %}</p>
+    </div>
+  </div>
+
+  <form method="post" class="record-form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+
+    <section class="form-section">
+      <div class="form-section__heading"><span>1</span><div><h2>{% trans "Planning" %}</h2><p>{% trans "Cycle, action year and operational category" %}</p></div></div>
+      <div class="form-grid">
+        {% include "includes/form_field.html" with field=form.reference_year %}
+        {% if form.department %}{% include "includes/form_field.html" with field=form.department %}{% endif %}
+        <div class="field field--wide">
+          <span class="field-label">{{ form.plan_type.label }} <span aria-hidden="true">*</span></span>
+          <div class="year-option-group" role="radiogroup" aria-label="{{ form.plan_type.label }}">
+            {% for option in period_options %}
+              <label class="year-option" for="id_plan_type_{{ forloop.counter0 }}">
+                <input type="radio" name="{{ form.plan_type.html_name }}" value="{{ option.value }}" id="id_plan_type_{{ forloop.counter0 }}" {% if form.plan_type.value == option.value %}checked{% endif %} {% if form.plan_type.field.disabled %}disabled{% endif %} required>
+                <strong data-period-offset="{% if option.value == 'BILAN' %}-1{% elif option.value == 'PROJECT' %}1{% else %}0{% endif %}">{{ option.year }}</strong>
+                <span>{{ option.label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% for error in form.plan_type.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+        {% include "includes/form_field.html" with field=form.category %}
+      </div>
+    </section>
+
+    <section class="form-section">
+      <div class="form-section__heading"><span>2</span><div><h2>{% trans "Action details" %}</h2><p>{% trans "Objective, measure, owner and deadline" %}</p></div></div>
+      <div class="form-grid">
+        {% include "includes/form_field.html" with field=form.objective wide=True %}
+        {% include "includes/form_field.html" with field=form.measure wide=True %}
+        {% include "includes/form_field.html" with field=form.responsible %}
+        {% include "includes/form_field.html" with field=form.deadline %}
+      </div>
+    </section>
+
+    <section class="form-section">
+      <div class="form-section__heading"><span>3</span><div><h2>{% trans "Operational tracking" %}</h2><p>{% trans "Progress, budget and execution information" %}</p></div></div>
+      <div class="form-grid">
+        {% include "includes/form_field.html" with field=form.progress_rate %}
+        {% include "includes/form_field.html" with field=form.budget_amount %}
+        {% include "includes/form_field.html" with field=form.forecast wide=True show_for="PROJECT" %}
+        {% include "includes/form_field.html" with field=form.realization wide=True show_for="BILAN" %}
+        {% include "includes/form_field.html" with field=form.description wide=True %}
+        {% include "includes/form_field.html" with field=form.observations wide=True %}
+      </div>
+    </section>
+
+    <section class="form-section">
+      <div class="form-section__heading"><span>4</span><div><h2>{% trans "Primary indicator" %}</h2><p>{% trans "Target and achieved value" %}</p></div></div>
+      <div class="form-grid">
+        {% include "includes/form_field.html" with field=form.indicator_label %}
+        {% include "includes/form_field.html" with field=form.indicator_unit %}
+        {% include "includes/form_field.html" with field=form.indicator_target %}
+        {% include "includes/form_field.html" with field=form.indicator_achieved %}
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <a class="button button--secondary" href="{% url 'actionplans:action-list' %}{% if return_cycle %}?cycle={{ return_cycle.pk }}&amp;period={{ return_period }}{% endif %}">{% trans "Cancel" %}</a>
+      <button class="button button--primary" type="submit" data-loading-label="{% trans 'Saving...' %}">{% trans "Save action" %}</button>
+    </div>
+  </form>
+
+  <script>
+    (() => {
+      const referenceYear = document.getElementById("id_reference_year");
+      if (!referenceYear) return;
+      const updateYears = () => {
+        const year = Number(referenceYear.value);
+        if (!Number.isFinite(year)) return;
+        document.querySelectorAll("[data-period-offset]").forEach((node) => {
+          node.textContent = year + Number(node.dataset.periodOffset);
+        });
+      };
+      referenceYear.addEventListener("input", updateYears);
+      updateYears();
+    })();
+  </script>
 {% endblock %}

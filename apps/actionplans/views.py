@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db.models import Q
+from django.core.paginator import Paginator
+from django.db.models import Avg, Count, Q
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -29,6 +31,7 @@ from apps.actionplans.models import (
     Notification,
     PlanYear,
 )
+from apps.actionplans.periods import period_definitions
 from apps.actionplans.services import return_plan, submit_plan, validate_plan
 from apps.departments.permissions import scope_queryset_to_user
 
@@ -58,11 +61,26 @@ def _validation_message(exc: ValidationError) -> str:
 @login_required
 def action_list(request):
     items = _scoped_items(request.user)
-    selected_year = request.GET.get("year", "")
+    selected_cycle = _selected_plan_year(
+        request.GET.get("cycle") or request.GET.get("year")
+    )
+    selected_period = request.GET.get(
+        "period",
+        ActionPlan.PlanType.ADVANCEMENT,
+    )
+    valid_periods = {value for value, _label in ActionPlan.PlanType.choices}
+    if selected_period not in valid_periods and selected_period != "ALL":
+        selected_period = ActionPlan.PlanType.ADVANCEMENT
     selected_status = request.GET.get("status", "")
     query = request.GET.get("q", "").strip()
-    if selected_year:
-        items = items.filter(action_plan__plan_year_id=selected_year)
+    if selected_cycle is None:
+        items = items.none()
+        cycle_items = items
+    else:
+        items = items.filter(action_plan__plan_year=selected_cycle)
+        cycle_items = items
+    if selected_period != "ALL":
+        items = items.filter(action_plan__plan_type=selected_period)
     if selected_status:
         items = items.filter(action_plan__status=selected_status)
     if query:
@@ -70,19 +88,56 @@ def action_list(request):
             Q(objective__icontains=query)
             | Q(measure__icontains=query)
             | Q(responsible__username__icontains=query)
+            | Q(responsible__first_name__icontains=query)
+            | Q(responsible__last_name__icontains=query)
         )
+    paginator = Paginator(items, 25)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    filter_parameters = request.GET.copy()
+    filter_parameters.pop("page", None)
+    period_rows = []
+    if selected_cycle is not None:
+        for period in period_definitions(selected_cycle.current_year):
+            value = period["value"]
+            stats = cycle_items.filter(action_plan__plan_type=value).aggregate(
+                count=Count("id"),
+                average=Avg("progress_rate"),
+            )
+            period_rows.append(
+                {
+                    **period,
+                    "count": stats["count"],
+                    "average": stats["average"] or 0,
+                    "selected": selected_period == value,
+                }
+            )
     return render(
         request,
         "actionplans/action_list.html",
         {
-            "items": items,
+            "items": page_obj,
+            "page_obj": page_obj,
+            "result_count": paginator.count,
+            "filter_query": filter_parameters.urlencode(),
             "plan_years": PlanYear.objects.all(),
+            "selected_cycle": selected_cycle,
+            "period_rows": period_rows,
             "statuses": ActionPlan.Status.choices,
-            "selected_year": selected_year,
+            "selected_year": str(selected_cycle.pk) if selected_cycle else "",
+            "selected_period": selected_period,
             "selected_status": selected_status,
             "query": query,
-            "can_create": request.user.is_superuser
-            or user_has_capability(request.user, Capability.CONTRIBUTE_ACTION_ITEMS),
+            "can_create": (
+                request.user.is_superuser
+                or user_has_capability(
+                    request.user,
+                    Capability.CONTRIBUTE_ACTION_ITEMS,
+                )
+            )
+            and (
+                selected_cycle is None
+                or (selected_cycle.active and not selected_cycle.closed)
+            ),
         },
     )
 
@@ -129,7 +184,16 @@ def action_create(request):
         or user_has_capability(request.user, Capability.CONTRIBUTE_ACTION_ITEMS)
     ):
         raise PermissionDenied
-    form = ActionRecordForm(request.POST or None, actor=request.user)
+    initial = None
+    if request.method == "GET":
+        initial = {
+            "reference_year": request.GET.get("reference_year", ""),
+            "plan_type": request.GET.get(
+                "plan_type",
+                ActionPlan.PlanType.ADVANCEMENT,
+            ),
+        }
+    form = ActionRecordForm(request.POST or None, actor=request.user, initial=initial)
     if request.method == "POST" and form.is_valid():
         try:
             item = form.save_record()
@@ -147,7 +211,13 @@ def action_create(request):
     return render(
         request,
         "actionplans/action_form.html",
-        {"form": form, "page_title": _("New action")},
+        {
+            "form": form,
+            "page_title": _("New action"),
+            "period_options": form.period_options,
+            "return_cycle": form.selected_plan_year,
+            "return_period": form["plan_type"].value(),
+        },
     )
 
 
@@ -182,8 +252,24 @@ def action_edit(request, pk: int):
     return render(
         request,
         "actionplans/action_form.html",
-        {"form": form, "page_title": _("Edit action"), "item": item},
+        {
+            "form": form,
+            "page_title": _("Edit action"),
+            "item": item,
+            "period_options": form.period_options,
+            "return_cycle": form.selected_plan_year,
+            "return_period": form["plan_type"].value(),
+        },
     )
+
+
+def _selected_plan_year(value: str | None) -> PlanYear | None:
+    if value:
+        try:
+            return PlanYear.objects.get(pk=value)
+        except (PlanYear.DoesNotExist, TypeError, ValueError):
+            pass
+    return PlanYear.objects.order_by("-active", "-current_year").first()
 
 
 @login_required
@@ -280,7 +366,10 @@ def submit_action_plan(request, pk: int):
         messages.error(request, _validation_message(exc))
     else:
         messages.success(request, _("The action plan was submitted for validation."))
-    return redirect("actionplans:action-list")
+    return redirect(
+        f"{reverse('actionplans:action-list')}?cycle={plan.plan_year_id}"
+        f"&period={plan.plan_type}"
+    )
 
 
 @login_required
@@ -315,8 +404,37 @@ def audit_log(request):
             "actor", "department", "action_item", "action_plan"
         ),
         request.user,
-    )[:200]
-    return render(request, "actionplans/audit_log.html", {"events": events})
+    )
+    query = request.GET.get("q", "").strip()
+    selected_event = request.GET.get("event", "")
+    valid_events = {value for value, _label in AuditEvent.EventType.choices}
+    if query:
+        events = events.filter(
+            Q(description__icontains=query)
+            | Q(actor__username__icontains=query)
+            | Q(actor__first_name__icontains=query)
+            | Q(actor__last_name__icontains=query)
+            | Q(action_item__objective__icontains=query)
+        )
+    if selected_event in valid_events:
+        events = events.filter(event_type=selected_event)
+    else:
+        selected_event = ""
+    filter_parameters = request.GET.copy()
+    filter_parameters.pop("page", None)
+    page_obj = Paginator(events, 50).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "actionplans/audit_log.html",
+        {
+            "events": page_obj,
+            "page_obj": page_obj,
+            "query": query,
+            "event_types": AuditEvent.EventType.choices,
+            "selected_event": selected_event,
+            "filter_query": filter_parameters.urlencode(),
+        },
+    )
 
 
 @login_required
@@ -326,8 +444,9 @@ def notifications(request):
         recipient=request.user,
         read_at__isnull=True,
     ).update(read_at=timezone.now())
+    page_obj = Paginator(notifications_list, 30).get_page(request.GET.get("page"))
     return render(
         request,
         "actionplans/notifications.html",
-        {"notifications": notifications_list},
+        {"notifications": page_obj, "page_obj": page_obj},
     )

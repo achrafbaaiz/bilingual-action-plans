@@ -4,8 +4,8 @@
   <div class="page-header"><div><p class="eyebrow">{% trans "Analysis and exports" %}</p><h1>{% trans "Reports" %}</h1><p>{% trans "Generate reports for a planning cycle and department" %}</p></div></div>
 
   <form method="get" class="report-filter-bar">
-    <div class="field"><label for="report-year">{% trans "Planning cycle" %}</label><select id="report-year" name="plan_year">{% for year in plan_years %}<option value="{{ year.pk }}" {% if year == plan_year %}selected{% endif %}>{{ year.current_year }}</option>{% endfor %}</select></div>
-    <div class="field"><label for="report-department">{% trans "Department" %}</label><select id="report-department" name="department"><option value="">{% trans "All visible departments" %}</option>{% for available_department in departments %}<option value="{{ available_department.pk }}" {% if available_department == department %}selected{% endif %}>{{ available_department }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="report-year">{% trans "Planning cycle" %}</label><select id="report-year" name="plan_year" data-auto-submit>{% for year in plan_years %}<option value="{{ year.pk }}" {% if year == plan_year %}selected{% endif %}>{{ year.current_year }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="report-department">{% trans "Department" %}</label><select id="report-department" name="department" data-auto-submit><option value="">{% trans "All visible departments" %}</option>{% for available_department in departments %}<option value="{{ available_department.pk }}" {% if available_department == department %}selected{% endif %}>{{ available_department }}</option>{% endfor %}</select></div>
     <button class="button button--primary" type="submit">{% trans "Apply filters" %}</button>
   </form>
 

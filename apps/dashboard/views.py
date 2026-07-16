@@ -16,6 +16,7 @@ from apps.actionplans.models import (
     Indicator,
     PlanYear,
 )
+from apps.actionplans.periods import period_definitions
 from apps.dashboard.exports import dashboard_summary_csv
 from apps.departments.models import Department
 from apps.departments.permissions import scope_queryset_to_user
@@ -37,6 +38,7 @@ def index(request):
         "late_actions": 0,
         "pending_plans": 0,
         "pending_approvals": 0,
+        "period_rows": (),
     }
     if plan_year is None:
         return render(request, "dashboard/index.html", context)
@@ -87,6 +89,21 @@ def index(request):
             }
         )
 
+    period_rows = []
+    for period in period_definitions(plan_year.current_year):
+        value = period["value"]
+        stats = items.filter(action_plan__plan_type=value).aggregate(
+            count=Count("id"),
+            average=Avg("progress_rate"),
+        )
+        period_rows.append(
+            {
+                **period,
+                "count": stats["count"],
+                "average": stats["average"] or Decimal("0"),
+            }
+        )
+
     approval_query = ApprovalRequest.objects.filter(
         status=ApprovalRequest.Status.PENDING,
         action_item__action_plan__plan_year=plan_year,
@@ -114,6 +131,7 @@ def index(request):
             "late_actions": aggregate["late"],
             "pending_plans": plans.filter(status=ActionPlan.Status.SUBMITTED).count(),
             "pending_approvals": approval_query.count(),
+            "period_rows": period_rows,
         }
     )
     return render(request, "dashboard/index.html", context)

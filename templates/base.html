@@ -6,42 +6,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
   <title>{% block title %}{% trans "Institutional monitoring" %}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'dashboard/css/app.css' %}">
+  <script src="{% static 'dashboard/js/app.js' %}" defer></script>
 </head>
 <body>
   {% if request.user.is_authenticated %}
     <div class="app-shell">
-      <aside class="sidebar">
-        <a class="brand" href="{% url 'dashboard:index' %}">
-          <img class="brand__logo" src="{% static 'images/inau_logo.png' %}" alt="{% trans 'Institutional monitoring' %}">
-        </a>
+      <aside class="sidebar" id="app-sidebar">
+        <div class="sidebar__header">
+          <a class="brand" href="{% url 'dashboard:index' %}">
+            <img class="brand__logo" src="{% static 'images/inau_logo.png' %}" alt="{% trans 'Institutional monitoring' %}">
+          </a>
+          <button class="sidebar__close" type="button" data-sidebar-close aria-label="{% trans 'Close navigation' %}">×</button>
+        </div>
         <nav class="main-nav" aria-label="{% trans 'Main navigation' %}">
+          <span class="nav-label">{% trans "Workspace" %}</span>
           <a href="{% url 'dashboard:index' %}"{% if active_navigation == 'dashboard' %} class="is-active" aria-current="page"{% endif %}>{% trans "Dashboard" %}</a>
           <a href="{% url 'actionplans:action-list' %}"{% if active_navigation == 'actions' %} class="is-active" aria-current="page"{% endif %}>{% trans "Actions" %}</a>
           <a href="{% url 'actionplans:approval-queue' %}"{% if active_navigation == 'approvals' %} class="is-active" aria-current="page"{% endif %}>{% trans "Approvals" %}</a>
+          <span class="nav-label nav-label--spaced">{% trans "Oversight" %}</span>
           <a href="{% url 'actionplans:audit-log' %}"{% if active_navigation == 'audit' %} class="is-active" aria-current="page"{% endif %}>{% trans "Audit history" %}</a>
-          {% if request.user.is_application_admin or request.user.role == 'DIRECTION_MANAGER' %}<a href="{% url 'imports:workbook-import' %}"{% if active_navigation == 'imports' %} class="is-active" aria-current="page"{% endif %}>{% trans "Excel import" %}</a>{% endif %}
+          {% if can_run_imports %}<a href="{% url 'imports:workbook-import' %}"{% if active_navigation == 'imports' %} class="is-active" aria-current="page"{% endif %}>{% trans "Excel import" %}</a>{% endif %}
           <a href="{% url 'reports:index' %}"{% if active_navigation == 'reports' %} class="is-active" aria-current="page"{% endif %}>{% trans "Reports" %}</a>
           {% if request.user.is_staff %}<a href="{% url 'admin:index' %}"{% if active_navigation == 'admin' %} class="is-active" aria-current="page"{% endif %}>{% trans "Administration" %}</a>{% endif %}
         </nav>
         <div class="sidebar__footer">
-          <span class="user-name">{{ request.user.get_full_name|default:request.user.username }}</span>
-          <span class="user-role">{{ request.user.get_role_display }}{% if request.user.department %} · {{ request.user.department }}{% endif %}</span>
+          <span class="user-avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+          <span><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>{{ request.user.get_role_display }}{% if request.user.department %} · {{ request.user.department }}{% endif %}</small></span>
         </div>
       </aside>
+      <button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="{% trans 'Close navigation' %}"></button>
+
       <div class="workspace">
         <header class="topbar">
-          <a class="notification-link" href="{% url 'actionplans:notifications' %}">
+          <button class="menu-toggle" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="{% trans 'Open navigation' %}"><span></span><span></span><span></span></button>
+          <div class="topbar__spacer"></div>
+          <a class="topbar-action{% if active_navigation == 'notifications' %} is-active{% endif %}" href="{% url 'actionplans:notifications' %}">
             {% trans "Notifications" %}{% if unread_notification_count %}<span class="count-badge">{{ unread_notification_count }}</span>{% endif %}
           </a>
           {% include "includes/language_switcher.html" %}
-          <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button class="text-button" type="submit">{% trans "Sign out" %}</button></form>
+          <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button class="topbar-action" type="submit">{% trans "Sign out" %}</button></form>
         </header>
-        <main class="app-main">
+        <main class="app-main" id="main-content">
           {% if messages %}
             <div class="messages" aria-live="polite">
-              {% for message in messages %}<div class="message message--{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}
+              {% for message in messages %}<div class="message message--{{ message.tags|default:'info' }}"><span>{{ message }}</span><button type="button" data-dismiss-message aria-label="{% trans 'Dismiss' %}">×</button></div>{% endfor %}
             </div>
           {% endif %}
           {% block content %}{% endblock %}

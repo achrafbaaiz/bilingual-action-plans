@@ -1,3 +1,8 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}
+{% load i18n %}
 {% block title %}{% trans "Notifications" %} - {% trans "Institutional monitoring" %}{% endblock %}
-{% block content %}<div class="page-header"><div><p class="eyebrow">{% trans "Workflow updates" %}</p><h1>{% trans "Notifications" %}</h1></div></div><section class="panel"><div class="notification-list">{% for notification in notifications %}<a class="notification-item" href="{{ notification.link|default:'#' }}"><div><strong>{{ notification.title }}</strong><p>{{ notification.body }}</p></div><time>{{ notification.created_at|date:"d/m/Y H:i" }}</time></a>{% empty %}<p class="empty-state">{% trans "You have no notifications." %}</p>{% endfor %}</div></section>{% endblock %}
+{% block content %}
+  <div class="page-header"><div><p class="eyebrow">{% trans "Workflow updates" %}</p><h1>{% trans "Notifications" %}</h1><p>{% trans "Decisions and changes that require your attention" %}</p></div></div>
+  <section class="panel panel--flush"><div class="notification-list">{% for notification in notifications %}<a class="notification-item" href="{{ notification.link|default:'#' }}"><span class="notification-marker" aria-hidden="true"></span><div><strong>{{ notification.title }}</strong><p>{{ notification.body }}</p></div><time>{{ notification.created_at|date:"d/m/Y H:i" }}</time></a>{% empty %}<div class="empty-state"><strong>{% trans "You have no notifications." %}</strong><span>{% trans "Workflow updates will appear here." %}</span></div>{% endfor %}</div></section>
+  {% include "includes/pagination.html" %}
+{% endblock %}

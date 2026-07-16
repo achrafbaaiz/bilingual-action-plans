@@ -84,10 +84,27 @@ selected. The **Reports** entry opens `/reports/`, where users select a planning
 cycle and visible department before opening a French, Arabic, or bilingual
 print report or downloading Excel, PDF, and text exports.
 
+The dashboard and action register expose every planning cycle through a compact
+segmented button control: **Bilan**, **Current tracking**, and **Programming**. The real
+calendar years are calculated from the chosen reference year, and each period
+shows its action count and average progress. Opening **New action** from a
+period preselects that year, while back/cancel navigation preserves the same
+context.
+
+Action entry is not tied to preconfigured cycles. Authorized users can type a
+future reference year directly; the corresponding planning cycle is created
+when the first action is saved. Closed historical years remain read-only.
+
+The operational interface is responsive and uses an off-canvas mobile menu,
+compact period buttons, adaptive action fields, searchable and paginated
+records, mobile-friendly action rows, confirmation prompts for workflow
+decisions, and visible loading feedback for longer operations.
+
 ## Main Workflow
 
-1. A department manager or contributor creates an action in the appropriate
-   planning cycle and records its objective, measure, deadline, budget,
+1. A department manager or contributor enters the reference year and chooses
+   **Bilan**, **Current tracking**, or **Programming**, then records its objective,
+   measure, deadline, budget,
    responsible user, progress, observations, and primary indicator.
 2. Department users update progress and achieved indicator values throughout
    the cycle. Their dashboard immediately reflects scoped totals, overdue work,

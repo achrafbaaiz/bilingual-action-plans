@@ -1,3 +1,14 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}
+{% load i18n %}
 {% block title %}{% trans "Audit history" %} - {% trans "Institutional monitoring" %}{% endblock %}
-{% block content %}<div class="page-header"><div><p class="eyebrow">{% trans "Traceability" %}</p><h1>{% trans "Audit history" %}</h1><p>{% trans "Who changed what, and when" %}</p></div></div><section class="panel panel--flush"><div class="table-wrap"><table><thead><tr><th>{% trans "Date" %}</th><th>{% trans "User" %}</th><th>{% trans "Department" %}</th><th>{% trans "Event" %}</th><th>{% trans "Details" %}</th></tr></thead><tbody>{% for event in events %}<tr><td>{{ event.created_at|date:"d/m/Y H:i" }}</td><td>{{ event.actor|default:_('System') }}</td><td>{{ event.department }}</td><td><span class="status-pill">{{ event.get_event_type_display }}</span></td><td>{% if event.action_item %}<a href="{% url 'actionplans:action-detail' event.action_item_id %}">{{ event.description }}</a>{% else %}{{ event.description }}{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="empty-state">{% trans "No audit event is available." %}</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+{% block content %}
+  <div class="page-header"><div><p class="eyebrow">{% trans "Traceability" %}</p><h1>{% trans "Audit history" %}</h1><p>{% trans "Who changed what, and when" %}</p></div></div>
+  <form method="get" class="audit-filter-bar">
+    <div class="field"><label for="audit-q">{% trans "Search" %}</label><input id="audit-q" name="q" value="{{ query }}" placeholder="{% trans 'User, action or details' %}"></div>
+    <div class="field"><label for="audit-event">{% trans "Event" %}</label><select id="audit-event" name="event" data-auto-submit><option value="">{% trans "All events" %}</option>{% for value,label in event_types %}<option value="{{ value }}"{% if selected_event == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="button button--secondary" type="submit">{% trans "Search" %}</button>
+    <a class="button button--quiet" href="{% url 'actionplans:audit-log' %}">{% trans "Reset" %}</a>
+  </form>
+  <section class="panel panel--flush"><div class="table-wrap"><table><thead><tr><th>{% trans "Date" %}</th><th>{% trans "User" %}</th><th>{% trans "Department" %}</th><th>{% trans "Event" %}</th><th>{% trans "Details" %}</th></tr></thead><tbody>{% for event in events %}<tr><td>{{ event.created_at|date:"d/m/Y H:i" }}</td><td>{{ event.actor|default:_('System') }}</td><td>{{ event.department }}</td><td><span class="status-pill">{{ event.get_event_type_display }}</span></td><td>{% if event.action_item %}<a href="{% url 'actionplans:action-detail' event.action_item_id %}">{{ event.description }}</a>{% else %}{{ event.description }}{% endif %}</td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state"><strong>{% trans "No audit event is available." %}</strong></div></td></tr>{% endfor %}</tbody></table></div></section>
+  {% include "includes/pagination.html" %}
+{% endblock %}

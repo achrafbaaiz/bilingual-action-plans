@@ -4,7 +4,7 @@
   {% csrf_token %}
   <input name="next" type="hidden" value="{{ request.get_full_path }}">
   <label for="language-select">{% trans "Language" %}</label>
-  <select id="language-select" name="language" onchange="this.form.submit()">
+  <select id="language-select" name="language" data-auto-submit>
     {% get_current_language as LANGUAGE_CODE %}
     {% get_available_languages as LANGUAGES %}
     {% for language_code, language_name in LANGUAGES %}

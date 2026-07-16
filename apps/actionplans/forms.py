@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.actionplans.editing import (
@@ -10,6 +11,7 @@ from apps.actionplans.editing import (
     update_action_item,
 )
 from apps.actionplans.models import ActionItem, ActionPlan, Indicator, PlanYear
+from apps.actionplans.periods import period_definitions
 from apps.departments.models import Department
 
 
@@ -46,12 +48,14 @@ CATEGORIES_BY_DEPARTMENT = {
 
 
 class ActionRecordForm(forms.ModelForm):
-    plan_year = forms.ModelChoiceField(
-        label=_("Planning cycle"),
-        queryset=PlanYear.objects.none(),
+    reference_year = forms.IntegerField(
+        label=_("Reference year"),
+        min_value=2000,
+        max_value=2100,
+        widget=forms.NumberInput(attrs={"inputmode": "numeric", "step": 1}),
     )
     plan_type = forms.ChoiceField(
-        label=_("Plan type"),
+        label=_("Action year"),
         choices=ActionPlan.PlanType.choices,
         initial=ActionPlan.PlanType.ADVANCEMENT,
     )
@@ -103,17 +107,17 @@ class ActionRecordForm(forms.ModelForm):
     def __init__(self, *args, actor, **kwargs):
         super().__init__(*args, **kwargs)
         self.actor = actor
-        self.fields["plan_year"].queryset = PlanYear.objects.filter(
-            active=True,
-            closed=False,
-        )
         self.fields["department"].queryset = Department.objects.filter(
             active=True,
             code__in=Department.INSTITUTIONAL_CODES,
         )
         self.fields["department"].required = actor.is_superuser
 
-        department = self.instance.action_plan.department if self.instance.pk else actor.department
+        department = (
+            self.instance.action_plan.department
+            if self.instance.pk
+            else actor.department
+        )
         if not actor.is_superuser:
             self.fields.pop("department")
         self._limit_categories(department)
@@ -127,9 +131,11 @@ class ActionRecordForm(forms.ModelForm):
         )
 
         if self.instance.pk:
-            self.fields["plan_year"].initial = self.instance.action_plan.plan_year
+            self.fields["reference_year"].initial = (
+                self.instance.action_plan.plan_year.current_year
+            )
             self.fields["plan_type"].initial = self.instance.action_plan.plan_type
-            self.fields["plan_year"].disabled = True
+            self.fields["reference_year"].disabled = True
             self.fields["plan_type"].disabled = True
             if "department" in self.fields:
                 self.fields["department"].initial = self.instance.action_plan.department
@@ -140,6 +146,29 @@ class ActionRecordForm(forms.ModelForm):
                 self.fields["indicator_unit"].initial = indicator.unit
                 self.fields["indicator_target"].initial = indicator.target_value
                 self.fields["indicator_achieved"].initial = indicator.achieved_value
+
+        reference_year = self._selected_reference_year()
+        self.selected_plan_year = PlanYear.objects.filter(
+            current_year=reference_year
+        ).first()
+        if not self.is_bound and not self.instance.pk:
+            self.fields["reference_year"].initial = reference_year
+        self.period_options = period_definitions(reference_year)
+
+    def _selected_reference_year(self) -> int:
+        if self.is_bound:
+            value = self.data.get(self.add_prefix("reference_year"))
+        elif self.instance.pk:
+            return self.instance.action_plan.plan_year.current_year
+        else:
+            value = self.initial.get("reference_year")
+        try:
+            year = int(value)
+        except (TypeError, ValueError):
+            year = timezone.localdate().year
+        if 2000 <= year <= 2100:
+            return year
+        return timezone.localdate().year
 
     def _limit_categories(self, department):
         if department is None or self.actor.is_superuser:
@@ -161,6 +190,14 @@ class ActionRecordForm(forms.ModelForm):
         )
         if department is None:
             raise ValidationError(_("Your account must be assigned to a department."))
+
+        reference_year = cleaned.get("reference_year")
+        existing_cycle = PlanYear.objects.filter(current_year=reference_year).first()
+        if existing_cycle and (existing_cycle.closed or not existing_cycle.active):
+            self.add_error(
+                "reference_year",
+                _("This planning year is closed and cannot receive new actions."),
+            )
 
         category = cleaned.get("category")
         allowed = CATEGORIES_BY_DEPARTMENT.get(department.code)
@@ -195,9 +232,12 @@ class ActionRecordForm(forms.ModelForm):
         return cleaned
 
     def save_record(self):
-        plan_year = self.cleaned_data["plan_year"]
         plan_type = self.cleaned_data["plan_type"]
         with transaction.atomic():
+            plan_year, _created = PlanYear.objects.get_or_create(
+                current_year=self.cleaned_data["reference_year"],
+                defaults={"active": True, "closed": False},
+            )
             plan, _created = ActionPlan.objects.get_or_create(
                 plan_year=plan_year,
                 department=self.department,

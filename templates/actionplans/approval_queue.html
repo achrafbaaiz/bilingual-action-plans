@@ -1,7 +1,40 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}
+{% load i18n %}
 {% block title %}{% trans "Approvals" %} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
   <div class="page-header"><div><p class="eyebrow">{% trans "Automated workflow" %}</p><h1>{% trans "Approvals" %}</h1><p>{% trans "Pending institutional decisions and annual plan reviews" %}</p></div></div>
-  <section class="panel"><div class="section-heading"><div><h2>{% trans "Action approval requests" %}</h2><p>{{ approvals|length }} {% trans "pending" %}</p></div></div><div class="queue-list">{% for approval in approvals %}<article class="queue-item"><div><span class="status-pill">{{ approval.action_item.action_plan.department }}</span><h3><a href="{% url 'actionplans:action-detail' approval.action_item_id %}">{{ approval.action_item.objective }}</a></h3><p>{{ approval.reason }}</p><small>{{ approval.requested_by }} · {{ approval.created_at|date:"d/m/Y H:i" }}</small></div>{% if can_review_approvals %}<form method="post" action="{% url 'actionplans:approval-review' approval.pk %}" class="review-form">{% csrf_token %}<select name="decision" aria-label="{% trans 'Decision' %}"><option value="approve">{% trans "Approve" %}</option><option value="reject">{% trans "Reject" %}</option></select><input name="comment" placeholder="{% trans 'Review comment' %}"><button class="button button--primary" type="submit">{% trans "Record decision" %}</button></form>{% endif %}</article>{% empty %}<p class="empty-state">{% trans "No action approval is pending." %}</p>{% endfor %}</div></section>
-  <section class="panel"><div class="section-heading"><div><h2>{% trans "Submitted action plans" %}</h2><p>{{ submitted_plans|length }} {% trans "pending" %}</p></div></div><div class="queue-list">{% for plan in submitted_plans %}<article class="queue-item"><div><span class="status-pill">{{ plan.department }}</span><h3>{{ plan.get_plan_type_display }} · {{ plan.plan_year }}</h3><small>{% trans "Submitted by" %} {{ plan.submitted_by|default:"—" }} · {{ plan.submitted_at|date:"d/m/Y H:i" }}</small></div>{% if can_review_plans %}<form method="post" action="{% url 'actionplans:plan-review' plan.pk %}" class="review-form">{% csrf_token %}<select name="decision" aria-label="{% trans 'Decision' %}"><option value="validate">{% trans "Validate" %}</option><option value="return">{% trans "Return" %}</option></select><input name="reason" placeholder="{% trans 'Return reason' %}"><button class="button button--primary" type="submit">{% trans "Record decision" %}</button></form>{% endif %}</article>{% empty %}<p class="empty-state">{% trans "No action plan is waiting for review." %}</p>{% endfor %}</div></section>
+
+  <section class="panel">
+    <div class="section-heading"><div><h2>{% trans "Action approval requests" %}</h2><p>{{ approvals|length }} {% trans "pending" %}</p></div></div>
+    <div class="queue-list">
+      {% for approval in approvals %}
+        <article class="queue-item">
+          <div class="queue-item__content"><span class="status-pill">{{ approval.action_item.action_plan.department }}</span><h3><a href="{% url 'actionplans:action-detail' approval.action_item_id %}">{{ approval.action_item.objective }}</a></h3><p>{{ approval.reason }}</p><small>{{ approval.requested_by }} · {{ approval.created_at|date:"d/m/Y H:i" }}</small></div>
+          {% if can_review_approvals %}
+            <form method="post" action="{% url 'actionplans:approval-review' approval.pk %}" class="decision-form">{% csrf_token %}
+              <label class="review-field" for="approval-comment-{{ approval.pk }}"><span>{% trans "Review comment" %}</span><input id="approval-comment-{{ approval.pk }}" name="comment"></label>
+              <div class="decision-actions"><button class="button button--primary" type="submit" name="decision" value="approve" data-loading-label="{% trans 'Saving...' %}">{% trans "Approve" %}</button><button class="button button--danger" type="submit" name="decision" value="reject" data-confirm="{% trans 'Reject this approval request?' %}" data-loading-label="{% trans 'Saving...' %}">{% trans "Reject" %}</button></div>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}<div class="empty-state"><strong>{% trans "No action approval is pending." %}</strong><span>{% trans "New requests will appear here." %}</span></div>{% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-heading"><div><h2>{% trans "Submitted action plans" %}</h2><p>{{ submitted_plans|length }} {% trans "pending" %}</p></div></div>
+    <div class="queue-list">
+      {% for plan in submitted_plans %}
+        <article class="queue-item">
+          <div class="queue-item__content"><span class="status-pill">{{ plan.department }}</span><h3>{{ plan.get_plan_type_display }} · {{ plan.expected_calendar_year }}</h3><small>{% trans "Submitted by" %} {{ plan.submitted_by|default:"—" }} · {{ plan.submitted_at|date:"d/m/Y H:i" }}</small></div>
+          {% if can_review_plans %}
+            <form method="post" action="{% url 'actionplans:plan-review' plan.pk %}" class="decision-form">{% csrf_token %}
+              <label class="review-field" for="return-reason-{{ plan.pk }}"><span>{% trans "Return reason" %}</span><input id="return-reason-{{ plan.pk }}" name="reason"></label>
+              <div class="decision-actions"><button class="button button--primary" type="submit" name="decision" value="validate" data-loading-label="{% trans 'Saving...' %}">{% trans "Validate" %}</button><button class="button button--danger" type="submit" name="decision" value="return" data-require-target="return-reason-{{ plan.pk }}" data-confirm="{% trans 'Return this plan for correction?' %}" data-loading-label="{% trans 'Saving...' %}">{% trans "Return" %}</button></div>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}<div class="empty-state"><strong>{% trans "No action plan is waiting for review." %}</strong><span>{% trans "Submitted plans will appear here." %}</span></div>{% endfor %}
+    </div>
+  </section>
 {% endblock %}

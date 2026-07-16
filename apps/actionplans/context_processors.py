@@ -1,12 +1,28 @@
+from apps.accounts.permissions import Capability, user_has_capability
+
+
 def application_context(request):
     active_navigation = _active_navigation(request)
     if not request.user.is_authenticated:
         return {
             "active_navigation": active_navigation,
+            "can_create_actions": False,
+            "can_run_imports": False,
             "unread_notification_count": 0,
         }
     return {
         "active_navigation": active_navigation,
+        "can_create_actions": request.user.is_superuser
+        or user_has_capability(
+            request.user,
+            Capability.CONTRIBUTE_ACTION_ITEMS,
+        ),
+        "can_run_imports": request.user.is_application_admin
+        or user_has_capability(request.user, Capability.RUN_IMPORTS)
+        or user_has_capability(
+            request.user,
+            Capability.MANAGE_ASSIGNED_DEPARTMENT,
+        ),
         "unread_notification_count": request.user.notifications.filter(
             read_at__isnull=True,
         ).count(),

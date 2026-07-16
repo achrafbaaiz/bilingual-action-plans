@@ -92,13 +92,39 @@ class OperationalPlatformViewTests(TestCase):
         self.assertContains(response, self.studies_item.objective)
         self.assertNotContains(response, self.research_item.objective)
 
+    def test_action_register_paginates_large_department_workspaces(self):
+        ActionItem.objects.bulk_create(
+            [
+                ActionItem(
+                    action_plan=self.studies_plan,
+                    order=index + 2,
+                    objective=f"Action paginee {index + 1}",
+                    measure="Mesure paginee",
+                    progress_rate=10,
+                )
+                for index in range(30)
+            ]
+        )
+        self.client.force_login(self.studies_user)
+
+        first_page = self.client.get(reverse("actionplans:action-list"))
+        second_page = self.client.get(
+            reverse("actionplans:action-list"),
+            {"page": 2},
+        )
+
+        self.assertEqual(first_page.context["page_obj"].paginator.count, 31)
+        self.assertContains(first_page, "Action paginee 1")
+        self.assertNotContains(first_page, "Action paginee 30")
+        self.assertContains(second_page, "Action paginee 30")
+
     def test_contributor_creates_department_action_and_audit_event(self):
         self.client.force_login(self.studies_user)
 
         response = self.client.post(
             reverse("actionplans:action-create"),
             {
-                "plan_year": self.year.pk,
+                "reference_year": self.year.current_year,
                 "plan_type": ActionPlan.PlanType.PROJECT,
                 "category": ActionItem.TrackingCategory.ACADEMIC_CALENDAR,
                 "objective": "Publier le calendrier academique",
@@ -118,6 +144,7 @@ class OperationalPlatformViewTests(TestCase):
             reverse("actionplans:action-detail", args=[item.pk]),
         )
         self.assertEqual(item.action_plan.department, self.studies)
+        self.assertEqual(item.action_plan.expected_calendar_year, 2027)
         self.assertTrue(
             AuditEvent.objects.filter(
                 action_item=item,
@@ -125,6 +152,124 @@ class OperationalPlatformViewTests(TestCase):
                 actor=self.studies_user,
             ).exists()
         )
+
+    def test_action_register_switches_between_previous_current_and_next_year(self):
+        previous_plan = ActionPlan.objects.create(
+            plan_year=self.year,
+            department=self.studies,
+            plan_type=ActionPlan.PlanType.BILAN,
+        )
+        next_plan = ActionPlan.objects.create(
+            plan_year=self.year,
+            department=self.studies,
+            plan_type=ActionPlan.PlanType.PROJECT,
+        )
+        previous_item = ActionItem.objects.create(
+            action_plan=previous_plan,
+            order=1,
+            objective="Cloturer les inscriptions 2025",
+            measure="Archiver les dossiers",
+            progress_rate=100,
+        )
+        next_item = ActionItem.objects.create(
+            action_plan=next_plan,
+            order=1,
+            objective="Preparer les inscriptions 2027",
+            measure="Planifier la campagne",
+            progress_rate=0,
+        )
+        self.client.force_login(self.studies_user)
+
+        current_response = self.client.get(reverse("actionplans:action-list"))
+        previous_response = self.client.get(
+            reverse("actionplans:action-list"),
+            {"cycle": self.year.pk, "period": ActionPlan.PlanType.BILAN},
+        )
+        next_response = self.client.get(
+            reverse("actionplans:action-list"),
+            {"cycle": self.year.pk, "period": ActionPlan.PlanType.PROJECT},
+        )
+
+        self.assertContains(current_response, self.studies_item.objective)
+        self.assertContains(current_response, 'class="period-button is-selected"')
+        self.assertContains(current_response, 'type="submit" name="period"')
+        self.assertNotContains(current_response, previous_item.objective)
+        self.assertNotContains(current_response, next_item.objective)
+        self.assertContains(previous_response, previous_item.objective)
+        self.assertContains(previous_response, "2025")
+        self.assertNotContains(previous_response, self.studies_item.objective)
+        self.assertContains(next_response, next_item.objective)
+        self.assertContains(next_response, "2027")
+        self.assertNotContains(next_response, self.studies_item.objective)
+
+    def test_new_action_link_preselects_cycle_and_action_year(self):
+        self.client.force_login(self.studies_user)
+
+        response = self.client.get(
+            reverse("actionplans:action-create"),
+            {
+                "reference_year": self.year.current_year,
+                "plan_type": ActionPlan.PlanType.BILAN,
+            },
+        )
+
+        form = response.context["form"]
+        self.assertEqual(form["reference_year"].value(), str(self.year.current_year))
+        self.assertEqual(form["plan_type"].value(), ActionPlan.PlanType.BILAN)
+        self.assertEqual(
+            [option["year"] for option in response.context["period_options"]],
+            [2025, 2026, 2027],
+        )
+        self.assertContains(response, "Bilan")
+        self.assertContains(response, "Suivi en cours")
+        self.assertNotContains(response, "N - 1")
+        self.assertNotContains(response, "N + 1")
+
+    def test_contributor_can_create_action_for_a_future_reference_year(self):
+        self.client.force_login(self.studies_user)
+
+        response = self.client.post(
+            reverse("actionplans:action-create"),
+            {
+                "reference_year": 2032,
+                "plan_type": ActionPlan.PlanType.ADVANCEMENT,
+                "category": ActionItem.TrackingCategory.ACADEMIC_CALENDAR,
+                "objective": "Preparer le calendrier 2032",
+                "measure": "Programmer les principales echeances",
+                "progress_rate": "0",
+            },
+        )
+
+        item = ActionItem.objects.get(objective="Preparer le calendrier 2032")
+        self.assertRedirects(
+            response,
+            reverse("actionplans:action-detail", args=[item.pk]),
+        )
+        self.assertEqual(item.action_plan.plan_year.current_year, 2032)
+        self.assertEqual(item.action_plan.expected_calendar_year, 2032)
+        self.assertTrue(
+            PlanYear.objects.filter(current_year=2032, active=True, closed=False).exists()
+        )
+
+    def test_contributor_cannot_add_action_to_a_closed_reference_year(self):
+        PlanYear.objects.create(current_year=2031, active=False, closed=True)
+        self.client.force_login(self.studies_user)
+
+        response = self.client.post(
+            reverse("actionplans:action-create"),
+            {
+                "reference_year": 2031,
+                "plan_type": ActionPlan.PlanType.ADVANCEMENT,
+                "category": ActionItem.TrackingCategory.ACADEMIC_CALENDAR,
+                "objective": "Action interdite",
+                "measure": "Ne doit pas etre creee",
+                "progress_rate": "0",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "clôturée")
+        self.assertFalse(ActionItem.objects.filter(objective="Action interdite").exists())
 
     def test_global_admin_has_read_only_department_record_access(self):
         self.client.force_login(self.global_admin)
@@ -177,6 +322,46 @@ class OperationalPlatformViewTests(TestCase):
         self.assertContains(response, "Finaliser les inscriptions")
         self.assertContains(response, "40%")
         self.assertNotContains(response, "Financer le projet Atlas")
+
+    def test_audit_history_can_be_searched(self):
+        AuditEvent.objects.create(
+            actor=self.studies_user,
+            department=self.studies,
+            action_item=self.studies_item,
+            action_plan=self.studies_plan,
+            event_type=AuditEvent.EventType.UPDATED,
+            description="Mise a jour calendrier unique",
+        )
+        AuditEvent.objects.create(
+            actor=self.studies_user,
+            department=self.studies,
+            action_item=self.studies_item,
+            action_plan=self.studies_plan,
+            event_type=AuditEvent.EventType.CREATED,
+            description="Creation sans correspondance",
+        )
+        self.client.force_login(self.studies_user)
+
+        response = self.client.get(
+            reverse("actionplans:audit-log"),
+            {"q": "calendrier unique"},
+        )
+
+        self.assertContains(response, "Mise a jour calendrier unique")
+        self.assertNotContains(response, "Creation sans correspondance")
+
+    def test_plan_submission_returns_to_its_selected_period(self):
+        self.client.force_login(self.studies_user)
+
+        response = self.client.post(
+            reverse("actionplans:plan-submit", args=[self.studies_plan.pk]),
+        )
+
+        self.assertRedirects(
+            response,
+            f"{reverse('actionplans:action-list')}?cycle={self.year.pk}"
+            f"&period={ActionPlan.PlanType.ADVANCEMENT}",
+        )
 
     def test_general_secretariat_manager_can_validate_cross_department_plan(self):
         self.research_plan.status = ActionPlan.Status.SUBMITTED

@@ -923,3 +923,173 @@ msgstr "Retour aux rapports"
 
 msgid "Create a planning cycle before generating reports."
 msgstr "Creez un cycle de planification avant de generer des rapports."
+
+msgid "Reference cycle (N)"
+msgstr "Cycle de référence (N)"
+
+msgid "Choose the cycle that contains the three working years."
+msgstr "Choisissez le cycle qui contient les trois années de travail."
+
+msgid "Action year"
+msgstr "Année de l'action"
+
+msgid "Planning"
+msgstr "Planification"
+
+msgid "Cycle, action year and operational category"
+msgstr "Cycle, année de l'action et catégorie opérationnelle"
+
+msgid "Action details"
+msgstr "Détails de l'action"
+
+msgid "Objective, measure, owner and deadline"
+msgstr "Objectif, mesure, responsable et échéance"
+
+msgid "Operational tracking"
+msgstr "Suivi opérationnel"
+
+msgid "Progress, budget and execution information"
+msgstr "Avancement, budget et informations d'exécution"
+
+msgid "Primary indicator"
+msgstr "Indicateur principal"
+
+msgid "Target and achieved value"
+msgstr "Valeur cible et valeur réalisée"
+
+msgid "No open planning cycle is available."
+msgstr "Aucun cycle de planification ouvert n'est disponible."
+
+msgid "Annual horizon"
+msgstr "Horizon annuel"
+
+msgid "Reference cycle"
+msgstr "Cycle de référence"
+
+msgid "View all years"
+msgstr "Voir toutes les années"
+
+msgid "Year and plan"
+msgstr "Année et plan"
+
+msgid "View all actions"
+msgstr "Voir toutes les actions"
+
+#, python-format
+msgid "Cycle %(year)s"
+msgstr "Cycle %(year)s"
+
+msgid "Reference year"
+msgstr "Année de référence"
+
+msgid "Bilan"
+msgstr "Bilan"
+
+msgid "Current tracking"
+msgstr "Suivi en cours"
+
+msgid "Programming"
+msgstr "Programmation"
+
+msgid "This planning year is closed and cannot receive new actions."
+msgstr "Cette année de planification est clôturée et ne peut pas recevoir de nouvelles actions."
+
+msgid "Close navigation"
+msgstr "Fermer la navigation"
+
+msgid "Workspace"
+msgstr "Espace de travail"
+
+msgid "Oversight"
+msgstr "Pilotage"
+
+msgid "Open navigation"
+msgstr "Ouvrir la navigation"
+
+msgid "Dismiss"
+msgstr "Fermer"
+
+msgid "Pagination"
+msgstr "Pagination"
+
+#, python-format
+msgid "Page %(current)s of %(total)s"
+msgstr "Page %(current)s sur %(total)s"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "Saving..."
+msgstr "Enregistrement..."
+
+msgid "Reset"
+msgstr "Réinitialiser"
+
+msgid "Change the filters or create a new action."
+msgstr "Modifiez les filtres ou créez une nouvelle action."
+
+msgid "Submit this plan for validation?"
+msgstr "Soumettre ce plan pour validation ?"
+
+msgid "Submitting..."
+msgstr "Envoi..."
+
+msgid "Forecast"
+msgstr "Prévision"
+
+msgid "Realization"
+msgstr "Réalisation"
+
+msgid "Reject this approval request?"
+msgstr "Rejeter cette demande d'approbation ?"
+
+msgid "New requests will appear here."
+msgstr "Les nouvelles demandes apparaîtront ici."
+
+msgid "Return this plan for correction?"
+msgstr "Retourner ce plan pour correction ?"
+
+msgid "Submitted plans will appear here."
+msgstr "Les plans soumis apparaîtront ici."
+
+msgid "User, action or details"
+msgstr "Utilisateur, action ou détails"
+
+msgid "All events"
+msgstr "Tous les événements"
+
+msgid "Decisions and changes that require your attention"
+msgstr "Décisions et changements qui nécessitent votre attention"
+
+msgid "Workflow updates will appear here."
+msgstr "Les mises à jour du workflow apparaîtront ici."
+
+msgid "Workbook settings"
+msgstr "Paramètres du classeur"
+
+msgid "File, language, worksheet and destination"
+msgstr "Fichier, langue, feuille et destination"
+
+msgid "Validating..."
+msgstr "Validation..."
+
+msgid "Import the validated actions into the platform?"
+msgstr "Importer les actions validées dans la plateforme ?"
+
+msgid "Importing..."
+msgstr "Importation..."
+
+msgid "Access by year"
+msgstr "Accès par année"
+
+msgid "Signing in..."
+msgstr "Connexion..."
+
+msgid "Send this approval request?"
+msgstr "Envoyer cette demande d'approbation ?"
+
+msgid "Sending..."
+msgstr "Envoi..."
