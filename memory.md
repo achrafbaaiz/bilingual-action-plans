@@ -9,7 +9,8 @@
 - Latest platform upgrade commit: `a09c171 Build institutional monitoring platform`.
 - Latest UI upgrade commit: `fdf1980 Add branded navigation and report center`.
 - Latest workflow and usability commit: `29adaaf Improve platform usability and year workflows`.
-- Documentation baseline before this update: `c1909e7 Refresh project documentation`.
+- Latest action visibility fix: `c7739e0 Keep validated future actions visible`.
+- Documentation baseline before this update: `6f2b86a Update project handoff documentation`.
 
 ## Product
 
@@ -61,6 +62,9 @@ web interface now provides a complete operational workflow:
   loading or confirmation feedback for workflow operations.
 - Action records are paginated at 25 rows, audit history is searchable and
   paginated at 50 rows, and notifications are paginated at 30 rows.
+- The action register defaults to All periods for the selected cycle, so Bilan
+  and validated Programming actions do not disappear when a user returns to
+  the workspace. Period buttons remain available as explicit filters.
 - Mobile action tables render as readable record rows. The action form hides
   realization outside Bilan and forecast outside Programming.
 - Plan submission returns to the submitted plan's cycle and period instead of
@@ -303,7 +307,8 @@ git diff --check
 
 Result:
 
-- 216 tests passed after the responsive product-quality and workflow UX upgrade.
+- 219 tests passed after the action visibility and year-workflow regression
+  coverage was added.
 - Playwright verification covered desktop dashboard/actions/form views and
   mobile dashboard/actions/sidebar views with no document overflow or browser
   console errors. Period buttons and the mobile menu were exercised directly.
@@ -320,7 +325,7 @@ Result:
 - The GitHub project backlog is complete.
 - The user-facing README, contributor guidance, deployment notes, settings
   reference, app ownership guide, and this handoff were reconciled with the
-  completed platform through commit `29adaaf` on 2026-07-16.
+  completed platform through commit `c7739e0` on 2026-07-16.
 - Future work should focus on deployment-specific support, a real AI provider,
   or dedicated student/research/finance master-data modules if the institution
   decides to track those entities beyond action-plan records.
@@ -359,10 +364,12 @@ KPIs, audit events, notifications, and a pending research-budget approval.
 - Dynamic period navigation and future-year action creation are implemented in
   commit `29adaaf`; future work must preserve the Bilan/current/programming
   mapping in `apps/actionplans/periods.py`.
+- Commit `c7739e0` makes All periods the default action-register view and proves
+  that validated Programming actions remain visible to their owning direction.
 - Shared interface behavior lives in
   `apps/dashboard/static/dashboard/js/app.js`, with reusable form and pagination
   fragments under `templates/includes/`.
-- The latest full verification passed all 216 tests. Desktop and mobile
+- The latest full verification passed all 219 tests. Desktop and mobile
   Playwright checks found no document overflow or browser console errors.
 - Local `main` is intended to be synchronized completely with `origin/main`
   as part of this handoff.
