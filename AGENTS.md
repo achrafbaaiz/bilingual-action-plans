@@ -82,6 +82,10 @@ imports, and service functions.
 - Preserve the branded sidebar, active-navigation state, and responsive layout
   when adding normal web pages. New primary workspaces should be represented in
   `apps.actionplans.context_processors.application_context`.
+- Reuse `templates/includes/form_field.html` and
+  `templates/includes/pagination.html` for normal forms and paginated lists.
+  Extend `apps/dashboard/static/dashboard/js/app.js` for small shared
+  interactions instead of introducing page-specific frameworks.
 - Add short comments only for decisions or behavior that the code does not
   make clear by itself.
 - Keep changes scoped to the requested behavior. Do not combine feature work
@@ -90,6 +94,42 @@ imports, and service functions.
 There is currently no configured formatter, linter, or third-party test
 runner. Do not claim those checks passed or add tool-specific configuration
 unless the task explicitly introduces that tooling.
+
+## Planning Periods
+
+- `PlanYear.reference_year` is the institutional cycle selected by the user.
+- Keep the period mapping centralized in `apps/actionplans/periods.py`:
+  `BILAN` displays `reference_year - 1`, `ADVANCEMENT` displays
+  `reference_year`, and `PROJECT` displays `reference_year + 1`.
+- Show real calendar years and translated business labels in the interface;
+  do not expose N-1/N/N+1 as the primary navigation.
+- Authorized users may type a future reference year when creating an action.
+  The form creates the corresponding open `PlanYear` on first save, while
+  closed or inactive cycles remain read-only.
+- Preserve the selected cycle and period in list, detail, create, edit, cancel,
+  workflow, and pagination navigation.
+- Keep period-specific fields adaptive: realization belongs to Bilan and
+  forecast belongs to Programming unless the domain model is deliberately
+  changed with tests and migrations.
+
+## Interface Behavior
+
+- The normal interface is an operational workspace, not a marketing site.
+  Keep controls compact, predictable, and suitable for repeated data entry.
+- Sidebar entries and action buttons must respect the same permission checks
+  as their destination views; hiding a control is not a substitute for server
+  authorization.
+- Preserve the off-canvas mobile sidebar, sticky top bar, dismissible messages,
+  loading feedback, confirmation prompts, and mobile record-table treatment.
+- Use real buttons for state-changing or form-submission controls and links for
+  navigation. Preserve the submitted button name/value when adding loading
+  states because period selection relies on those values.
+- Every new user-facing string must be added to both French and Arabic catalogs.
+  Compile catalogs with `scripts/compile_messages.py` when GNU gettext is not
+  installed.
+- For substantial interface changes, verify representative desktop and mobile
+  pages and check for document overflow, inaccessible controls, and browser
+  console errors.
 
 ## Bilingual Behavior
 

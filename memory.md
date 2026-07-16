@@ -8,7 +8,8 @@
 - Latest completed backlog commit: `4b7abf4 Configure PostgreSQL for production`
 - Latest platform upgrade commit: `a09c171 Build institutional monitoring platform`.
 - Latest UI upgrade commit: `fdf1980 Add branded navigation and report center`.
-- Documentation baseline before this update: `c21669d Update project memory after completion`.
+- Latest workflow and usability commit: `29adaaf Improve platform usability and year workflows`.
+- Documentation baseline before this update: `c1909e7 Refresh project documentation`.
 
 ## Product
 
@@ -44,6 +45,26 @@ web interface now provides a complete operational workflow:
   expose the workflow queue, traceability log, and in-app notifications.
 - The dashboard now renders real scoped KPIs, late actions, category totals,
   department progress, and recent updates.
+- The dashboard and action register use real submit buttons in a compact
+  segmented year control with the business labels Bilan, Current tracking, and
+  Programming. The active period is filled and the controls show only the real
+  calculated year and label, without link styling or N notation.
+- Action creation accepts a typed reference year instead of requiring an admin
+  to pre-create a `PlanYear`. Saving the first action creates an open cycle;
+  closed or inactive historical cycles reject new actions.
+- Links from a selected period prefill the reference year and action period,
+  while cancel and back navigation preserve the period context.
+- The action form is grouped into planning, action details, operational
+  tracking, and primary indicator sections for faster data entry.
+- The shared interface has a responsive off-canvas mobile sidebar, sticky top
+  toolbar, consistent buttons and form states, dismissible messages, and
+  loading or confirmation feedback for workflow operations.
+- Action records are paginated at 25 rows, audit history is searchable and
+  paginated at 50 rows, and notifications are paginated at 30 rows.
+- Mobile action tables render as readable record rows. The action form hides
+  realization outside Bilan and forecast outside Programming.
+- Plan submission returns to the submitted plan's cycle and period instead of
+  dropping the user into the default action view.
 - Web action forms capture a primary KPI with unit, target, and achieved value;
   the dashboard and detail pages expose achieved-versus-target values.
 - `python manage.py seed_demo --password 'Demo-2026!'` creates five demo users,
@@ -282,7 +303,10 @@ git diff --check
 
 Result:
 
-- 209 tests passed after the navigation and report-center upgrade.
+- 216 tests passed after the responsive product-quality and workflow UX upgrade.
+- Playwright verification covered desktop dashboard/actions/form views and
+  mobile dashboard/actions/sidebar views with no document overflow or browser
+  console errors. Period buttons and the mobile menu were exercised directly.
 - Django system check passed.
 - No missing migrations.
 - Whitespace check passed.
@@ -296,7 +320,7 @@ Result:
 - The GitHub project backlog is complete.
 - The user-facing README, contributor guidance, deployment notes, settings
   reference, app ownership guide, and this handoff were reconciled with the
-  completed platform on 2026-07-15.
+  completed platform through commit `29adaaf` on 2026-07-16.
 - Future work should focus on deployment-specific support, a real AI provider,
   or dedicated student/research/finance master-data modules if the institution
   decides to track those entities beyond action-plan records.
@@ -322,7 +346,7 @@ All accounts use the password passed to `seed_demo`. The command creates the
 four directions, active planning cycle, representative actions, departmental
 KPIs, audit events, notifications, and a pending research-budget approval.
 
-## 2026-07-15 Handoff
+## 2026-07-16 Handoff
 
 - The institution logo is source-controlled at
   `apps/dashboard/static/images/inau_logo.png` and appears on the login screen
@@ -332,6 +356,13 @@ KPIs, audit events, notifications, and a pending research-budget approval.
 - `/reports/` is the report center. It replaces the old direct redirect to the
   2026 print report and lets users select a planning cycle and visible
   department before printing or exporting.
-- The latest full verification passed all 209 tests.
+- Dynamic period navigation and future-year action creation are implemented in
+  commit `29adaaf`; future work must preserve the Bilan/current/programming
+  mapping in `apps/actionplans/periods.py`.
+- Shared interface behavior lives in
+  `apps/dashboard/static/dashboard/js/app.js`, with reusable form and pagination
+  fragments under `templates/includes/`.
+- The latest full verification passed all 216 tests. Desktop and mobile
+  Playwright checks found no document overflow or browser console errors.
 - Local `main` is intended to be synchronized completely with `origin/main`
   as part of this handoff.
