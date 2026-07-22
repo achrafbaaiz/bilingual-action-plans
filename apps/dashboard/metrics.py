@@ -8,8 +8,11 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.actionplans.models import ActionItem, ActionPlan, PlanYear
+from apps.actionplans.visibility import (
+    scope_action_items_to_user,
+    scope_action_plans_to_user,
+)
 from apps.departments.models import Department
-from apps.departments.permissions import scope_queryset_to_user
 
 BLOCKED_OBSERVATION_TERMS = (
     "blocked",
@@ -50,13 +53,13 @@ class LateOrBlockedAction:
 
 
 def completion_by_department(*, plan_year: PlanYear, actor) -> tuple[DepartmentCompletion, ...]:
-    plans = scope_queryset_to_user(
+    plans = scope_action_plans_to_user(
         ActionPlan.objects.filter(plan_year=plan_year),
         actor,
     )
     items = ActionItem.objects.filter(action_plan__in=plans).select_related(
         "action_plan__department"
-    )
+    ).prefetch_related("measures")
     departments = Department.objects.filter(
         id__in=plans.values("department_id"),
     ).order_by("code")
@@ -69,7 +72,7 @@ def completion_by_department(*, plan_year: PlanYear, actor) -> tuple[DepartmentC
             if item.action_plan.department_id == department.id
         ]
         progress_values = [
-            Decimal(item.progress_rate or 0)
+            _effective_progress(item)
             for item in department_items
         ]
         average = None
@@ -91,7 +94,7 @@ def completion_by_year(
     actor,
     department: Department | None = None,
 ) -> tuple[YearCompletion, ...]:
-    plans = scope_queryset_to_user(
+    plans = scope_action_plans_to_user(
         ActionPlan.objects.filter(plan_year=plan_year),
         actor,
     )
@@ -107,8 +110,8 @@ def completion_by_year(
     for plan_type, calendar_year in plan_types:
         items = ActionItem.objects.filter(
             action_plan__in=plans.filter(plan_type=plan_type),
-        )
-        progress_values = [Decimal(item.progress_rate or 0) for item in items]
+        ).prefetch_related("measures")
+        progress_values = [_effective_progress(item) for item in items]
         average = None
         if progress_values:
             average = sum(progress_values, Decimal("0")) / Decimal(len(progress_values))
@@ -124,7 +127,7 @@ def completion_by_year(
 
 
 def actions_by_status(*, plan_year: PlanYear, actor) -> tuple[StatusMetric, ...]:
-    plans = scope_queryset_to_user(
+    plans = scope_action_plans_to_user(
         ActionPlan.objects.filter(plan_year=plan_year),
         actor,
     )
@@ -152,19 +155,20 @@ def late_or_blocked_actions(
     if as_of is None:
         as_of = timezone.localdate()
 
-    items = scope_queryset_to_user(
+    items = scope_action_items_to_user(
         ActionItem.objects.filter(action_plan__plan_year=plan_year).exclude(
             action_plan__status=ActionPlan.Status.ARCHIVED,
         ),
         actor,
-        department_field="action_plan__department",
     ).select_related(
         "action_plan__department",
         "action_plan__plan_year",
     )
 
     late_filter = Q(deadline__lt=as_of) & (
-        Q(progress_rate__lt=100) | Q(progress_rate__isnull=True)
+        Q(measure_progress_rate__lt=100)
+        | Q(measure_progress_rate__isnull=True, progress_rate__lt=100)
+        | Q(measure_progress_rate__isnull=True, progress_rate__isnull=True)
     )
     blocked_filter = Q()
     for term in BLOCKED_OBSERVATION_TERMS:
@@ -176,14 +180,14 @@ def late_or_blocked_actions(
         "action_plan__plan_type",
         "order",
         "id",
-    )
+    ).prefetch_related("measures")
 
     metrics = []
     for item in flagged_items:
         is_late = (
             item.deadline is not None
             and item.deadline < as_of
-            and (item.progress_rate is None or item.progress_rate < Decimal("100"))
+            and _effective_progress(item) < Decimal("100")
         )
         is_blocked = any(
             term.casefold() in item.observations.casefold()
@@ -203,3 +207,8 @@ def late_or_blocked_actions(
             )
         )
     return tuple(metrics)
+
+
+def _effective_progress(item: ActionItem) -> Decimal:
+    value = item.effective_measure_progress_rate
+    return Decimal(value or 0)

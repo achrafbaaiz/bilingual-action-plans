@@ -12,6 +12,7 @@ urlpatterns = [
     path("<int:pk>/edit/", views.action_edit, name="action-edit"),
     path("<int:pk>/request-approval/", views.request_approval, name="request-approval"),
     path("plans/<int:pk>/submit/", views.submit_action_plan, name="plan-submit"),
+    path("cycles/<int:pk>/close/", views.close_plan_year, name="cycle-close"),
     path("plans/<int:pk>/review/", views.review_action_plan, name="plan-review"),
     path("approvals/", views.approval_queue, name="approval-queue"),
     path("approvals/<int:pk>/", views.approval_detail, name="approval-detail"),

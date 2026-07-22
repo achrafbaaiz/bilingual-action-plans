@@ -7,9 +7,14 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from apps.actionplans.approvals import request_item_approval
-from apps.actionplans.audit import record_audit_event
+from apps.actionplans.audit import (
+    action_item_changes,
+    action_item_snapshot,
+    record_audit_event,
+)
 from apps.actionplans.models import (
     ActionItem,
+    ActionMeasure,
     ActionPlan,
     ApprovalRequest,
     AuditEvent,
@@ -169,6 +174,16 @@ class Command(BaseCommand):
                 14,
             ),
         }
+        additional_measure_specs = {
+            ActionItem.TrackingCategory.STUDENT_ENROLLMENT: (
+                "Relancer les dossiers incomplets avant la cloture.",
+                Decimal("55"),
+            ),
+            ActionItem.TrackingCategory.RESEARCH_GRANT: (
+                "Verifier les pieces justificatives avec le porteur du projet.",
+                Decimal("40"),
+            ),
+        }
 
         created_items = []
         for code, category, objective, measure, progress, deadline, budget in records:
@@ -186,12 +201,32 @@ class Command(BaseCommand):
                     "category": category,
                     "measure": measure,
                     "progress_rate": progress,
+                    "measure_progress_rate": progress,
                     "deadline": deadline,
                     "budget_amount": budget,
                     "responsible": users[code],
                 },
             )
             created_items.append(item)
+            ActionMeasure.objects.update_or_create(
+                action_item=item,
+                order=1,
+                defaults={
+                    "description": measure,
+                    "progress_rate": progress,
+                },
+            )
+            if category in additional_measure_specs:
+                extra_measure, extra_progress = additional_measure_specs[category]
+                ActionMeasure.objects.update_or_create(
+                    action_item=item,
+                    order=2,
+                    defaults={
+                        "description": extra_measure,
+                        "progress_rate": extra_progress,
+                    },
+                )
+            item.synchronize_measure_summary()
             label, unit, target, achieved = indicator_specs[category]
             Indicator.objects.update_or_create(
                 action_item=item,
@@ -208,6 +243,7 @@ class Command(BaseCommand):
                     event_type=AuditEvent.EventType.CREATED,
                     description=f"Action {item} was created.",
                     item=item,
+                    changes=action_item_changes(None, action_item_snapshot(item)),
                 )
 
         research_grant = next(
@@ -246,7 +282,7 @@ class Command(BaseCommand):
             ),
             Department.Code.RESEARCH: (
                 "recherche_demo",
-                user_model.Role.CONTRIBUTOR,
+                user_model.Role.DIRECTION_MANAGER,
                 departments[Department.Code.RESEARCH],
             ),
             Department.Code.CONTINUING_EDUCATION: (

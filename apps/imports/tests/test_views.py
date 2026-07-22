@@ -94,3 +94,28 @@ class WorkbookImportViewTests(TestCase):
         for field_name in ("workbook", "language", "sheet_name", "plan_year"):
             self.assertContains(response, f'href="#id_{field_name}"')
         self.assertContains(response, 'class="required-marker"')
+
+    def test_application_admin_must_select_the_destination_department(self):
+        admin = get_user_model().objects.create_user(
+            username="import-admin",
+            password="password",
+            role=get_user_model().Role.ADMIN,
+        )
+        self.client.force_login(admin)
+
+        response = self.client.post(
+            reverse("imports:workbook-import"),
+            {
+                "workbook": self.upload(),
+                "language": "fr",
+                "sheet_name": "Avancement N",
+                "plan_year": self.year.pk,
+            },
+        )
+
+        self.assertIn("department", response.context["form"].errors)
+        self.assertContains(response, 'href="#id_department"')
+        self.assertContains(
+            response,
+            "Sélectionnez la direction de destination.",
+        )

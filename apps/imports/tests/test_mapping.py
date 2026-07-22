@@ -10,7 +10,7 @@ from apps.imports.mapping import (
 
 class WorkbookMappingTests(SimpleTestCase):
     def test_mapping_is_versioned(self):
-        self.assertEqual(MAPPING_VERSION, "2026.07")
+        self.assertEqual(MAPPING_VERSION, "2026.09")
 
     def test_french_sheets_map_to_plan_types(self):
         self.assertEqual(
@@ -49,6 +49,7 @@ class WorkbookMappingTests(SimpleTestCase):
                     [
                         "objective",
                         "measure",
+                        "description",
                         "forecast",
                         "realization",
                         "progress_rate",

@@ -3,6 +3,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from django.test import SimpleTestCase
+from django.utils import translation
 
 from apps.actionplans.models import ActionPlan
 from apps.imports.parser import ImportedActionRow, parse_sheet
@@ -52,7 +53,9 @@ class ImportValidationTests(SimpleTestCase):
             objective="Objective",
             measure="Measure",
         )
-        too_high = replace(missing, source_row_number=9, progress_rate=Decimal("120"))
+        too_high = replace(missing, source_row_number=9, progress_rate=Decimal("1000"))
+        with translation.override("en"):
+            too_high_errors = validate_row(too_high)
 
         self.assertIn(
             ImportRowError(
@@ -63,8 +66,12 @@ class ImportValidationTests(SimpleTestCase):
             validate_row(missing),
         )
         self.assertIn(
-            ImportRowError(9, "progress_rate", "Progress rate must be between 0 and 100."),
-            validate_row(too_high),
+            ImportRowError(
+                9,
+                "progress_rate",
+                "Progress rate must be between 0 and 999.99.",
+            ),
+            too_high_errors,
         )
 
     def test_reports_missing_project_forecast_and_indicator(self):

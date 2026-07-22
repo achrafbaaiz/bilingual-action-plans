@@ -18,16 +18,18 @@
         <div><span>{% trans "Department" %}</span><strong>{{ item.action_plan.department }}</strong></div>
         <div><span>{% trans "Year and plan" %}</span><strong>{{ item.action_plan.expected_calendar_year }} · {{ item.action_plan.get_plan_type_display }}</strong></div>
         <div><span>{% trans "Responsible" %}</span><strong>{{ item.responsible|default:"—" }}</strong></div>
-        <div><span>{% trans "Progress" %}</span><strong>{{ item.progress_rate|default:0|floatformat:0 }}%</strong></div>
+        <div><span>{% trans "Objective progress" %}</span><strong>{{ item.progress_rate|default:0|floatformat:0 }}%</strong></div>
+        <div><span>{% trans "Average measure progress" %}</span><strong>{{ item.effective_measure_progress_rate|default:0|floatformat:0 }}%</strong></div>
         <div><span>{% trans "Deadline" %}</span><strong>{{ item.deadline|date:"d/m/Y"|default:"—" }}</strong></div>
         <div><span>{% trans "Budget" %}</span><strong>{{ item.budget_amount|default:"—" }}</strong></div>
       </div>
       <div class="content-block"><h2>{% trans "Objective" %}</h2><p>{{ item.objective|linebreaksbr }}</p></div>
-      <div class="content-block"><h2>{% trans "Measure" %}</h2><p>{{ item.measure|linebreaksbr }}</p></div>
+      <div class="content-block"><h2>{% trans "Measures and progress" %}</h2>{% include "actionplans/includes/measure_progress_list.html" with item=item %}</div>
       {% if item.forecast %}<div class="content-block"><h2>{% trans "Forecast" %}</h2><p>{{ item.forecast|linebreaksbr }}</p></div>{% endif %}
       {% if item.realization %}<div class="content-block"><h2>{% trans "Realization" %}</h2><p>{{ item.realization|linebreaksbr }}</p></div>{% endif %}
       {% if item.description %}<div class="content-block"><h2>{% trans "Description" %}</h2><p>{{ item.description|linebreaksbr }}</p></div>{% endif %}
       {% if item.observations %}<div class="content-block"><h2>{% trans "Observations" %}</h2><p>{{ item.observations|linebreaksbr }}</p></div>{% endif %}
+      {% if item.extra_fields.all %}<div class="content-block"><h2>{% trans "Additional fields" %}</h2><dl class="custom-field-list">{% for field in item.extra_fields.all %}<div><dt>{{ field.label }}</dt><dd>{{ field.value|linebreaksbr }}</dd></div>{% endfor %}</dl></div>{% endif %}
       <div class="content-block">
         <h2>{% trans "Key indicators" %}</h2>
         <div class="indicator-grid">{% for indicator in item.indicators.all %}<div><span>{{ indicator.label }}</span><strong>{{ indicator.achieved_value|default:"—" }}{% if indicator.target_value %} / {{ indicator.target_value }}{% endif %} {{ indicator.unit }}</strong></div>{% empty %}<p>{% trans "No KPI has been recorded." %}</p>{% endfor %}</div>

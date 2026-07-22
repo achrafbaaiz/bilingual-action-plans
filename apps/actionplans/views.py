@@ -4,7 +4,9 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Avg, Count, Q
+from django.db.models.functions import Coalesce
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -19,12 +21,21 @@ from apps.actionplans.approvals import (
     request_item_approval,
     review_item_approval,
 )
-from apps.actionplans.audit import record_audit_event
+from apps.actionplans.audit import (
+    action_item_changes,
+    action_item_snapshot,
+    record_audit_event,
+)
 from apps.actionplans.forms import (
+    ActionItemExtraFieldFormSet,
+    ActionMeasureFormSet,
     ActionRecordForm,
     ApprovalRequestForm,
     ApprovalReviewForm,
     PlanReviewForm,
+    measure_formset_summary,
+    save_ordered_extra_fields,
+    save_ordered_measures,
 )
 from apps.actionplans.models import (
     ActionItem,
@@ -35,20 +46,69 @@ from apps.actionplans.models import (
     PlanYear,
 )
 from apps.actionplans.periods import period_definitions
+from apps.actionplans.rollover import close_and_rollover_plan_year
 from apps.actionplans.services import return_plan, submit_plan, validate_plan
+from apps.actionplans.visibility import (
+    scope_action_items_to_user,
+    scope_audit_events_to_user,
+)
 from apps.departments.permissions import scope_queryset_to_user, user_can_access_department
 
 
 def _scoped_items(actor):
-    return scope_queryset_to_user(
+    return scope_action_items_to_user(
         ActionItem.objects.select_related(
             "action_plan__department",
             "action_plan__plan_year",
             "responsible",
         ),
         actor,
-        department_field="action_plan__department",
+    ).prefetch_related("measures")
+
+
+def _measure_formset(request, *, instance):
+    data = None
+    initial = None
+    if request.method == "POST":
+        data = request.POST
+        if "measures-TOTAL_FORMS" not in data:
+            data = data.copy()
+            data["measures-TOTAL_FORMS"] = "1"
+            data["measures-INITIAL_FORMS"] = "0"
+            data["measures-MIN_NUM_FORMS"] = "1"
+            data["measures-MAX_NUM_FORMS"] = "1000"
+            data["measures-0-description"] = request.POST.get("measure", "")
+            data["measures-0-progress_rate"] = request.POST.get(
+                "measure_progress_rate",
+                request.POST.get("progress_rate", ""),
+            )
+            data["measures-0-ORDER"] = "1"
+    elif not instance.pk or not instance.measures.exists():
+        initial = [
+            {
+                "description": instance.measure if instance.pk else "",
+                "progress_rate": (
+                    instance.effective_measure_progress_rate if instance.pk else 0
+                ),
+            }
+        ]
+    return ActionMeasureFormSet(
+        data,
+        instance=instance,
+        prefix="measures",
+        initial=initial,
     )
+
+
+def _extra_field_formset(request, *, instance):
+    submitted = (
+        request.method == "POST" and "extra-TOTAL_FORMS" in request.POST
+    )
+    return ActionItemExtraFieldFormSet(
+        request.POST if submitted else None,
+        instance=instance,
+        prefix="extra",
+    ), submitted
 
 
 def _validation_message(exc: ValidationError) -> str:
@@ -72,6 +132,119 @@ def _add_validation_errors(form, exc: ValidationError) -> None:
         form.add_error(None, message)
 
 
+_PLAN_READINESS_FIELDS = {
+    "items",
+    "objective",
+    "measure",
+    "realization",
+    "progress_rate",
+    "measure_progress",
+    "forecast",
+    "indicators",
+}
+_ACTION_FORM_FOCUS_FIELDS = {
+    "objective",
+    "measure",
+    "measure_progress",
+    "realization",
+    "forecast",
+    "indicator_label",
+}
+
+
+def _is_plan_readiness_error(exc: ValidationError) -> bool:
+    return bool(
+        hasattr(exc, "message_dict")
+        and _PLAN_READINESS_FIELDS.intersection(exc.message_dict)
+    )
+
+
+def _action_form_focus(request) -> str:
+    focus = request.GET.get("focus", "")
+    return focus if focus in _ACTION_FORM_FOCUS_FIELDS else ""
+
+
+def _plan_validation_context(request, *, selected_cycle, selected_period):
+    validation_id = request.GET.get("validation")
+    if not validation_id or selected_cycle is None:
+        return None
+    try:
+        validation_id = int(validation_id)
+    except (TypeError, ValueError):
+        return None
+
+    plan = (
+        ActionPlan.objects.select_related("department", "plan_year")
+        .prefetch_related("items__indicators", "items__measures")
+        .filter(pk=validation_id, plan_year=selected_cycle)
+        .first()
+    )
+    if (
+        plan is None
+        or selected_period not in {"ALL", plan.plan_type}
+        or plan.status not in {ActionPlan.Status.DRAFT, ActionPlan.Status.RETURNED}
+        or plan.plan_year.closed
+        or not plan.plan_year.active
+    ):
+        return None
+    can_correct = request.user.is_superuser or (
+        user_has_capability(request.user, Capability.CONTRIBUTE_ACTION_ITEMS)
+        and request.user.department_id == plan.department_id
+    )
+    if not can_correct:
+        return None
+
+    labels = {
+        "objective": _("Objective"),
+        "measure": _("Measures"),
+        "realization": _("Realization"),
+        "progress_rate": _("Objective progress"),
+        "measure_progress": _("Measure progress"),
+        "forecast": _("Forecast"),
+        "indicators": _("Indicator"),
+    }
+    focus_fields = {
+        "objective": "objective",
+        "measure": "measure",
+        "realization": "realization",
+        "progress_rate": "measure_progress",
+        "measure_progress": "measure_progress",
+        "forecast": "forecast",
+        "indicators": "indicator_label",
+    }
+    rows = []
+    for item in plan.items.all():
+        issues = []
+        for field_name, field_messages in item.submission_errors().items():
+            for message in field_messages:
+                issues.append(
+                    {
+                        "label": labels.get(field_name, _("Action")),
+                        "message": message,
+                        "focus": focus_fields.get(field_name, "objective"),
+                    }
+                )
+        if issues:
+            rows.append(
+                {
+                    "item": item,
+                    "issues": issues,
+                    "focus": issues[0]["focus"],
+                }
+            )
+
+    general_errors = []
+    if not plan.items.exists():
+        general_errors.append(_("Add at least one action item before submission."))
+    return {
+        "plan": plan,
+        "rows": rows,
+        "general_errors": general_errors,
+        "issue_count": sum(len(row["issues"]) for row in rows)
+        + len(general_errors),
+    }
+
+
 def _with_notifications_origin(url: str) -> str:
     parts = urlsplit(url)
     query = dict(parse_qsl(parts.query, keep_blank_values=True))
@@ -92,6 +265,8 @@ def _can_edit_item(actor, item: ActionItem) -> bool:
     return bool(
         item.action_plan.status
         in {ActionPlan.Status.DRAFT, ActionPlan.Status.RETURNED}
+        and item.action_plan.plan_year.active
+        and not item.action_plan.plan_year.closed
         and (
             actor.is_superuser
             or (
@@ -153,10 +328,11 @@ def action_list(request):
         items = items.filter(
             Q(objective__icontains=query)
             | Q(measure__icontains=query)
+            | Q(measures__description__icontains=query)
             | Q(responsible__username__icontains=query)
             | Q(responsible__first_name__icontains=query)
             | Q(responsible__last_name__icontains=query)
-        )
+        ).distinct()
     paginator = Paginator(items, 25)
     page_obj = paginator.get_page(request.GET.get("page"))
     filter_parameters = request.GET.copy()
@@ -167,7 +343,7 @@ def action_list(request):
             value = period["value"]
             stats = cycle_items.filter(action_plan__plan_type=value).aggregate(
                 count=Count("id"),
-                average=Avg("progress_rate"),
+                average=Avg(Coalesce("measure_progress_rate", "progress_rate")),
             )
             period_rows.append(
                 {
@@ -193,6 +369,11 @@ def action_list(request):
             "selected_period": selected_period,
             "selected_status": selected_status,
             "query": query,
+            "plan_validation": _plan_validation_context(
+                request,
+                selected_cycle=selected_cycle,
+                selected_period=selected_period,
+            ),
             "can_create": (
                 request.user.is_superuser
                 or user_has_capability(
@@ -204,6 +385,15 @@ def action_list(request):
                 selected_cycle is None
                 or (selected_cycle.active and not selected_cycle.closed)
             ),
+            "can_close_cycle": bool(
+                selected_cycle
+                and selected_cycle.active
+                and not selected_cycle.closed
+                and user_has_capability(
+                    request.user,
+                    Capability.MANAGE_ACTION_PLANS,
+                )
+            ),
         },
     )
 
@@ -212,7 +402,11 @@ def action_list(request):
 def action_detail(request, pk: int):
     item = get_object_or_404(
         _scoped_items(request.user).prefetch_related(
-            "indicators", "approval_requests__requested_by", "audit_events__actor"
+            "indicators",
+            "measures",
+            "extra_fields",
+            "approval_requests__requested_by",
+            "audit_events__actor",
         ),
         pk=pk,
     )
@@ -235,25 +429,51 @@ def action_create(request):
                 ActionPlan.PlanType.ADVANCEMENT,
             ),
         }
+    focus_field = _action_form_focus(request)
     form = ActionRecordForm(
         request.POST if request.method == "POST" else None,
         actor=request.user,
         initial=initial,
+        highlight_field=focus_field,
     )
-    if request.method == "POST" and form.is_valid():
-        try:
-            item = form.save_record()
-        except ValidationError as exc:
-            _add_validation_errors(form, exc)
-        else:
-            record_audit_event(
-                actor=request.user,
-                event_type=AuditEvent.EventType.CREATED,
-                description=_("Action %(action)s was created.") % {"action": item},
-                item=item,
-            )
-            messages.success(request, _("The action was created successfully."))
-            return redirect("actionplans:action-detail", pk=item.pk)
+    extra_formset, extra_submitted = _extra_field_formset(
+        request,
+        instance=form.instance,
+    )
+    measure_formset = _measure_formset(request, instance=form.instance)
+    if request.method == "POST":
+        form_is_valid = form.is_valid()
+        measures_are_valid = measure_formset.is_valid()
+        extra_fields_are_valid = extra_formset.is_valid() if extra_submitted else True
+        if form_is_valid and measures_are_valid and extra_fields_are_valid:
+            try:
+                with transaction.atomic():
+                    measure_summary, measure_progress = measure_formset_summary(
+                        measure_formset
+                    )
+                    item = form.save_record(
+                        measure_summary=measure_summary,
+                        measure_progress_rate=measure_progress,
+                    )
+                    measure_formset.instance = item
+                    save_ordered_measures(measure_formset, item)
+                    if extra_submitted:
+                        extra_formset.instance = item
+                        save_ordered_extra_fields(extra_formset, item)
+                    snapshot = action_item_snapshot(item)
+                    record_audit_event(
+                        actor=request.user,
+                        event_type=AuditEvent.EventType.CREATED,
+                        description=_("Action %(action)s was created.")
+                        % {"action": item},
+                        item=item,
+                        changes=action_item_changes(None, snapshot),
+                    )
+            except ValidationError as exc:
+                _add_validation_errors(form, exc)
+            else:
+                messages.success(request, _("The action was created successfully."))
+                return redirect("actionplans:action-detail", pk=item.pk)
     return render(
         request,
         "actionplans/action_form.html",
@@ -263,13 +483,21 @@ def action_create(request):
             "period_options": form.period_options,
             "return_cycle": form.selected_plan_year,
             "return_period": form["plan_type"].value(),
+            "extra_formset": extra_formset,
+            "measure_formset": measure_formset,
+            "focus_field": focus_field,
         },
     )
 
 
 @login_required
 def action_edit(request, pk: int):
-    item = get_object_or_404(_scoped_items(request.user), pk=pk)
+    item = get_object_or_404(
+        _scoped_items(request.user).prefetch_related(
+            "indicators", "measures", "extra_fields"
+        ),
+        pk=pk,
+    )
     if not (
         request.user.is_superuser
         or (
@@ -278,27 +506,60 @@ def action_edit(request, pk: int):
         )
     ):
         raise PermissionDenied
+    if not _can_edit_item(request.user, item):
+        raise PermissionDenied
+    before_snapshot = action_item_snapshot(item)
+    focus_field = _action_form_focus(request)
     form = ActionRecordForm(
         request.POST if request.method == "POST" else None,
         instance=item,
         actor=request.user,
+        highlight_field=focus_field,
     )
-    if request.method == "POST" and form.is_valid():
-        try:
-            item = form.save_record()
-        except (PermissionDenied, ValidationError) as exc:
-            if isinstance(exc, PermissionDenied):
-                raise
-            _add_validation_errors(form, exc)
-        else:
-            record_audit_event(
-                actor=request.user,
-                event_type=AuditEvent.EventType.UPDATED,
-                description=_("Action %(action)s was updated.") % {"action": item},
-                item=item,
-            )
-            messages.success(request, _("The action was updated successfully."))
-            return redirect("actionplans:action-detail", pk=item.pk)
+    extra_formset, extra_submitted = _extra_field_formset(
+        request,
+        instance=item,
+    )
+    measure_formset = _measure_formset(request, instance=item)
+    if request.method == "POST":
+        form_is_valid = form.is_valid()
+        measures_are_valid = measure_formset.is_valid()
+        extra_fields_are_valid = extra_formset.is_valid() if extra_submitted else True
+        if form_is_valid and measures_are_valid and extra_fields_are_valid:
+            try:
+                with transaction.atomic():
+                    measure_summary, measure_progress = measure_formset_summary(
+                        measure_formset
+                    )
+                    item = form.save_record(
+                        measure_summary=measure_summary,
+                        measure_progress_rate=measure_progress,
+                    )
+                    measure_formset.instance = item
+                    save_ordered_measures(measure_formset, item)
+                    if extra_submitted:
+                        extra_formset.instance = item
+                        save_ordered_extra_fields(extra_formset, item)
+                    item._prefetched_objects_cache = {}
+                    after_snapshot = action_item_snapshot(item)
+                    record_audit_event(
+                        actor=request.user,
+                        event_type=AuditEvent.EventType.UPDATED,
+                        description=_("Action %(action)s was updated.")
+                        % {"action": item},
+                        item=item,
+                        changes=action_item_changes(
+                            before_snapshot,
+                            after_snapshot,
+                        ),
+                    )
+            except (PermissionDenied, ValidationError) as exc:
+                if isinstance(exc, PermissionDenied):
+                    raise
+                _add_validation_errors(form, exc)
+            else:
+                messages.success(request, _("The action was updated successfully."))
+                return redirect("actionplans:action-detail", pk=item.pk)
     return render(
         request,
         "actionplans/action_form.html",
@@ -309,7 +570,38 @@ def action_edit(request, pk: int):
             "period_options": form.period_options,
             "return_cycle": form.selected_plan_year,
             "return_period": form["plan_type"].value(),
+            "extra_formset": extra_formset,
+            "measure_formset": measure_formset,
+            "focus_field": focus_field,
         },
+    )
+
+
+@login_required
+def close_plan_year(request, pk: int):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    plan_year = get_object_or_404(PlanYear, pk=pk)
+    try:
+        result = close_and_rollover_plan_year(plan_year, actor=request.user)
+    except ValidationError as exc:
+        messages.error(request, _validation_message(exc))
+        return redirect(
+            f"{reverse('actionplans:action-list')}?cycle={plan_year.pk}&period=ALL"
+        )
+    messages.success(
+        request,
+        _(
+            "Cycle closed. %(count)s commitments were prepared in the %(year)s bilan."
+        )
+        % {
+            "count": result.created_bilan_items,
+            "year": result.target_cycle.previous_year,
+        },
+    )
+    return redirect(
+        f"{reverse('actionplans:action-list')}?cycle={result.target_cycle.pk}"
+        f"&period={ActionPlan.PlanType.BILAN}"
     )
 
 
@@ -327,6 +619,8 @@ def request_approval(request, pk: int):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
     item = get_object_or_404(_scoped_items(request.user), pk=pk)
+    if not _can_edit_item(request.user, item):
+        raise PermissionDenied
     form = ApprovalRequestForm(request.POST)
     if form.is_valid():
         try:
@@ -392,7 +686,11 @@ def approval_detail(request, pk: int):
             "action_item__responsible",
             "requested_by",
             "reviewed_by",
-        ).prefetch_related("action_item__indicators"),
+        ).prefetch_related(
+            "action_item__indicators",
+            "action_item__measures",
+            "action_item__extra_fields",
+        ),
         pk=pk,
     )
     if not (
@@ -442,7 +740,11 @@ def review_approval(request, pk: int):
             "action_item__responsible",
             "requested_by",
             "reviewed_by",
-        ).prefetch_related("action_item__indicators"),
+        ).prefetch_related(
+            "action_item__indicators",
+            "action_item__measures",
+            "action_item__extra_fields",
+        ),
         pk=pk,
     )
     if not can_review_institutional_approvals(request.user):
@@ -517,6 +819,11 @@ def submit_action_plan(request, pk: int):
     try:
         submit_plan(plan, actor=request.user)
     except ValidationError as exc:
+        if _is_plan_readiness_error(exc):
+            return redirect(
+                f"{reverse('actionplans:action-list')}?cycle={plan.plan_year_id}"
+                f"&period={plan.plan_type}&validation={plan.pk}"
+            )
         messages.error(request, _validation_message(exc))
     else:
         messages.success(request, _("The action plan was submitted for validation."))
@@ -534,7 +841,12 @@ def review_action_plan(request, pk: int):
             "plan_year",
             "submitted_by",
             "validated_by",
-        ).prefetch_related("items__responsible", "items__indicators"),
+        ).prefetch_related(
+            "items__responsible",
+            "items__indicators",
+            "items__measures",
+            "items__extra_fields",
+        ),
         pk=pk,
     )
     can_review = user_can_review_department_plans(request.user, plan.department)
@@ -581,7 +893,7 @@ def review_action_plan(request, pk: int):
 
 @login_required
 def audit_log(request):
-    events = scope_queryset_to_user(
+    events = scope_audit_events_to_user(
         AuditEvent.objects.select_related(
             "actor", "department", "action_item", "action_plan"
         ),

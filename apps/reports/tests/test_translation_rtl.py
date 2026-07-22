@@ -46,11 +46,15 @@ class ReportTranslationRtlTests(TestCase):
 
         response = self.client.get(
             reverse("reports:action-plans-print"),
-            {"plan_year": self.plan_year.pk, "mode": "ar"},
+            {
+                "plan_year": self.plan_year.pk,
+                "plan_type": ActionPlan.PlanType.ADVANCEMENT,
+                "mode": "ar",
+            },
         )
 
         self.assertContains(response, '<html lang="ar" dir="rtl">')
-        self.assertContains(response, "تقرير خطة العمل")
+        self.assertContains(response, "حالة تقدم برنامج العمل")
         self.assertContains(response, "المديرية العامة")
 
     def test_validation_messages_are_localized(self):

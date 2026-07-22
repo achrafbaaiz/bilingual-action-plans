@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Q
+from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -17,6 +18,10 @@ from apps.actionplans.models import (
     PlanYear,
 )
 from apps.actionplans.periods import period_definitions
+from apps.actionplans.visibility import (
+    scope_action_plans_to_user,
+    user_can_view_all_actions,
+)
 from apps.dashboard.exports import dashboard_summary_csv
 from apps.departments.models import Department
 from apps.departments.permissions import scope_queryset_to_user
@@ -34,16 +39,18 @@ def index(request):
         "indicators": (),
         "total_actions": 0,
         "average_progress": Decimal("0"),
+        "average_measure_progress": Decimal("0"),
         "completed_actions": 0,
         "late_actions": 0,
         "pending_plans": 0,
         "pending_approvals": 0,
         "period_rows": (),
+        "institution_wide": user_can_view_all_actions(request.user),
     }
     if plan_year is None:
         return render(request, "dashboard/index.html", context)
 
-    plans = scope_queryset_to_user(
+    plans = scope_action_plans_to_user(
         ActionPlan.objects.filter(plan_year=plan_year),
         request.user,
     )
@@ -52,26 +59,46 @@ def index(request):
     aggregate = items.aggregate(
         total=Count("id"),
         average=Avg("progress_rate"),
-        completed=Count("id", filter=Q(progress_rate=100)),
+        measure_average=Avg(Coalesce("measure_progress_rate", "progress_rate")),
+        completed=Count(
+            "id",
+            filter=Q(measure_progress_rate=100)
+            | Q(measure_progress_rate__isnull=True, progress_rate=100),
+        ),
         late=Count(
             "id",
             filter=Q(deadline__lt=today)
-            & (Q(progress_rate__lt=100) | Q(progress_rate__isnull=True)),
+            & (
+                Q(measure_progress_rate__lt=100)
+                | Q(
+                    measure_progress_rate__isnull=True,
+                    progress_rate__lt=100,
+                )
+                | Q(
+                    measure_progress_rate__isnull=True,
+                    progress_rate__isnull=True,
+                )
+            ),
         ),
     )
 
-    departments = scope_queryset_to_user(
-        Department.objects.filter(
-            active=True,
-            code__in=Department.INSTITUTIONAL_CODES,
-        ),
-        request.user,
-        department_field="id",
+    departments = Department.objects.filter(
+        active=True,
+        code__in=Department.INSTITUTIONAL_CODES,
     )
+    if not user_can_view_all_actions(request.user):
+        departments = scope_queryset_to_user(
+            departments,
+            request.user,
+            department_field="id",
+        )
     department_rows = []
     for department in departments:
         department_items = items.filter(action_plan__department=department)
-        stats = department_items.aggregate(count=Count("id"), average=Avg("progress_rate"))
+        stats = department_items.aggregate(
+            count=Count("id"),
+            average=Avg(Coalesce("measure_progress_rate", "progress_rate")),
+        )
         department_rows.append(
             {
                 "department": department,
@@ -94,7 +121,7 @@ def index(request):
         value = period["value"]
         stats = items.filter(action_plan__plan_type=value).aggregate(
             count=Count("id"),
-            average=Avg("progress_rate"),
+            average=Avg(Coalesce("measure_progress_rate", "progress_rate")),
         )
         period_rows.append(
             {
@@ -121,12 +148,14 @@ def index(request):
             "category_rows": category_rows,
             "recent_actions": items.select_related(
                 "action_plan__department", "responsible"
-            ).order_by("-updated_at")[:6],
+            ).prefetch_related("measures").order_by("-updated_at")[:6],
             "indicators": Indicator.objects.filter(action_item__in=items)
             .select_related("action_item__action_plan__department")
             .order_by("action_item__action_plan__department__code", "label")[:8],
             "total_actions": aggregate["total"],
             "average_progress": aggregate["average"] or Decimal("0"),
+            "average_measure_progress": aggregate["measure_average"]
+            or Decimal("0"),
             "completed_actions": aggregate["completed"],
             "late_actions": aggregate["late"],
             "pending_plans": plans.filter(status=ActionPlan.Status.SUBMITTED).count(),

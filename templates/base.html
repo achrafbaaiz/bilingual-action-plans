@@ -12,6 +12,7 @@
   <script src="{% static 'dashboard/js/app.js' %}" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">{% trans "Skip to main content" %}</a>
   {% if request.user.is_authenticated %}
     <div class="app-shell">
       <aside class="sidebar" id="app-sidebar">
@@ -42,12 +43,18 @@
       <div class="workspace">
         <header class="topbar">
           <button class="menu-toggle" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="{% trans 'Open navigation' %}"><span></span><span></span><span></span></button>
+          <div class="topbar__context">
+            <strong>{% trans "Institutional monitoring" %}</strong>
+            <span>{% if request.user.department %}{{ request.user.department }}{% else %}{% trans "Institution-wide view" %}{% endif %}</span>
+          </div>
           <div class="topbar__spacer"></div>
-          <a class="topbar-action{% if active_navigation == 'notifications' %} is-active{% endif %}" href="{% url 'actionplans:notifications' %}">
-            {% trans "Notifications" %}{% if unread_notification_count %}<span class="count-badge">{{ unread_notification_count }}</span>{% endif %}
-          </a>
-          {% include "includes/language_switcher.html" %}
-          <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button class="topbar-action" type="submit">{% trans "Sign out" %}</button></form>
+          <div class="topbar__tools">
+            <a class="topbar-action{% if active_navigation == 'notifications' %} is-active{% endif %}" href="{% url 'actionplans:notifications' %}">
+              {% trans "Notifications" %}{% if unread_notification_count %}<span class="count-badge">{{ unread_notification_count }}</span>{% endif %}
+            </a>
+            {% include "includes/language_switcher.html" %}
+            <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button class="topbar-action" type="submit">{% trans "Sign out" %}</button></form>
+          </div>
         </header>
         <main class="app-main" id="main-content">
           <nav class="breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
@@ -69,7 +76,7 @@
           </nav>
           {% if messages %}
             <div class="messages" aria-live="polite">
-              {% for message in messages %}<div class="message message--{{ message.tags|default:'info' }}"><span>{{ message }}</span><button type="button" data-dismiss-message aria-label="{% trans 'Dismiss' %}">×</button></div>{% endfor %}
+              {% for message in messages %}<div class="message message--{{ message.tags|default:'info' }}"{% if message.tags == 'error' %} role="alert"{% else %} role="status"{% endif %}><span class="message__text">{{ message }}</span><button type="button" data-dismiss-message aria-label="{% trans 'Dismiss' %}">×</button></div>{% endfor %}
             </div>
           {% endif %}
           {% block content %}{% endblock %}

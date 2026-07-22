@@ -1,11 +1,13 @@
 """Versioned workbook-to-domain mapping definitions."""
 
 from dataclasses import dataclass
+import re
+import unicodedata
 
 from apps.actionplans.models import ActionPlan
 
 
-MAPPING_VERSION = "2026.07"
+MAPPING_VERSION = "2026.09"
 
 
 @dataclass(frozen=True)
@@ -29,7 +31,7 @@ class SheetMapping:
         return tuple(
             column.header
             for column in self.columns
-            if not column.required_for or self.plan_type in column.required_for
+            if self.plan_type in column.required_for
         )
 
     @property
@@ -40,6 +42,7 @@ class SheetMapping:
 COMMON_TARGETS = (
     ("objective", ("BILAN", "ADVANCEMENT", "PROJECT")),
     ("measure", ("BILAN", "ADVANCEMENT", "PROJECT")),
+    ("description", ()),
     ("forecast", ("PROJECT",)),
     ("realization", ("BILAN",)),
     ("progress_rate", ("ADVANCEMENT",)),
@@ -53,6 +56,7 @@ COMMON_TARGETS = (
 FRENCH_HEADERS = (
     "Objectif",
     "Mesure",
+    "Description",
     "Prevision",
     "Realisation",
     "Taux avancement",
@@ -66,6 +70,7 @@ FRENCH_HEADERS = (
 ARABIC_HEADERS = (
     "الهدف",
     "التدبير",
+    "الوصف",
     "التوقع",
     "الإنجاز",
     "نسبة التقدم",
@@ -127,3 +132,64 @@ def get_sheet_mapping(language: str, sheet_name: str) -> SheetMapping:
         if mapping.sheet_name == sheet_name:
             return mapping
     raise KeyError(f"Unsupported {language!r} sheet: {sheet_name}")
+
+
+def normalized_header(value: object) -> str:
+    text = unicodedata.normalize("NFKD", str(value or ""))
+    text = "".join(character for character in text if not unicodedata.combining(character))
+    text = text.casefold().replace("’", "'").replace("–", "-")
+    return re.sub(r"\s+", " ", text).strip(" :")
+
+
+def header_target(language: str, value: object) -> str | None:
+    header = normalized_header(value)
+    if not header:
+        return None
+    if language == "ar":
+        return _arabic_header_target(header)
+    return _french_header_target(header)
+
+
+def _french_header_target(header: str) -> str | None:
+    if header == "objectif" or header.startswith("objectifs fixes"):
+        return "objective"
+    if "mesure" in header or header.startswith("programme d'action"):
+        return "measure"
+    if header.startswith("breve description") or header == "description":
+        return "description"
+    if header.startswith("taux") and (
+        "realisation" in header or "avancement" in header
+    ):
+        return "progress_rate"
+    if header.startswith("prevision"):
+        return "forecast"
+    if header.startswith("realisation"):
+        return "realization"
+    if header.startswith("observation"):
+        return "observations"
+    if header.startswith("indicateur"):
+        return "indicator.label"
+    if header.startswith("unite"):
+        return "indicator.unit"
+    if header.startswith("valeur cible"):
+        return "indicator.target_value"
+    if header.startswith("echeance"):
+        return "deadline"
+    return None
+
+
+def _arabic_header_target(header: str) -> str | None:
+    targets = {
+        "الهدف": "objective",
+        "التدبير": "measure",
+        "الوصف": "description",
+        "التوقع": "forecast",
+        "الانجاز": "realization",
+        "نسبة التقدم": "progress_rate",
+        "الملاحظات": "observations",
+        "الموشر": "indicator.label",
+        "الوحدة": "indicator.unit",
+        "القيمة المستهدفة": "indicator.target_value",
+        "الاجل": "deadline",
+    }
+    return targets.get(header)

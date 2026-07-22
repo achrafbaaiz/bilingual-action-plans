@@ -9,6 +9,33 @@
     <button class="button button--secondary" type="submit">{% trans "Search" %}</button>
     <a class="button button--quiet" href="{% url 'actionplans:audit-log' %}">{% trans "Reset" %}</a>
   </form>
-  <section class="panel panel--flush"><div class="table-wrap"><table><thead><tr><th>{% trans "Date" %}</th><th>{% trans "User" %}</th><th>{% trans "Department" %}</th><th>{% trans "Event" %}</th><th>{% trans "Details" %}</th></tr></thead><tbody>{% for event in events %}<tr><td>{{ event.created_at|date:"d/m/Y H:i" }}</td><td>{{ event.actor|default:_('System') }}</td><td>{{ event.department }}</td><td><span class="status-pill">{{ event.get_event_type_display }}</span></td><td>{% if event.action_item %}<a href="{% url 'actionplans:action-detail' event.action_item_id %}">{{ event.description }}</a>{% else %}{{ event.description }}{% endif %}</td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state"><strong>{% trans "No audit event is available." %}</strong></div></td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="panel panel--flush">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{% trans "Date" %}</th><th>{% trans "User" %}</th><th>{% trans "Department" %}</th><th>{% trans "Event" %}</th><th>{% trans "Details" %}</th></tr></thead>
+        <tbody>
+          {% for event in events %}
+            <tr>
+              <td>{{ event.created_at|date:"d/m/Y H:i" }}</td>
+              <td>{{ event.actor|default:_('System') }}</td>
+              <td>{{ event.department }}</td>
+              <td><span class="status-pill">{{ event.get_event_type_display }}</span></td>
+              <td>
+                {% if event.action_item %}<a href="{% url 'actionplans:action-detail' event.action_item_id %}">{{ event.description }}</a>{% else %}{{ event.description }}{% endif %}
+                {% if event.change_rows %}
+                  <details class="audit-changes">
+                    <summary>{% trans "View recorded changes" %}</summary>
+                    <dl class="change-list">
+                      {% for change in event.change_rows %}<div><dt>{{ change.label }}</dt><dd><span>{{ change.before }}</span><b aria-hidden="true">→</b><strong>{{ change.after }}</strong></dd></div>{% endfor %}
+                    </dl>
+                  </details>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}<tr><td colspan="5"><div class="empty-state"><strong>{% trans "No audit event is available." %}</strong></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
   {% include "includes/pagination.html" %}
 {% endblock %}

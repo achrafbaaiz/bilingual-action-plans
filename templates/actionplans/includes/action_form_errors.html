@@ -1,0 +1,48 @@
+{% load i18n %}
+{% if form.errors or measure_formset.total_error_count or extra_formset.total_error_count %}
+  <div class="form-alert form-error-summary" role="alert" tabindex="-1" data-form-error-summary>
+    <div class="form-error-summary__heading">
+      <span class="form-error-summary__mark" aria-hidden="true">!</span>
+      <div>
+        <strong>{% trans "Some information needs your attention. Check the highlighted fields below." %}</strong>
+        <p>{% trans "Your entries have been kept. Select a field below to correct it." %}</p>
+      </div>
+    </div>
+    <ul>
+      {% for field in form %}
+        {% for error in field.errors %}
+          <li>{% if field.id_for_label %}<a href="#{{ field.id_for_label }}">{{ field.label }}</a>{% else %}{{ field.label }}{% endif %}: {{ error }}</li>
+        {% endfor %}
+      {% endfor %}
+      {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+
+      {% for error in measure_formset.non_form_errors %}<li>{% trans "Measures" %}: {{ error }}</li>{% endfor %}
+      {% for measure_form in measure_formset %}
+        {% with number=forloop.counter %}
+          {% for field in measure_form.visible_fields %}
+            {% for error in field.errors %}
+              <li><a href="#{{ field.id_for_label }}">{% blocktrans with field_label=field.label %}Measure {{ number }} - {{ field_label }}{% endblocktrans %}</a>: {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+          {% for error in measure_form.non_field_errors %}
+            <li><a href="#{{ measure_form.description.id_for_label }}">{% blocktrans %}Measure {{ number }}{% endblocktrans %}</a>: {{ error }}</li>
+          {% endfor %}
+        {% endwith %}
+      {% endfor %}
+
+      {% for error in extra_formset.non_form_errors %}<li>{% trans "Additional fields" %}: {{ error }}</li>{% endfor %}
+      {% for extra_form in extra_formset %}
+        {% with number=forloop.counter %}
+          {% for field in extra_form.visible_fields %}
+            {% for error in field.errors %}
+              <li><a href="#{{ field.id_for_label }}">{% blocktrans with field_label=field.label %}Additional field {{ number }} - {{ field_label }}{% endblocktrans %}</a>: {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+          {% for error in extra_form.non_field_errors %}
+            <li><a href="#{{ extra_form.label.id_for_label }}">{% blocktrans %}Additional field {{ number }}{% endblocktrans %}</a>: {{ error }}</li>
+          {% endfor %}
+        {% endwith %}
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}

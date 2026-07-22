@@ -3,7 +3,14 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.test import TestCase
 
 from apps.actionplans.generation import generate_next_year_project_plan
-from apps.actionplans.models import ActionItem, ActionPlan, Indicator, PlanYear
+from apps.actionplans.models import (
+    ActionItem,
+    ActionItemExtraField,
+    ActionPlan,
+    AuditEvent,
+    Indicator,
+    PlanYear,
+)
 from apps.departments.models import Department
 
 
@@ -38,7 +45,7 @@ class NextYearProjectGenerationTests(TestCase):
 
     def test_generates_project_plan_from_unfinished_advancement_items(self):
         advancement = self.make_plan(ActionPlan.PlanType.ADVANCEMENT)
-        ActionItem.objects.create(
+        source_item = ActionItem.objects.create(
             action_plan=advancement,
             order=1,
             objective="Moderniser le suivi",
@@ -46,6 +53,12 @@ class NextYearProjectGenerationTests(TestCase):
             forecast="Collecter les indicateurs",
             progress_rate=40,
             observations="En cours",
+        )
+        ActionItemExtraField.objects.create(
+            action_item=source_item,
+            label="Partner",
+            value="University A",
+            order=1,
         )
         ActionItem.objects.create(
             action_plan=advancement,
@@ -71,7 +84,15 @@ class NextYearProjectGenerationTests(TestCase):
         item = project.items.get()
         self.assertEqual(item.objective, "Moderniser le suivi")
         self.assertEqual(item.forecast, "Collecter les indicateurs")
-        self.assertEqual(item.indicators.get().label, "Completion rate")
+        self.assertEqual(item.indicators.get().label, "Taux de réalisation")
+        self.assertEqual(item.carried_from, source_item)
+        self.assertEqual(item.extra_fields.get().value, "University A")
+        self.assertTrue(
+            item.audit_events.filter(
+                event_type=AuditEvent.EventType.ROLLED_OVER,
+                actor=actor,
+            ).exists()
+        )
 
     def test_copies_existing_indicators_to_project_items(self):
         advancement = self.make_plan(ActionPlan.PlanType.ADVANCEMENT)

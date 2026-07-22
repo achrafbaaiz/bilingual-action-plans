@@ -52,7 +52,7 @@ class IndicatorModelTests(TestCase):
 
         indicator.full_clean()
 
-    def test_numeric_indicator_requires_numeric_value(self):
+    def test_numeric_indicator_can_be_declared_before_values_are_known(self):
         indicator = Indicator(
             action_item=self.action_item,
             label="Completion rate",
@@ -60,8 +60,7 @@ class IndicatorModelTests(TestCase):
             unit="%",
         )
 
-        with self.assertRaises(ValidationError):
-            indicator.full_clean()
+        indicator.full_clean()
 
     def test_text_indicator_requires_text_value(self):
         indicator = Indicator(

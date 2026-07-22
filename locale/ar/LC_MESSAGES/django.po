@@ -1227,3 +1227,654 @@ msgstr "مقروء"
 
 msgid "There are no read notifications."
 msgstr "لا توجد إشعارات مقروءة."
+
+msgid "closed by"
+msgstr "أغلقها"
+
+msgid "closed at"
+msgstr "تاريخ الإغلاق"
+
+msgid "objective progress rate"
+msgstr "نسبة تقدم الهدف"
+
+msgid "Overall objective percentage between 0 and 100."
+msgstr "النسبة الإجمالية لتقدم الهدف بين 0 و100."
+
+msgid "measure progress rate"
+msgstr "نسبة تقدم الإجراء"
+
+msgid "Measure execution percentage between 0 and 100."
+msgstr "نسبة تنفيذ الإجراء بين 0 و100."
+
+msgid "carried from"
+msgstr "مرحّل من"
+
+#, python-format
+msgid "Advancement action item %(order)s requires measure progress."
+msgstr "يتطلب الإجراء رقم %(order)s نسبة تقدم."
+
+msgid "field name"
+msgstr "اسم الحقل"
+
+msgid "field value"
+msgstr "قيمة الحقل"
+
+msgid "additional field"
+msgstr "حقل إضافي"
+
+msgid "additional fields"
+msgstr "حقول إضافية"
+
+msgid "Rolled over"
+msgstr "مرحّل إلى الدورة التالية"
+
+msgid "Not provided"
+msgstr "غير مدخل"
+
+msgid "Closed or inactive planning cycles are read-only."
+msgstr "الدورات المغلقة أو غير النشطة متاحة للقراءة فقط."
+
+msgid "Field name, for example Partner"
+msgstr "اسم الحقل، مثل الشريك"
+
+msgid "Field value"
+msgstr "قيمة الحقل"
+
+msgid "Each additional field name must be unique."
+msgstr "يجب أن يكون اسم كل حقل إضافي فريداً."
+
+msgid "You cannot close planning cycles."
+msgstr "لا يمكنك إغلاق دورات التخطيط."
+
+msgid "This planning cycle is already closed."
+msgstr "دورة التخطيط هذه مغلقة بالفعل."
+
+msgid "A cycle after 2100 cannot be created."
+msgstr "لا يمكن إنشاء دورة بعد سنة 2100."
+
+msgid "The next planning cycle is already closed."
+msgstr "دورة التخطيط التالية مغلقة بالفعل."
+
+#, python-format
+msgid "Commitment %(action)s was carried into the %(year)s bilan."
+msgstr "تم ترحيل الالتزام %(action)s إلى حصيلة سنة %(year)s."
+
+#, python-format
+msgid "Action plan %(plan)s was closed for year-end rollover."
+msgstr "تم إغلاق خطة العمل %(plan)s عند الانتقال السنوي."
+
+#, python-format
+msgid "Cycle closed. %(count)s commitments were prepared in the %(year)s bilan."
+msgstr "تم إغلاق الدورة وإعداد %(count)s التزامات ضمن حصيلة سنة %(year)s."
+
+msgid "Objective progress"
+msgstr "تقدم الهدف"
+
+msgid "Measure progress"
+msgstr "تقدم الإجراء"
+
+msgid "Additional fields"
+msgstr "الحقول الإضافية"
+
+msgid "Historical commitment"
+msgstr "التزام تاريخي"
+
+msgid "This planning cycle is closed. The record remains available for consultation and traceability."
+msgstr "هذه الدورة مغلقة، ويظل السجل متاحاً للاطلاع والتتبع."
+
+msgid "Commitment origin"
+msgstr "مصدر الالتزام"
+
+msgid "View the source commitment from the previous cycle"
+msgstr "عرض الالتزام المصدر من الدورة السابقة"
+
+msgid "Add information specific to this commitment and arrange its display order."
+msgstr "أضف المعلومات الخاصة بهذا الالتزام ورتب طريقة عرضها."
+
+msgid "Please correct the additional field errors."
+msgstr "يرجى تصحيح أخطاء الحقول الإضافية."
+
+msgid "Add a custom field"
+msgstr "إضافة حقل مخصص"
+
+msgid "Move up"
+msgstr "نقل إلى الأعلى"
+
+msgid "Move down"
+msgstr "نقل إلى الأسفل"
+
+msgid "Remove field"
+msgstr "حذف الحقل"
+
+msgid "Close this cycle and prepare next year’s bilan? Existing commitments will remain available as read-only history."
+msgstr "هل تريد إغلاق هذه الدورة وإعداد حصيلة السنة التالية؟ ستظل الالتزامات الحالية متاحة كسجل للقراءة فقط."
+
+msgid "Close cycle"
+msgstr "إغلاق الدورة"
+
+msgid "Closing..."
+msgstr "جارٍ الإغلاق..."
+
+msgid "Closed"
+msgstr "مغلق"
+
+msgid "Historical"
+msgstr "تاريخي"
+
+msgid "View recorded changes"
+msgstr "عرض التغييرات المسجلة"
+
+msgid "Institution-wide view"
+msgstr "عرض شامل للمؤسسة"
+
+msgid "Average measure progress"
+msgstr "متوسط تقدم الإجراءات"
+
+#, python-format
+msgid "Action %(action)s was carried into next-year programming."
+msgstr "تم ترحيل الإجراء %(action)s إلى برمجة السنة التالية."
+
+msgid "Resolve submitted plans before closing this cycle."
+msgstr "يرجى معالجة الخطط المقدمة قبل إغلاق هذه الدورة."
+
+msgid "Resolve pending approvals before closing this cycle."
+msgstr "يرجى معالجة الموافقات المعلقة قبل إغلاق هذه الدورة."
+
+msgid "measure summary"
+msgstr "ملخص التدابير"
+
+msgid "Automatically maintained from the action measures."
+msgstr "يُحدّث تلقائياً انطلاقاً من تدابير الإجراء."
+
+msgid "Overall objective percentage. Values above 100 indicate overachievement."
+msgstr "النسبة الإجمالية لتقدم الهدف. تشير القيمة التي تتجاوز 100 إلى تجاوز المستهدف."
+
+msgid "Automatically maintained as the average measure progress."
+msgstr "يُحدّث تلقائياً وفق متوسط تقدم التدابير."
+
+#, python-format
+msgid "Action item %(item_order)s has measures without progress: %(measure_orders)s."
+msgstr "يتضمن الإجراء %(item_order)s تدابير دون نسبة تقدم: %(measure_orders)s."
+
+msgid "action measure"
+msgstr "تدبير الإجراء"
+
+msgid "action measures"
+msgstr "تدابير الإجراء"
+
+msgid "measure progress"
+msgstr "تقدم التدبير"
+
+msgid "Values above 100 indicate that the target was exceeded."
+msgstr "تشير القيمة التي تتجاوز 100 إلى تجاوز المستهدف."
+
+msgid "Describe the measure"
+msgstr "صف التدبير"
+
+msgid "Measures and progress"
+msgstr "التدابير ونسب التقدم"
+
+msgid "Objective, owner and deadline"
+msgstr "الهدف والمسؤول والأجل"
+
+msgid "Add every measure that contributes to this action and record its own progress."
+msgstr "أضف كل تدبير يساهم في هذا الإجراء وسجل نسبة تقدمه."
+
+msgid "Please correct the measure errors."
+msgstr "يرجى تصحيح أخطاء التدابير."
+
+msgid "Add a measure"
+msgstr "إضافة تدبير"
+
+msgid "Remove measure"
+msgstr "حذف التدبير"
+
+msgid "No measure recorded"
+msgstr "لم يُسجل أي تدبير"
+
+#, python-format
+msgid "Measure %(order)s"
+msgstr "التدبير %(order)s"
+
+msgid "Measure 1"
+msgstr "التدبير 1"
+
+#, python-format
+msgid "%(content)s (%(progress)s%%)"
+msgstr "%(content)s (%(progress)s%%)"
+
+#, python-format
+msgid "%(order)s. %(measure)s (%(progress)s%%)"
+msgstr "%(order)s. %(measure)s (%(progress)s%%)"
+
+msgid "Progress rate must be between 0 and 999.99."
+msgstr "يجب أن تتراوح نسبة التقدم بين 0 و999.99."
+
+#, python-format
+msgid "Action %(id)s"
+msgstr "الإجراء %(id)s"
+
+msgid "Individual action report"
+msgstr "بطاقة الإجراء الفردية"
+
+msgid "General information"
+msgstr "المعلومات العامة"
+
+msgid "Calendar year"
+msgstr "السنة التقويمية"
+
+msgid "Action order"
+msgstr "ترتيب الإجراء"
+
+msgid "Tracking category"
+msgstr "فئة التتبع"
+
+msgid "Cycle and action year"
+msgstr "الدورة وسنة الإجراء"
+
+msgid "Tracking information"
+msgstr "معلومات التتبع"
+
+msgid "Brief description"
+msgstr "وصف موجز"
+
+msgid "Action date / deadline"
+msgstr "تاريخ الإجراء / الأجل"
+
+msgid "Enter a percentage between 0 and 999.99. Values above 100 mean the target was exceeded."
+msgstr "أدخل نسبة بين 0 و999.99. تعني القيمة التي تتجاوز 100 أن المستهدف قد تم تجاوزه."
+
+msgid "Enter the progress for this measure."
+msgstr "أدخل نسبة تقدم هذا التدبير."
+
+msgid "Enter a valid percentage, for example 75 or 120.50."
+msgstr "أدخل نسبة صحيحة، مثل 75 أو 120.50."
+
+msgid "Progress cannot be negative."
+msgstr "لا يمكن أن تكون نسبة التقدم سالبة."
+
+msgid "Progress cannot exceed 999.99 percent."
+msgstr "لا يمكن أن تتجاوز نسبة التقدم 999.99 في المائة."
+
+msgid "Use at most two digits after the decimal separator."
+msgstr "استخدم رقمين كحد أقصى بعد الفاصلة العشرية."
+
+msgid "Some information needs your attention. Check the highlighted fields below."
+msgstr "تحتاج بعض المعلومات إلى التصحيح. راجع الحقول المميزة أدناه."
+
+#, python-format
+msgid "Measure %(number)s - %(field_label)s"
+msgstr "التدبير %(number)s - %(field_label)s"
+
+#, python-format
+msgid "Measure %(number)s"
+msgstr "التدبير %(number)s"
+
+#, python-format
+msgid "Additional field %(number)s - %(field_label)s"
+msgstr "الحقل الإضافي %(number)s - %(field_label)s"
+
+#, python-format
+msgid "Additional field %(number)s"
+msgstr "الحقل الإضافي %(number)s"
+
+msgid "Execution details"
+msgstr "تفاصيل التنفيذ"
+
+msgid "Indicator"
+msgstr "المؤشر"
+
+msgid "Unit"
+msgstr "الوحدة"
+
+msgid "Target"
+msgstr "المستهدف"
+
+msgid "Achieved"
+msgstr "المنجز"
+
+msgid "Field name"
+msgstr "اسم الحقل"
+
+msgid "Value"
+msgstr "القيمة"
+
+msgid "Generate consolidated reports or export one complete action file"
+msgstr "أنشئ تقارير مجمعة أو صدّر البطاقة الكاملة لإجراء واحد"
+
+msgid "Action to export"
+msgstr "الإجراء المراد تصديره"
+
+msgid "Choose an action"
+msgstr "اختر إجراءً"
+
+msgid "Individual action file"
+msgstr "بطاقة إجراء فردية"
+
+msgid "One Excel workbook containing the complete selected action"
+msgstr "مصنف Excel واحد يتضمن البطاقة الكاملة للإجراء المحدد"
+
+msgid "View action"
+msgstr "عرض الإجراء"
+
+msgid "Download this action in Excel"
+msgstr "تنزيل هذا الإجراء بصيغة Excel"
+
+msgid "Measures included"
+msgstr "التدابير المضمنة"
+
+msgid "Select an action above to prepare its Excel file."
+msgstr "اختر إجراءً أعلاه لإعداد ملف Excel الخاص به."
+
+msgid "The export will include its measures, progress, indicators and additional fields."
+msgstr "سيتضمن التصدير تدابيره ونسب تقدمها ومؤشراته وحقوله الإضافية."
+
+#, python-format
+msgid "Bilan %(year)s"
+msgstr "حصيلة %(year)s"
+
+#, python-format
+msgid "Progress %(year)s"
+msgstr "تتبع %(year)s"
+
+#, python-format
+msgid "Project %(year)s"
+msgstr "مشروع %(year)s"
+
+#, python-format
+msgid "Achievement report for programs and projects carried out in %(year)s"
+msgstr "حصيلة إنجاز البرامج والمشاريع برسم سنة %(year)s"
+
+#, python-format
+msgid "Progress status of the institutional action program for %(year)s"
+msgstr "حالة تقدم برنامج العمل المؤسساتي برسم سنة %(year)s"
+
+#, python-format
+msgid "Institutional action program for %(year)s"
+msgstr "برنامج العمل المؤسساتي برسم سنة %(year)s"
+
+msgid "No."
+msgstr "الرقم"
+
+msgid "Measures taken"
+msgstr "التدابير المتخذة"
+
+msgid "Monitoring indicator"
+msgstr "مؤشر التتبع"
+
+msgid "Forecasts"
+msgstr "التوقعات"
+
+msgid "Achievements"
+msgstr "الإنجازات"
+
+msgid "Action program - Measures and actions undertaken"
+msgstr "برنامج العمل - التدابير والإجراءات المنجزة"
+
+msgid "Brief description of achievements / progress status"
+msgstr "وصف موجز للإنجازات / حالة التقدم"
+
+msgid "Completion rate"
+msgstr "نسبة الإنجاز"
+
+#, python-format
+msgid "Objectives set for %(year)s"
+msgstr "الأهداف المحددة لسنة %(year)s"
+
+msgid "Operational measures and actions"
+msgstr "التدابير والإجراءات العملية"
+
+msgid "Action file information"
+msgstr "معلومات بطاقة الإجراء"
+
+#, python-format
+msgid "Measure %(order)s progress"
+msgstr "تقدم التدبير %(order)s"
+
+#, python-format
+msgid "Indicator %(number)s"
+msgstr "المؤشر %(number)s"
+
+#, python-format
+msgid "Indicator %(number)s - %(field)s"
+msgstr "المؤشر %(number)s - %(field)s"
+
+msgid "Baseline"
+msgstr "القيمة المرجعية"
+
+msgid "Text value"
+msgstr "القيمة النصية"
+
+#, python-format
+msgid "The %(period)s %(year)s plan for %(department)s is %(status)s and is read-only. Select a draft or returned plan before creating or changing actions."
+msgstr "خطة %(period)s لسنة %(year)s الخاصة بـ %(department)s في حالة %(status)s وهي للقراءة فقط. اختر خطة في حالة مسودة أو مُعادة قبل إنشاء الإجراءات أو تعديلها."
+
+msgid "This plan is read-only"
+msgstr "هذه الخطة للقراءة فقط"
+
+#, python-format
+msgid "The %(period)s %(year)s plan for %(department)s is currently %(status)s. Its approved content remains available for consultation."
+msgstr "خطة %(period)s لسنة %(year)s الخاصة بـ %(department)s في حالة %(status)s حاليًا. يظل محتواها المعتمد متاحًا للاطلاع."
+
+msgid "View this plan"
+msgstr "عرض هذه الخطة"
+
+msgid "Enter the forecast planned for this project action."
+msgstr "أدخل التوقع المخطط لهذا الإجراء المقترح."
+
+msgid "Enter the realization recorded for this bilan action."
+msgstr "أدخل الإنجاز المسجل لهذا الإجراء ضمن الحصيلة."
+
+msgid "This plan is not ready for submission"
+msgstr "هذه الخطة غير جاهزة للإرسال"
+
+msgid "Correct the highlighted actions below, then submit the plan again."
+msgstr "صحح الإجراءات المحددة أدناه، ثم أرسل الخطة من جديد."
+
+msgid "Correct this action"
+msgstr "تصحيح هذا الإجراء"
+
+msgid "Report actions"
+msgstr "إجراءات التقرير"
+
+msgid "Generated from the institutional action-plan platform"
+msgstr "تم إنشاؤه من المنصة المؤسسية لمخططات العمل"
+
+msgid "Change the report filters to display another planning period."
+msgstr "غيّر مرشحات التقرير لعرض فترة تخطيط أخرى."
+
+msgid "Enter the planning cycle year."
+msgstr "أدخل سنة دورة التخطيط."
+
+msgid "Enter a four-digit year, for example 2026."
+msgstr "أدخل سنة من أربعة أرقام، مثل 2026."
+
+msgid "The planning cycle year must be between 2000 and 2100."
+msgstr "يجب أن تكون سنة دورة التخطيط بين 2000 و2100."
+
+msgid "Select the action period."
+msgstr "حدد فترة الإجراء."
+
+msgid "Select the department that owns this action."
+msgstr "حدد المديرية المسؤولة عن هذا الإجراء."
+
+msgid "How will the result be measured?"
+msgstr "كيف سيتم قياس النتيجة؟"
+
+msgid "State the result to achieve"
+msgstr "حدد النتيجة المراد تحقيقها"
+
+msgid "Summarize the current achievements or progress"
+msgstr "لخص الإنجازات أو مستوى التقدم الحالي"
+
+msgid "Enter the expected result or target"
+msgstr "أدخل النتيجة أو الهدف المتوقع"
+
+msgid "Enter the result actually achieved"
+msgstr "أدخل النتيجة المحققة فعليا"
+
+msgid "Add useful context, risks or comments"
+msgstr "أضف سياقا مفيدا أو مخاطر أو ملاحظات"
+
+msgid "Enter the objective this action must achieve."
+msgstr "أدخل الهدف الذي يجب أن يحققه هذا الإجراء."
+
+msgid "Enter a valid action date."
+msgstr "أدخل تاريخا صحيحا للإجراء."
+
+msgid "Describe the measure to be carried out."
+msgstr "صف التدبير المطلوب تنفيذه."
+
+msgid "Enter a name for this additional field."
+msgstr "أدخل اسما لهذا الحقل الإضافي."
+
+msgid "Enter the value for this additional field."
+msgstr "أدخل قيمة هذا الحقل الإضافي."
+
+msgid "Explain why this action requires approval."
+msgstr "وضح سبب حاجة هذا الإجراء إلى الموافقة."
+
+msgid "Select an approval decision."
+msgstr "حدد قرار الموافقة."
+
+msgid "Select a plan decision."
+msgstr "حدد قرار الخطة."
+
+msgid "Choose the .xlsx workbook to import."
+msgstr "اختر ملف Excel بصيغة .xlsx لاستيراده."
+
+msgid "Choose a valid Excel workbook."
+msgstr "اختر ملف Excel صالحا."
+
+msgid "Select the workbook language."
+msgstr "حدد لغة الملف."
+
+msgid "Select the worksheet to import."
+msgstr "حدد ورقة العمل المراد استيرادها."
+
+msgid "Select the destination planning cycle."
+msgstr "حدد دورة التخطيط المستهدفة."
+
+msgid "Select the destination department."
+msgstr "حدد المديرية المستهدفة."
+
+msgid "Skip to main content"
+msgstr "الانتقال إلى المحتوى الرئيسي"
+
+msgid "Your entries have been kept. Select a field below to correct it."
+msgstr "تم الاحتفاظ بالبيانات التي أدخلتها. اختر حقلا أدناه لتصحيحه."
+
+msgid "Institutional reports"
+msgstr "التقارير المؤسساتية"
+
+msgid "Bilan, current progress and programming in the official table format"
+msgstr "الحصيلة والتقدم والبرمجة وفق الجدول الرسمي"
+
+msgid "Report scope"
+msgstr "نطاق التقرير"
+
+msgid "Document language"
+msgstr "لغة الوثيقة"
+
+msgid "Bilingual"
+msgstr "ثنائي اللغة"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Annual reporting package"
+msgstr "ملف التقارير السنوي"
+
+msgid "Institution-wide visible scope"
+msgstr "النطاق المؤسسي المرئي"
+
+msgid "Documents in this cycle"
+msgstr "وثائق هذه الدورة"
+
+msgid "Available institutional reports"
+msgstr "التقارير المؤسساتية المتاحة"
+
+msgid "Preview and print"
+msgstr "معاينة وطباعة"
+
+msgid "Download Excel"
+msgstr "تنزيل Excel"
+
+msgid "Print or save as PDF"
+msgstr "طباعة أو حفظ بصيغة PDF"
+
+msgid "Document"
+msgstr "الوثيقة"
+
+msgid "Operational measures"
+msgstr "التدابير العملية"
+
+msgid "Completed actions"
+msgstr "الإجراءات المكتملة"
+
+msgid "Programming year"
+msgstr "سنة البرمجة"
+
+msgid "Directions represented"
+msgstr "المديريات الممثلة"
+
+msgid "Consolidated view"
+msgstr "عرض موحد"
+
+msgid "Measure progress by department"
+msgstr "تقدم التدابير حسب المديرية"
+
+msgid "Programmed actions by department"
+msgstr "الإجراءات المبرمجة حسب المديرية"
+
+msgid "Visible reporting scope"
+msgstr "نطاق التقرير المرئي"
+
+msgid "No data is available for this document and scope."
+msgstr "لا تتوفر بيانات لهذه الوثيقة وهذا النطاق."
+
+msgid "This document has no actions for the selected scope."
+msgstr "لا تتضمن هذه الوثيقة أي إجراءات ضمن النطاق المحدد."
+
+msgid "Return to reports to choose another cycle or department."
+msgstr "ارجع إلى التقارير لاختيار دورة أو مديرية أخرى."
+
+msgid "Results and achievements recorded for the completed year."
+msgstr "النتائج والإنجازات المسجلة للسنة المنتهية."
+
+msgid "Measures undertaken and their progress during the current year."
+msgstr "التدابير المنجزة ومدى تقدمها خلال السنة الجارية."
+
+msgid "Objectives and operational measures scheduled for the coming year."
+msgstr "الأهداف والتدابير العملية المبرمجة للسنة المقبلة."
+
+msgid "Annual reports"
+msgstr "التقارير السنوية"
+
+msgid "Institutional action plan reports"
+msgstr "التقارير المؤسساتية لمخططات العمل"
+
+msgid "Additional information"
+msgstr "معلومات إضافية"
+
+#, python-format
+msgid "Programming %(year)s"
+msgstr "برمجة %(year)s"
+
+msgid "Action plan"
+msgstr "مخطط العمل"
+
+msgid "action"
+msgstr "إجراء"
+
+msgid "Bilan, action plan and programming"
+msgstr "الحصيلة ومخطط العمل والبرمجة"
+
+msgid "Select a document"
+msgstr "اختيار وثيقة"
+
+msgid "Year and document"
+msgstr "السنة والوثيقة"
+
+msgid "View document"
+msgstr "عرض الوثيقة"

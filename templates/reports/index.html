@@ -1,38 +1,34 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}
+{% load i18n %}
 {% block title %}{% trans "Reports" %} - {% trans "Institutional monitoring" %}{% endblock %}
 {% block content %}
-  <div class="page-header"><div><h1>{% trans "Reports" %}</h1><p>{% trans "Generate reports for a planning cycle and department" %}</p></div></div>
+  <div class="page-header">
+    <div>
+      <h1>{% trans "Institutional reports" %}</h1>
+      <p>{% trans "Bilan, action plan and programming" %}</p>
+    </div>
+  </div>
 
-  <form method="get" class="report-filter-bar">
-    <div class="field"><label for="report-year">{% trans "Planning cycle" %}</label><select id="report-year" name="plan_year" data-auto-submit>{% for year in plan_years %}<option value="{{ year.pk }}" {% if year == plan_year %}selected{% endif %}>{{ year.current_year }}</option>{% endfor %}</select></div>
-    <div class="field"><label for="report-department">{% trans "Department" %}</label><select id="report-department" name="department" data-auto-submit><option value="">{% trans "All visible departments" %}</option>{% for available_department in departments %}<option value="{{ available_department.pk }}" {% if available_department == department %}selected{% endif %}>{{ available_department }}</option>{% endfor %}</select></div>
-    <button class="button button--primary" type="submit">{% trans "Apply filters" %}</button>
-  </form>
-
-  {% if plan_year %}
-    <section class="report-summary" aria-label="{% trans 'Report summary' %}">
-      <div><span>{% trans "Actions included" %}</span><strong>{{ item_count }}</strong></div>
-      <div><span>{% trans "Average progress" %}</span><strong>{{ average_progress|floatformat:0 }}%</strong></div>
-      <div><span>{% trans "Completed" %}</span><strong>{{ completed_count }}</strong></div>
-      <div><span>{% trans "Tracked budget" %}</span><strong>{{ total_budget|floatformat:2 }}</strong></div>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading"><div><h2>{% trans "Printable reports" %}</h2><p>{% trans "Open a formatted report before printing or saving it" %}</p></div></div>
-      <div class="report-option-grid">
-        <a class="report-option" href="{% url 'reports:action-plans-print' %}?{{ query_string }}&amp;mode=fr"><strong>{% trans "French report" %}</strong><span>{% trans "Printable French version" %}</span></a>
-        <a class="report-option" href="{% url 'reports:action-plans-print' %}?{{ query_string }}&amp;mode=ar"><strong>{% trans "Arabic report" %}</strong><span>{% trans "Printable right-to-left version" %}</span></a>
-        <a class="report-option" href="{% url 'reports:action-plans-print' %}?{{ query_string }}&amp;mode=bilingual"><strong>{% trans "Bilingual report" %}</strong><span>{% trans "French and Arabic side by side" %}</span></a>
+  {% if has_documents %}
+    <section class="report-launcher">
+      <div class="section-heading">
+        <div><h2>{% trans "Select a document" %}</h2></div>
       </div>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading"><div><h2>{% trans "Download data" %}</h2><p>{% trans "Export the selected reporting scope" %}</p></div></div>
-      <div class="report-option-grid">
-        <a class="report-option" href="{% url 'reports:action-plans-excel' %}?{{ query_string }}"><strong>{% trans "Excel workbook" %}</strong><span>.xlsx</span></a>
-        <a class="report-option" href="{% url 'reports:action-plans-pdf' %}?{{ query_string }}"><strong>{% trans "PDF document" %}</strong><span>.pdf</span></a>
-        <a class="report-option" href="{% url 'reports:action-plans-bilingual' %}?{{ query_string }}"><strong>{% trans "Bilingual text" %}</strong><span>.txt</span></a>
-      </div>
+      <form method="get" action="{% url 'reports:action-plans-print' %}" class="report-launcher__form">
+        <div class="field">
+          <label for="report-document">{% trans "Year and document" %}</label>
+          <select id="report-document" name="document" required>
+            {% for group in document_groups %}
+              <optgroup label="{% trans 'Planning cycle' %} {{ group.plan_year.current_year }}">
+                {% for document in group.documents %}
+                  <option value="{{ document.key }}"{% if document.selected %} selected{% endif %}>{{ document.year }} · {{ document.label }}</option>
+                {% endfor %}
+              </optgroup>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="button button--primary" type="submit">{% trans "View document" %}</button>
+      </form>
     </section>
   {% else %}
     <section class="empty-page"><h2>{% trans "No planning cycle" %}</h2><p>{% trans "Create a planning cycle before generating reports." %}</p></section>

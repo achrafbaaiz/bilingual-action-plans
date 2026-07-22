@@ -59,12 +59,37 @@ the four active directions. Keep it idempotent when adding demo data.
 - `ai_generation` owns draft generation and mandatory human review safeguards.
 
 The active directions are Direction des Etudes, Direction de la Recherche,
-Direction de la Formation Continue, and Secretariat General. Department users
-must only access their assigned direction. Global administrators have
-cross-department visibility, while normal departmental edits remain restricted
-to the owning direction. Secretariat General reviewers can process the
-cross-department approval queue. Preserve these rules in normal views, exports,
-imports, and service functions.
+Direction de la Formation Continue, and Secretariat General. Contributors and
+viewers only read their assigned direction. Direction managers and global
+administrators have institution-wide read visibility across actions,
+dashboards, reports, and audit history, while normal edits remain restricted to
+the owning direction. Secretariat General reviewers can process the
+cross-department approval queue. Preserve the distinction between broad read
+visibility and department-owned writes in views, exports, imports, and service
+functions. Use the helpers in `apps.actionplans.visibility` for commitment read
+queries; do not relax `apps.departments.permissions` to implement read access.
+
+The report center is deliberately simple. `/reports/` presents one selector
+whose options combine the real calendar year with Bilan, Action plan, or
+Programming, followed by one button that opens the document. Do not
+reintroduce report cards, statistics, department or language filters,
+individual-action reports, or charts in this workspace. Direction managers
+and administrators retain institution-wide read access; restricted roles
+retain their scoped report data even when query parameters are changed
+directly.
+Printable plan reports use one consolidated HTML table for every direction
+visible to the actor. Direction separators belong inside that table; do not
+split the document into one sheet or forced print page per direction. Keep the
+same period-specific institutional columns as the source workbook and format
+the output for A4 landscape printing. Preserve repeated table headers, merged
+objective/measure rows, readable print colors, and the browser preview when
+printing or saving as PDF. The preview toolbar should remain limited to back
+and print/save controls.
+Its main table must keep the supplied institution's period-specific structure:
+Bilan uses objective/measure/indicator/forecast/achievement/observation,
+Avancement uses objective/measure/description/progress/observation, and Projet
+uses objective/measure/indicator/forecast/observation. Additional metadata may
+follow the main table, but must not replace that recognizable layout.
 
 ## Development Conventions
 
@@ -87,6 +112,11 @@ imports, and service functions.
   `templates/includes/pagination.html` for paginated lists. A bound form must
   show every field and non-field error in the summary and inline, and every
   required field must retain the visible required marker.
+  The compound action form uses
+  `templates/actionplans/includes/action_form_errors.html` so main-form,
+  measure-formset, and custom-field-formset errors appear once in a single
+  field-specific summary. Preserve measure/field numbering, inline errors,
+  invalid-field highlighting, and first-error focus.
   Extend `apps/dashboard/static/dashboard/js/app.js` for small shared
   interactions instead of introducing page-specific frameworks.
 - Add short comments only for decisions or behavior that the code does not
@@ -111,9 +141,52 @@ unless the task explicitly introduces that tooling.
   closed or inactive cycles remain read-only.
 - Preserve the selected cycle and period in list, detail, create, edit, cancel,
   workflow, and pagination navigation.
+- When the selected plan already exists in a non-editable status, explain its
+  exact period, year, direction, and status before submission and attach any
+  server-side error to the period control rather than a generic form error.
 - Keep period-specific fields adaptive: realization belongs to Bilan and
   forecast belongs to Programming unless the domain model is deliberately
   changed with tests and migrations.
+- Bilan realization and Programming forecast are required when a normal action
+  is saved. Existing incomplete records remain editable; failed plan submission
+  must identify every affected action and link directly to its highlighted
+  correction field instead of collapsing the errors into one message.
+
+## Actions And Measures
+
+- `ActionItem` represents the objective-level action. Its ordered
+  `ActionMeasure` children represent the operational measures that contribute
+  to that objective; do not restore a one-measure-per-action interface.
+- Every measure has its own progress rate. The action-level measure progress is
+  the average of the recorded child measures and the legacy summary fields are
+  synchronized only for backward compatibility with existing queries.
+- The normal action form intentionally mirrors the institutional workbook. It
+  exposes the cycle, period, objective, optional action date/deadline, ordered
+  measures and progress, adaptive description/forecast/realization/indicator/
+  observations fields, and the ordered custom-field editor. Do not reintroduce
+  category, responsible person, budget, a duplicate objective-progress input,
+  or detailed KPI value inputs into this form without an explicit institutional
+  requirement. Existing values for omitted model fields must remain unchanged
+  when an action is edited.
+- Progress values may exceed 100 when the institutional workbook records an
+  overachievement. Keep visual tracks bounded by their container while showing
+  the real numeric value.
+- Direction managers have institution-wide read visibility but can modify only
+  actions owned by their assigned direction. Contributors retain the existing
+  direction-scoped contribution permissions; closed cycles and non-editable
+  plan statuses remain read-only for every departmental role.
+- Excel rows with the same carried-forward objective become ordered measures of
+  one action. Preserve measure-level progress and source order during import,
+  rollover, generation, audit snapshots, and report export.
+- `ActionItem.progress_rate` is objective-level progress and
+  `ActionItem.measure_progress_rate` is measure-level execution. Existing
+  records may fall back to objective progress through
+  `effective_measure_progress_rate`, but new forms and imports should persist
+  the measure value explicitly.
+- Closing a cycle is an application-admin workflow, not a direct model edit.
+  `close_and_rollover_plan_year` blocks unresolved submissions and approvals,
+  freezes the source cycle, creates the next cycle's Bilan records, and keeps
+  `carried_from` lineage. Closed cycles remain selectable but read-only.
 
 ## Interface Behavior
 
@@ -129,6 +202,10 @@ unless the task explicitly introduces that tooling.
   and unnumbered form-section hierarchy. Do not reintroduce a dark logo card,
   decorative step circles, generic marketing eyebrows, or stretched empty
   dashboard panels.
+- Preserve the readable shared typography, useful desktop top-bar context,
+  centered action-form width, sticky save controls, calm bordered work areas,
+  and card-like mobile table records. Keep the skip link visually hidden until
+  focused and do not let sticky controls cover the focused form field.
 - Use real buttons for state-changing or form-submission controls and links for
   navigation. Preserve the submitted button name/value when adding loading
   states because period selection relies on those values.
@@ -139,9 +216,18 @@ unless the task explicitly introduces that tooling.
 - Keep the global breadcrumb on operational pages. When a workflow starts from
   Notifications, preserve the Notifications origin through detail, review,
   cancellation, and validation redirects.
+- Action-specific nonstandard data belongs in ordered
+  `ActionItemExtraField` records. Preserve the shared formset editor, complete
+  error display, keyboard-accessible add/remove/reorder controls, and export
+  support instead of adding one-off nullable columns for local needs.
 - Every new user-facing string must be added to both French and Arabic catalogs.
   Compile catalogs with `scripts/compile_messages.py` when GNU gettext is not
   installed.
+- Error summaries must state that submitted values were retained, link every
+  field error to its control, and expose `data-form-error-summary` so the shared
+  script can focus the first correction. Use explicit business-oriented
+  `error_messages` for normal required, invalid, range, and selection failures
+  instead of relying on Django's generic required-field text.
 - For substantial interface changes, verify representative desktop and mobile
   pages and check for document overflow, inaccessible controls, and browser
   console errors.
@@ -164,6 +250,10 @@ unless the task explicitly introduces that tooling.
 - Secretariat reviewers may use dedicated approval and plan-review detail
   routes for cross-department decisions. Do not relax normal action-detail
   department scoping to make those pages work.
+- Audit events for action creation and updates must include structured
+  before/after snapshots from `apps.actionplans.audit`. Rollover and generated
+  commitments must record their source and copy custom fields so historical
+  commitments remain reconstructable.
 
 ## Bilingual Behavior
 

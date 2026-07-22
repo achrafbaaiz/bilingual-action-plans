@@ -22,6 +22,18 @@ class SeedDemoCommandTests(TestCase):
             get_user_model().objects.filter(username__endswith="_demo").count(),
             5,
         )
+        self.assertEqual(
+            get_user_model().objects.filter(
+                username__in=(
+                    "etudes_demo",
+                    "recherche_demo",
+                    "formation_demo",
+                    "secretariat_demo",
+                ),
+                role=get_user_model().Role.DIRECTION_MANAGER,
+            ).count(),
+            4,
+        )
         self.assertEqual(ActionItem.objects.count(), 8)
         self.assertEqual(Indicator.objects.count(), 8)
         self.assertEqual(PlanYear.objects.filter(active=True).count(), 1)

@@ -28,6 +28,7 @@ DASHBOARD_SUMMARY_COLUMNS = (
     "average_completion",
     "deadline",
     "progress_rate",
+    "measure_progress_rate",
     "objective",
 )
 
@@ -96,6 +97,7 @@ def dashboard_summary_csv(
                 reason=metric.reason,
                 deadline=item.deadline.isoformat() if item.deadline else "",
                 progress_rate=item.progress_rate,
+                measure_progress_rate=item.effective_measure_progress_rate,
                 objective=item.objective,
             )
         )

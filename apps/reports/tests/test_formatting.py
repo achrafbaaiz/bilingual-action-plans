@@ -49,19 +49,23 @@ class ExportFormattingTests(TestCase):
         )
 
         content = action_plans_workbook(
-            filters=ReportFilters(plan_year=self.plan_year),
+            filters=ReportFilters(
+                plan_year=self.plan_year,
+                plan_type=ActionPlan.PlanType.ADVANCEMENT,
+            ),
             actor=admin,
             language="ar",
         )
         workbook = load_workbook(BytesIO(content))
-        sheet = workbook[workbook.sheetnames[1]]
+        sheet = workbook.active
 
         self.assertTrue(sheet.sheet_view.rightToLeft)
-        self.assertEqual(sheet["E2"].alignment.readingOrder, 2)
-        self.assertEqual(sheet["E2"].font.name, "Noto Sans Arabic")
-        self.assertEqual(sheet["I2"].value, 0.25)
-        self.assertEqual(sheet["I2"].number_format, "0.00%")
-        self.assertEqual(sheet["J2"].number_format, "yyyy-mm-dd")
+        self.assertEqual(sheet["B8"].alignment.readingOrder, 2)
+        self.assertEqual(sheet["B8"].font.name, "Noto Sans Arabic")
+        self.assertEqual(sheet["E8"].value, 0.25)
+        self.assertEqual(sheet["E8"].number_format, "0.00%")
+        self.assertEqual(sheet.page_setup.orientation, "landscape")
+        self.assertIsNotNone(sheet.print_area)
 
     def test_pdf_export_declares_arabic_print_fallback(self):
         admin = self.make_user(

@@ -1,8 +1,8 @@
-<div class="field{% if wide %} field--wide{% endif %}{% if extra_class %} {{ extra_class }}{% endif %}"{% if show_for %} data-show-for="{{ show_for }}"{% endif %}>
+<div class="field{% if wide %} field--wide{% endif %}{% if extra_class %} {{ extra_class }}{% endif %}{% if field.errors %} field--error{% endif %}{% if field.field.highlight_attention %} field--attention{% endif %}"{% if show_for %} data-show-for="{{ show_for }}"{% endif %}{% if required_for %} data-required-for="{{ required_for }}"{% endif %}>
   <label for="{{ field.id_for_label }}">
-    {{ field.label }}{% if field.field.required or conditional_required %}<span class="required-marker" aria-hidden="true">*</span>{% endif %}
+    {{ field.label }}{% if field.field.required or conditional_required %}<span class="required-marker" aria-hidden="true"{% if required_for %} data-period-required-marker{% endif %}>*</span>{% endif %}
   </label>
   {{ field }}
-  {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
-  {% for error in field.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}
+  {% if field.help_text %}<small id="{{ field.id_for_label }}-help">{{ field.help_text }}</small>{% endif %}
+  {% for error in field.errors %}<span class="field-error" id="{{ field.id_for_label }}-error-{{ forloop.counter }}" role="alert">{{ error }}</span>{% endfor %}
 </div>

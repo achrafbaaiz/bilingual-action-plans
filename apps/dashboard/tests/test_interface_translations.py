@@ -47,6 +47,15 @@ class InterfaceTranslationTests(TestCase):
             self.assertEqual(gettext("Mark all as read"), "Tout marquer comme lu")
             self.assertEqual(gettext("Cancel request"), "Annuler la demande")
             self.assertEqual(
+                gettext("Measure progress"),
+                "Avancement de la mesure",
+            )
+            self.assertEqual(
+                gettext("Add a custom field"),
+                "Ajouter un champ personnalisé",
+            )
+            self.assertEqual(gettext("Close cycle"), "Clôturer le cycle")
+            self.assertEqual(
                 gettext("Please correct the following errors."),
                 "Veuillez corriger les erreurs suivantes.",
             )
@@ -60,6 +69,9 @@ class InterfaceTranslationTests(TestCase):
             self.assertEqual(gettext("Return reason"), "سبب الإرجاع")
             self.assertEqual(gettext("Mark all as read"), "تعيين الكل كمقروء")
             self.assertEqual(gettext("Cancel request"), "إلغاء الطلب")
+            self.assertEqual(gettext("Measure progress"), "تقدم الإجراء")
+            self.assertEqual(gettext("Add a custom field"), "إضافة حقل مخصص")
+            self.assertEqual(gettext("Close cycle"), "إغلاق الدورة")
             self.assertEqual(
                 gettext("Please correct the following errors."),
                 "يرجى تصحيح الأخطاء التالية.",
@@ -69,6 +81,8 @@ class InterfaceTranslationTests(TestCase):
         response = self.client.get(reverse("dashboard:index"))
 
         self.assertContains(response, 'src="/static/images/inau_logo.png"')
+        self.assertContains(response, 'class="skip-link"')
+        self.assertContains(response, 'class="topbar__context"')
         self.assertContains(response, "data-sidebar-toggle")
         self.assertContains(response, "dashboard/js/app.js")
         self.assertContains(
@@ -92,6 +106,11 @@ class InterfaceTranslationTests(TestCase):
         self.assertContains(response, 'href="#id_username"')
         self.assertContains(response, 'href="#id_password"')
         self.assertContains(response, 'class="required-marker"', count=2)
+        self.assertContains(response, "data-form-error-summary")
+        self.assertContains(
+            response,
+            "Vos saisies ont été conservées.",
+        )
 
     def test_shared_shell_uses_breadcrumbs_and_custom_confirmation_dialog(self):
         response = self.client.get(reverse("dashboard:index"))

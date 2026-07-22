@@ -5,11 +5,23 @@ from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.permissions import Capability, user_has_capability
-from apps.actionplans.models import ActionItem, ActionPlan, Indicator
+from apps.actionplans.audit import action_item_changes, action_item_snapshot, record_audit_event
+from apps.actionplans.models import (
+    ActionItem,
+    ActionItemExtraField,
+    ActionMeasure,
+    ActionPlan,
+    AuditEvent,
+    Indicator,
+)
 from apps.departments.permissions import user_can_access_department
 
 
 def generate_next_year_project_plan(*, plan_year, department, actor) -> ActionPlan:
+    if plan_year.closed or not plan_year.active:
+        raise ValidationError(
+            {"plan_year": _("Closed or inactive planning cycles are read-only.")}
+        )
     if not user_can_access_department(actor, department):
         raise PermissionDenied(_("You cannot generate a plan for this department."))
     if not user_has_capability(actor, Capability.CONTRIBUTE_ACTION_ITEMS):
@@ -31,7 +43,7 @@ def generate_next_year_project_plan(*, plan_year, department, actor) -> ActionPl
             ActionPlan.PlanType.BILAN,
             ActionPlan.PlanType.ADVANCEMENT,
         ],
-    ).prefetch_related("items__indicators")
+    ).prefetch_related("items__indicators", "items__measures", "items__extra_fields")
     source_items = [
         item
         for plan in source_plans
@@ -55,10 +67,13 @@ def generate_next_year_project_plan(*, plan_year, department, actor) -> ActionPl
                 action_plan=project_plan,
                 order=order,
                 objective=source_item.objective,
-                measure=source_item.measure,
-                forecast=source_item.forecast or source_item.measure,
+                measure=source_item.measure_summary,
+                forecast=source_item.forecast or source_item.measure_summary,
+                progress_rate=0,
+                measure_progress_rate=0,
                 observations=source_item.observations,
                 deadline=None,
+                carried_from=source_item,
             )
             if source_item.indicators.exists():
                 for source_indicator in source_item.indicators.all():
@@ -77,15 +92,58 @@ def generate_next_year_project_plan(*, plan_year, department, actor) -> ActionPl
                     action_item=new_item,
                     label=_("Completion rate"),
                     unit="%",
-                    baseline_value=source_item.progress_rate,
+                    baseline_value=source_item.effective_measure_progress_rate,
                     target_value=100,
                 )
+            ActionItemExtraField.objects.bulk_create(
+                [
+                    ActionItemExtraField(
+                        action_item=new_item,
+                        label=field.label,
+                        value=field.value,
+                        order=field.order,
+                    )
+                    for field in source_item.extra_fields.all()
+                ]
+            )
+            source_measures = list(source_item.measures.all())
+            if source_measures:
+                ActionMeasure.objects.bulk_create(
+                    [
+                        ActionMeasure(
+                            action_item=new_item,
+                            order=measure.order,
+                            description=measure.description,
+                            progress_rate=0,
+                        )
+                        for measure in source_measures
+                    ]
+                )
+            elif source_item.measure.strip():
+                ActionMeasure.objects.create(
+                    action_item=new_item,
+                    order=1,
+                    description=source_item.measure,
+                    progress_rate=0,
+                )
+            record_audit_event(
+                actor=actor,
+                event_type=AuditEvent.EventType.ROLLED_OVER,
+                description=_("Action %(action)s was carried into next-year programming.")
+                % {"action": source_item},
+                item=new_item,
+                changes={
+                    **action_item_changes(None, action_item_snapshot(new_item)),
+                    "source_action_item_id": source_item.pk,
+                },
+            )
     return project_plan
 
 
 def should_roll_forward_item(plan: ActionPlan, item: ActionItem) -> bool:
     if plan.plan_type == ActionPlan.PlanType.ADVANCEMENT:
-        return item.progress_rate is None or item.progress_rate < 100
+        progress = item.effective_measure_progress_rate
+        return progress is None or progress < 100
     if plan.plan_type == ActionPlan.PlanType.BILAN:
         return not item.realization.strip()
     return False

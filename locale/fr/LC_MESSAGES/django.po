@@ -112,13 +112,13 @@ msgid "A closed planning cycle cannot remain active."
 msgstr "Un cycle de planification cloture ne peut pas rester actif."
 
 msgid "Previous-year bilan"
-msgstr "Bilan de l'annee precedente"
+msgstr "Bilan de l'année précédente"
 
 msgid "Current-year advancement"
-msgstr "Avancement de l'annee courante"
+msgstr "Avancement de l'année courante"
 
 msgid "Next-year project"
-msgstr "Projet de l'annee suivante"
+msgstr "Projet de l'année suivante"
 
 msgid "Draft"
 msgstr "Brouillon"
@@ -127,13 +127,13 @@ msgid "Submitted"
 msgstr "Soumis"
 
 msgid "Validated"
-msgstr "Valide"
+msgstr "Validé"
 
 msgid "Returned"
-msgstr "Retourne"
+msgstr "Retourné"
 
 msgid "Archived"
-msgstr "Archive"
+msgstr "Archivé"
 
 msgid "plan type"
 msgstr "type de plan"
@@ -214,22 +214,22 @@ msgid "action items"
 msgstr "actions"
 
 msgid "Action item %(order)s requires an objective."
-msgstr "L'action %(order)s necessite un objectif."
+msgstr "L'action %(order)s nécessite un objectif."
 
 msgid "Action item %(order)s requires a measure."
-msgstr "L'action %(order)s necessite une mesure."
+msgstr "L'action %(order)s nécessite une mesure."
 
 msgid "Bilan action item %(order)s requires a realization."
-msgstr "L'action de bilan %(order)s necessite une realisation."
+msgstr "L'action de bilan %(order)s nécessite une réalisation."
 
 msgid "Advancement action item %(order)s requires a progress rate."
-msgstr "L'action d'avancement %(order)s necessite un taux d'avancement."
+msgstr "L'action d'avancement %(order)s nécessite un taux d'avancement."
 
 msgid "Project action item %(order)s requires a forecast."
-msgstr "L'action de projet %(order)s necessite une prevision."
+msgstr "L'action de projet %(order)s nécessite une prévision."
 
 msgid "Project action item %(order)s requires at least one indicator."
-msgstr "L'action de projet %(order)s necessite au moins un indicateur."
+msgstr "L'action de projet %(order)s nécessite au moins un indicateur."
 
 msgid "Numeric"
 msgstr "Numerique"
@@ -532,7 +532,7 @@ msgid "Progress"
 msgstr "Avancement"
 
 msgid "Deadline"
-msgstr "Echeance"
+msgstr "Échéance"
 
 msgid "New action"
 msgstr "Nouvelle action"
@@ -577,7 +577,7 @@ msgid "Budget"
 msgstr "Budget"
 
 msgid "Last update"
-msgstr "Derniere mise a jour"
+msgstr "Dernière mise à jour"
 
 msgid "Measure"
 msgstr "Mesure"
@@ -1227,3 +1227,654 @@ msgstr "Lue"
 
 msgid "There are no read notifications."
 msgstr "Il n'y a aucune notification lue."
+
+msgid "closed by"
+msgstr "clôturé par"
+
+msgid "closed at"
+msgstr "clôturé le"
+
+msgid "objective progress rate"
+msgstr "taux d'avancement de l'objectif"
+
+msgid "Overall objective percentage between 0 and 100."
+msgstr "Pourcentage global de l'objectif compris entre 0 et 100."
+
+msgid "measure progress rate"
+msgstr "taux d'avancement de la mesure"
+
+msgid "Measure execution percentage between 0 and 100."
+msgstr "Pourcentage d'exécution de la mesure compris entre 0 et 100."
+
+msgid "carried from"
+msgstr "repris depuis"
+
+#, python-format
+msgid "Advancement action item %(order)s requires measure progress."
+msgstr "La mesure de l'action %(order)s nécessite un taux d'avancement."
+
+msgid "field name"
+msgstr "nom du champ"
+
+msgid "field value"
+msgstr "valeur du champ"
+
+msgid "additional field"
+msgstr "champ complémentaire"
+
+msgid "additional fields"
+msgstr "champs complémentaires"
+
+msgid "Rolled over"
+msgstr "Reporté au cycle suivant"
+
+msgid "Not provided"
+msgstr "Non renseigné"
+
+msgid "Closed or inactive planning cycles are read-only."
+msgstr "Les cycles clôturés ou inactifs sont accessibles en lecture seule."
+
+msgid "Field name, for example Partner"
+msgstr "Nom du champ, par exemple Partenaire"
+
+msgid "Field value"
+msgstr "Valeur du champ"
+
+msgid "Each additional field name must be unique."
+msgstr "Chaque champ complémentaire doit avoir un nom unique."
+
+msgid "You cannot close planning cycles."
+msgstr "Vous ne pouvez pas clôturer les cycles de planification."
+
+msgid "This planning cycle is already closed."
+msgstr "Ce cycle de planification est déjà clôturé."
+
+msgid "A cycle after 2100 cannot be created."
+msgstr "Il est impossible de créer un cycle après 2100."
+
+msgid "The next planning cycle is already closed."
+msgstr "Le cycle de planification suivant est déjà clôturé."
+
+#, python-format
+msgid "Commitment %(action)s was carried into the %(year)s bilan."
+msgstr "L'engagement %(action)s a été repris dans le bilan %(year)s."
+
+#, python-format
+msgid "Action plan %(plan)s was closed for year-end rollover."
+msgstr "Le plan d'action %(plan)s a été clôturé lors du passage annuel."
+
+#, python-format
+msgid "Cycle closed. %(count)s commitments were prepared in the %(year)s bilan."
+msgstr "Cycle clôturé. %(count)s engagements ont été préparés dans le bilan %(year)s."
+
+msgid "Objective progress"
+msgstr "Avancement de l'objectif"
+
+msgid "Measure progress"
+msgstr "Avancement de la mesure"
+
+msgid "Additional fields"
+msgstr "Champs complémentaires"
+
+msgid "Historical commitment"
+msgstr "Engagement historique"
+
+msgid "This planning cycle is closed. The record remains available for consultation and traceability."
+msgstr "Ce cycle est clôturé. La fiche reste disponible pour consultation et traçabilité."
+
+msgid "Commitment origin"
+msgstr "Origine de l'engagement"
+
+msgid "View the source commitment from the previous cycle"
+msgstr "Consulter l'engagement source du cycle précédent"
+
+msgid "Add information specific to this commitment and arrange its display order."
+msgstr "Ajoutez les informations propres à cet engagement et organisez leur ordre d'affichage."
+
+msgid "Please correct the additional field errors."
+msgstr "Veuillez corriger les erreurs des champs complémentaires."
+
+msgid "Add a custom field"
+msgstr "Ajouter un champ personnalisé"
+
+msgid "Move up"
+msgstr "Déplacer vers le haut"
+
+msgid "Move down"
+msgstr "Déplacer vers le bas"
+
+msgid "Remove field"
+msgstr "Supprimer le champ"
+
+msgid "Close this cycle and prepare next year’s bilan? Existing commitments will remain available as read-only history."
+msgstr "Clôturer ce cycle et préparer le bilan de l'année suivante ? Les engagements existants resteront disponibles en lecture seule."
+
+msgid "Close cycle"
+msgstr "Clôturer le cycle"
+
+msgid "Closing..."
+msgstr "Clôture..."
+
+msgid "Closed"
+msgstr "Clôturé"
+
+msgid "Historical"
+msgstr "Historique"
+
+msgid "View recorded changes"
+msgstr "Afficher les modifications enregistrées"
+
+msgid "Institution-wide view"
+msgstr "Vue de l'ensemble de l'établissement"
+
+msgid "Average measure progress"
+msgstr "Avancement moyen des mesures"
+
+#, python-format
+msgid "Action %(action)s was carried into next-year programming."
+msgstr "L'action %(action)s a été reprise dans la programmation de l'année suivante."
+
+msgid "Resolve submitted plans before closing this cycle."
+msgstr "Traitez les plans soumis avant de clôturer ce cycle."
+
+msgid "Resolve pending approvals before closing this cycle."
+msgstr "Traitez les approbations en attente avant de clôturer ce cycle."
+
+msgid "measure summary"
+msgstr "résumé des mesures"
+
+msgid "Automatically maintained from the action measures."
+msgstr "Mis à jour automatiquement à partir des mesures de l'action."
+
+msgid "Overall objective percentage. Values above 100 indicate overachievement."
+msgstr "Pourcentage global de l'objectif. Une valeur supérieure à 100 indique un dépassement de la cible."
+
+msgid "Automatically maintained as the average measure progress."
+msgstr "Mis à jour automatiquement selon l'avancement moyen des mesures."
+
+#, python-format
+msgid "Action item %(item_order)s has measures without progress: %(measure_orders)s."
+msgstr "L'action %(item_order)s comporte des mesures sans avancement : %(measure_orders)s."
+
+msgid "action measure"
+msgstr "mesure de l'action"
+
+msgid "action measures"
+msgstr "mesures de l'action"
+
+msgid "measure progress"
+msgstr "avancement de la mesure"
+
+msgid "Values above 100 indicate that the target was exceeded."
+msgstr "Une valeur supérieure à 100 indique que la cible a été dépassée."
+
+msgid "Describe the measure"
+msgstr "Décrivez la mesure"
+
+msgid "Measures and progress"
+msgstr "Mesures et avancement"
+
+msgid "Objective, owner and deadline"
+msgstr "Objectif, responsable et échéance"
+
+msgid "Add every measure that contributes to this action and record its own progress."
+msgstr "Ajoutez chaque mesure contribuant à cette action et renseignez son propre avancement."
+
+msgid "Please correct the measure errors."
+msgstr "Veuillez corriger les erreurs des mesures."
+
+msgid "Add a measure"
+msgstr "Ajouter une mesure"
+
+msgid "Remove measure"
+msgstr "Supprimer la mesure"
+
+msgid "No measure recorded"
+msgstr "Aucune mesure enregistrée"
+
+#, python-format
+msgid "Measure %(order)s"
+msgstr "Mesure %(order)s"
+
+msgid "Measure 1"
+msgstr "Mesure 1"
+
+#, python-format
+msgid "%(content)s (%(progress)s%%)"
+msgstr "%(content)s (%(progress)s%%)"
+
+#, python-format
+msgid "%(order)s. %(measure)s (%(progress)s%%)"
+msgstr "%(order)s. %(measure)s (%(progress)s%%)"
+
+msgid "Progress rate must be between 0 and 999.99."
+msgstr "Le taux d'avancement doit être compris entre 0 et 999,99."
+
+#, python-format
+msgid "Action %(id)s"
+msgstr "Action %(id)s"
+
+msgid "Individual action report"
+msgstr "Fiche individuelle de l'action"
+
+msgid "General information"
+msgstr "Informations générales"
+
+msgid "Calendar year"
+msgstr "Année calendaire"
+
+msgid "Action order"
+msgstr "Ordre de l'action"
+
+msgid "Tracking category"
+msgstr "Catégorie de suivi"
+
+msgid "Cycle and action year"
+msgstr "Cycle et année de l'action"
+
+msgid "Tracking information"
+msgstr "Informations de suivi"
+
+msgid "Brief description"
+msgstr "Brève description"
+
+msgid "Action date / deadline"
+msgstr "Date / échéance de l'action"
+
+msgid "Enter a percentage between 0 and 999.99. Values above 100 mean the target was exceeded."
+msgstr "Saisissez un pourcentage entre 0 et 999,99. Une valeur supérieure à 100 signifie que la cible a été dépassée."
+
+msgid "Enter the progress for this measure."
+msgstr "Renseignez l'avancement de cette mesure."
+
+msgid "Enter a valid percentage, for example 75 or 120.50."
+msgstr "Saisissez un pourcentage valide, par exemple 75 ou 120,50."
+
+msgid "Progress cannot be negative."
+msgstr "L'avancement ne peut pas être négatif."
+
+msgid "Progress cannot exceed 999.99 percent."
+msgstr "L'avancement ne peut pas dépasser 999,99 pour cent."
+
+msgid "Use at most two digits after the decimal separator."
+msgstr "Utilisez au maximum deux chiffres après la virgule."
+
+msgid "Some information needs your attention. Check the highlighted fields below."
+msgstr "Certaines informations sont à corriger. Consultez les champs surlignés ci-dessous."
+
+#, python-format
+msgid "Measure %(number)s - %(field_label)s"
+msgstr "Mesure %(number)s - %(field_label)s"
+
+#, python-format
+msgid "Measure %(number)s"
+msgstr "Mesure %(number)s"
+
+#, python-format
+msgid "Additional field %(number)s - %(field_label)s"
+msgstr "Champ complémentaire %(number)s - %(field_label)s"
+
+#, python-format
+msgid "Additional field %(number)s"
+msgstr "Champ complémentaire %(number)s"
+
+msgid "Execution details"
+msgstr "Détails d'exécution"
+
+msgid "Indicator"
+msgstr "Indicateur"
+
+msgid "Unit"
+msgstr "Unité"
+
+msgid "Target"
+msgstr "Cible"
+
+msgid "Achieved"
+msgstr "Réalisé"
+
+msgid "Field name"
+msgstr "Nom du champ"
+
+msgid "Value"
+msgstr "Valeur"
+
+msgid "Generate consolidated reports or export one complete action file"
+msgstr "Générez des rapports consolidés ou exportez la fiche complète d'une action"
+
+msgid "Action to export"
+msgstr "Action à exporter"
+
+msgid "Choose an action"
+msgstr "Choisir une action"
+
+msgid "Individual action file"
+msgstr "Fiche individuelle d'action"
+
+msgid "One Excel workbook containing the complete selected action"
+msgstr "Un classeur Excel contenant la fiche complète de l'action sélectionnée"
+
+msgid "View action"
+msgstr "Consulter l'action"
+
+msgid "Download this action in Excel"
+msgstr "Télécharger cette action en Excel"
+
+msgid "Measures included"
+msgstr "Mesures incluses"
+
+msgid "Select an action above to prepare its Excel file."
+msgstr "Sélectionnez une action ci-dessus pour préparer son fichier Excel."
+
+msgid "The export will include its measures, progress, indicators and additional fields."
+msgstr "L'export inclura ses mesures, leurs avancements, ses indicateurs et ses champs complémentaires."
+
+#, python-format
+msgid "Bilan %(year)s"
+msgstr "Bilan %(year)s"
+
+#, python-format
+msgid "Progress %(year)s"
+msgstr "Avancement %(year)s"
+
+#, python-format
+msgid "Project %(year)s"
+msgstr "Projet %(year)s"
+
+#, python-format
+msgid "Achievement report for programs and projects carried out in %(year)s"
+msgstr "Bilan des réalisations au titre des programmes et projets exécutés en %(year)s"
+
+#, python-format
+msgid "Progress status of the institutional action program for %(year)s"
+msgstr "État d’avancement du programme d’action institutionnel au titre de l’année %(year)s"
+
+#, python-format
+msgid "Institutional action program for %(year)s"
+msgstr "Programme d’action institutionnel au titre de l’année %(year)s"
+
+msgid "No."
+msgstr "N°"
+
+msgid "Measures taken"
+msgstr "Mesures prises"
+
+msgid "Monitoring indicator"
+msgstr "Indicateur de suivi"
+
+msgid "Forecasts"
+msgstr "Prévisions"
+
+msgid "Achievements"
+msgstr "Réalisations"
+
+msgid "Action program - Measures and actions undertaken"
+msgstr "Programme d’action - Mesures et actions entreprises"
+
+msgid "Brief description of achievements / progress status"
+msgstr "Brève description des réalisations / de l’état d’avancement"
+
+msgid "Completion rate"
+msgstr "Taux de réalisation"
+
+#, python-format
+msgid "Objectives set for %(year)s"
+msgstr "Objectifs fixés pour l’année %(year)s"
+
+msgid "Operational measures and actions"
+msgstr "Mesures et actions opérationnelles"
+
+msgid "Action file information"
+msgstr "Informations de la fiche action"
+
+#, python-format
+msgid "Measure %(order)s progress"
+msgstr "Avancement de la mesure %(order)s"
+
+#, python-format
+msgid "Indicator %(number)s"
+msgstr "Indicateur %(number)s"
+
+#, python-format
+msgid "Indicator %(number)s - %(field)s"
+msgstr "Indicateur %(number)s - %(field)s"
+
+msgid "Baseline"
+msgstr "Valeur initiale"
+
+msgid "Text value"
+msgstr "Valeur textuelle"
+
+#, python-format
+msgid "The %(period)s %(year)s plan for %(department)s is %(status)s and is read-only. Select a draft or returned plan before creating or changing actions."
+msgstr "Le plan %(period)s %(year)s de %(department)s est au statut %(status)s et n'est plus modifiable. Sélectionnez un plan brouillon ou retourné avant de créer ou modifier des actions."
+
+msgid "This plan is read-only"
+msgstr "Ce plan est en lecture seule"
+
+#, python-format
+msgid "The %(period)s %(year)s plan for %(department)s is currently %(status)s. Its approved content remains available for consultation."
+msgstr "Le plan %(period)s %(year)s de %(department)s est actuellement au statut %(status)s. Son contenu approuvé reste disponible en consultation."
+
+msgid "View this plan"
+msgstr "Consulter ce plan"
+
+msgid "Enter the forecast planned for this project action."
+msgstr "Renseignez la prévision associée à cette action de projet."
+
+msgid "Enter the realization recorded for this bilan action."
+msgstr "Renseignez la réalisation constatée pour cette action du bilan."
+
+msgid "This plan is not ready for submission"
+msgstr "Ce plan n’est pas prêt à être soumis"
+
+msgid "Correct the highlighted actions below, then submit the plan again."
+msgstr "Corrigez les actions signalées ci-dessous, puis soumettez de nouveau le plan."
+
+msgid "Correct this action"
+msgstr "Corriger cette action"
+
+msgid "Report actions"
+msgstr "Actions du rapport"
+
+msgid "Generated from the institutional action-plan platform"
+msgstr "Généré depuis la plateforme institutionnelle de gestion des plans d’action"
+
+msgid "Change the report filters to display another planning period."
+msgstr "Modifiez les filtres du rapport pour afficher une autre période de planification."
+
+msgid "Enter the planning cycle year."
+msgstr "Saisissez l’année du cycle de planification."
+
+msgid "Enter a four-digit year, for example 2026."
+msgstr "Saisissez une année sur quatre chiffres, par exemple 2026."
+
+msgid "The planning cycle year must be between 2000 and 2100."
+msgstr "L’année du cycle de planification doit être comprise entre 2000 et 2100."
+
+msgid "Select the action period."
+msgstr "Sélectionnez la période de l’action."
+
+msgid "Select the department that owns this action."
+msgstr "Sélectionnez la direction responsable de cette action."
+
+msgid "How will the result be measured?"
+msgstr "Comment le résultat sera-t-il mesuré ?"
+
+msgid "State the result to achieve"
+msgstr "Indiquez le résultat à atteindre"
+
+msgid "Summarize the current achievements or progress"
+msgstr "Résumez les réalisations ou l’avancement actuel"
+
+msgid "Enter the expected result or target"
+msgstr "Indiquez le résultat ou la cible attendue"
+
+msgid "Enter the result actually achieved"
+msgstr "Indiquez le résultat réellement atteint"
+
+msgid "Add useful context, risks or comments"
+msgstr "Ajoutez un contexte utile, des risques ou des commentaires"
+
+msgid "Enter the objective this action must achieve."
+msgstr "Saisissez l’objectif que cette action doit atteindre."
+
+msgid "Enter a valid action date."
+msgstr "Saisissez une date d’action valide."
+
+msgid "Describe the measure to be carried out."
+msgstr "Décrivez la mesure à réaliser."
+
+msgid "Enter a name for this additional field."
+msgstr "Saisissez un nom pour ce champ complémentaire."
+
+msgid "Enter the value for this additional field."
+msgstr "Saisissez la valeur de ce champ complémentaire."
+
+msgid "Explain why this action requires approval."
+msgstr "Expliquez pourquoi cette action nécessite une approbation."
+
+msgid "Select an approval decision."
+msgstr "Sélectionnez une décision pour la demande d’approbation."
+
+msgid "Select a plan decision."
+msgstr "Sélectionnez une décision pour le plan."
+
+msgid "Choose the .xlsx workbook to import."
+msgstr "Choisissez le classeur .xlsx à importer."
+
+msgid "Choose a valid Excel workbook."
+msgstr "Choisissez un classeur Excel valide."
+
+msgid "Select the workbook language."
+msgstr "Sélectionnez la langue du classeur."
+
+msgid "Select the worksheet to import."
+msgstr "Sélectionnez la feuille à importer."
+
+msgid "Select the destination planning cycle."
+msgstr "Sélectionnez le cycle de planification de destination."
+
+msgid "Select the destination department."
+msgstr "Sélectionnez la direction de destination."
+
+msgid "Skip to main content"
+msgstr "Aller au contenu principal"
+
+msgid "Your entries have been kept. Select a field below to correct it."
+msgstr "Vos saisies ont été conservées. Sélectionnez un champ ci-dessous pour le corriger."
+
+msgid "Institutional reports"
+msgstr "Rapports institutionnels"
+
+msgid "Bilan, current progress and programming in the official table format"
+msgstr "Bilan, état d’avancement et programmation au format officiel"
+
+msgid "Report scope"
+msgstr "Périmètre du rapport"
+
+msgid "Document language"
+msgstr "Langue du document"
+
+msgid "Bilingual"
+msgstr "Bilingue"
+
+msgid "Update"
+msgstr "Actualiser"
+
+msgid "Annual reporting package"
+msgstr "Dossier annuel de rapports"
+
+msgid "Institution-wide visible scope"
+msgstr "Périmètre institutionnel visible"
+
+msgid "Documents in this cycle"
+msgstr "Documents de ce cycle"
+
+msgid "Available institutional reports"
+msgstr "Rapports institutionnels disponibles"
+
+msgid "Preview and print"
+msgstr "Prévisualiser et imprimer"
+
+msgid "Download Excel"
+msgstr "Télécharger Excel"
+
+msgid "Print or save as PDF"
+msgstr "Imprimer ou enregistrer en PDF"
+
+msgid "Document"
+msgstr "Document"
+
+msgid "Operational measures"
+msgstr "Mesures opérationnelles"
+
+msgid "Completed actions"
+msgstr "Actions terminées"
+
+msgid "Programming year"
+msgstr "Année de programmation"
+
+msgid "Directions represented"
+msgstr "Directions représentées"
+
+msgid "Consolidated view"
+msgstr "Vue consolidée"
+
+msgid "Measure progress by department"
+msgstr "Avancement des mesures par direction"
+
+msgid "Programmed actions by department"
+msgstr "Actions programmées par direction"
+
+msgid "Visible reporting scope"
+msgstr "Périmètre visible du rapport"
+
+msgid "No data is available for this document and scope."
+msgstr "Aucune donnée n’est disponible pour ce document et ce périmètre."
+
+msgid "This document has no actions for the selected scope."
+msgstr "Ce document ne contient aucune action pour le périmètre sélectionné."
+
+msgid "Return to reports to choose another cycle or department."
+msgstr "Retournez aux rapports pour choisir un autre cycle ou une autre direction."
+
+msgid "Results and achievements recorded for the completed year."
+msgstr "Résultats et réalisations enregistrés pour l’année achevée."
+
+msgid "Measures undertaken and their progress during the current year."
+msgstr "Mesures engagées et leur avancement pendant l’année en cours."
+
+msgid "Objectives and operational measures scheduled for the coming year."
+msgstr "Objectifs et mesures opérationnelles programmés pour l’année à venir."
+
+msgid "Annual reports"
+msgstr "Rapports annuels"
+
+msgid "Institutional action plan reports"
+msgstr "Rapports institutionnels des plans d’action"
+
+msgid "Additional information"
+msgstr "Informations complémentaires"
+
+#, python-format
+msgid "Programming %(year)s"
+msgstr "Programmation %(year)s"
+
+msgid "Action plan"
+msgstr "Plan d’action"
+
+msgid "action"
+msgstr "action"
+
+msgid "Bilan, action plan and programming"
+msgstr "Bilan, plan d’action et programmation"
+
+msgid "Select a document"
+msgstr "Sélectionner un document"
+
+msgid "Year and document"
+msgstr "Année et document"
+
+msgid "View document"
+msgstr "Visualiser le document"

@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.test import TestCase
 
-from apps.actionplans.models import ActionItem, ActionPlan, PlanYear
+from apps.actionplans.models import ActionItem, ActionMeasure, ActionPlan, PlanYear
 from apps.departments.models import Department
 
 
@@ -52,7 +52,7 @@ class ActionItemModelTests(TestCase):
         with self.assertRaises(ValidationError):
             item.full_clean()
 
-    def test_rejects_progress_above_one_hundred(self):
+    def test_accepts_progress_above_one_hundred_for_overachievement(self):
         item = ActionItem(
             action_plan=self.action_plan,
             order=1,
@@ -61,8 +61,30 @@ class ActionItemModelTests(TestCase):
             progress_rate=Decimal("100.01"),
         )
 
-        with self.assertRaises(ValidationError):
-            item.full_clean()
+        item.full_clean()
+
+    def test_measure_progress_is_calculated_from_each_measure(self):
+        item = ActionItem.objects.create(
+            action_plan=self.action_plan,
+            order=1,
+            objective="Objective",
+            measure="Legacy summary",
+            progress_rate=Decimal("50.00"),
+        )
+        ActionMeasure.objects.create(
+            action_item=item,
+            order=1,
+            description="First measure",
+            progress_rate=Decimal("40.00"),
+        )
+        ActionMeasure.objects.create(
+            action_item=item,
+            order=2,
+            description="Second measure",
+            progress_rate=Decimal("80.00"),
+        )
+
+        self.assertEqual(item.effective_measure_progress_rate, Decimal("60.00"))
 
     def test_rejects_duplicate_order_for_same_plan(self):
         ActionItem.objects.create(

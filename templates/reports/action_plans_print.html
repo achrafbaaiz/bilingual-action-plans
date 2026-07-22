@@ -4,61 +4,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% trans "Action plan report" %}</title>
+  <title>{{ report.label }} {{ report.year }}</title>
   <link rel="stylesheet" href="{% static 'reports/css/print.css' %}">
+  <script defer src="{% static 'dashboard/js/app.js' %}"></script>
 </head>
 <body class="{% if is_bilingual %}is-bilingual{% endif %}">
-  <main class="print-report">
-    <header class="report-header">
-      <p>{% trans "Planning cycle" %}: {{ filters.plan_year.current_year }}</p>
-      <h1>{% trans "Action plan report" %}</h1>
-      <a class="print-control" href="{% url 'reports:index' %}?plan_year={{ filters.plan_year.pk }}{% if filters.department %}&amp;department={{ filters.department.pk }}{% endif %}">{% trans "Back to reports" %}</a>
-      <button class="print-control" type="button" onclick="window.print()">{% trans "Print" %}</button>
-    </header>
+  <header class="report-toolbar">
+    <div>
+      <strong>{{ report.label }} {{ report.year }}</strong>
+      <span>
+        {{ report.action_count }} {% if report.action_count == 1 %}{% trans "action" %}{% else %}{% trans "actions" %}{% endif %}
+        · {{ report.department_count }} {% if report.department_count == 1 %}{% trans "department" %}{% else %}{% trans "departments" %}{% endif %}
+      </span>
+    </div>
+    <nav aria-label="{% trans 'Report actions' %}">
+      <a class="print-control print-control--secondary" href="{% url 'reports:index' %}">{% trans "Back to reports" %}</a>
+      <button class="print-control" type="button" data-print-report>{% trans "Print or save as PDF" %}</button>
+    </nav>
+  </header>
 
-    <table class="report-table">
-      <thead>
-        <tr>
-          <th>{% trans "Department" %}</th>
-          <th>{% trans "Plan type" %}</th>
-          <th>{% trans "Objective" %}</th>
-          <th>{% trans "Measure" %}</th>
-          <th>{% trans "Progress rate" %}</th>
-          <th>{% trans "Deadline" %}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in items %}
-          <tr>
-            <td>
-              {% if is_arabic %}
-                {{ item.action_plan.department.name_ar }}
-              {% elif is_bilingual %}
-                <span>{{ item.action_plan.department.name_fr }}</span>
-                <span dir="rtl">{{ item.action_plan.department.name_ar }}</span>
-              {% else %}
-                {{ item.action_plan.department.name_fr }}
-              {% endif %}
-            </td>
-            <td>{{ item.action_plan.get_plan_type_display }}</td>
-            <td>
-              <span>{{ item.objective }}</span>
-              {% if is_bilingual %}<span dir="rtl">{% trans "Not available" %}</span>{% endif %}
-            </td>
-            <td>
-              <span>{{ item.measure }}</span>
-              {% if is_bilingual %}<span dir="rtl">{% trans "Not available" %}</span>{% endif %}
-            </td>
-            <td>{{ item.progress_rate|default:"0" }}%</td>
-            <td>{{ item.deadline|date:"Y-m-d" }}</td>
-          </tr>
-        {% empty %}
-          <tr>
-            <td colspan="6">{% trans "No action items available." %}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <main class="print-report">
+    <section class="report-sheet report-sheet--consolidated report-sheet--{{ report.css_class }}">
+      <header class="report-sheet__header">
+        <img src="{% static 'images/inau_logo.png' %}" alt="{% trans 'Institutional monitoring' %}">
+        <div>
+          <p>{% trans "Institutional monitoring" %}</p>
+          <h1>{{ report.title }}</h1>
+        </div>
+      </header>
+
+      <div class="report-table-wrap">
+        <table class="report-table report-table--{{ report.css_class }}">
+          <colgroup>
+            {% for width in report.column_widths %}<col style="width: {{ width }}%">{% endfor %}
+          </colgroup>
+          <thead>
+            <tr>{% for header in report.headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for group in report.groups %}
+              <tr class="department-separator">
+                <th colspan="{{ report.column_count }}">
+                  {% if is_arabic %}
+                    {{ group.department.name_ar }}
+                  {% elif is_bilingual %}
+                    {{ group.department.name_fr }} · <bdi dir="rtl">{{ group.department.name_ar }}</bdi>
+                  {% else %}
+                    {{ group.department.name_fr }}
+                  {% endif %}
+                </th>
+              </tr>
+              {% for row in group.rows %}
+                <tr{% if row.show_action %} class="action-row-start"{% endif %}>
+                  {% if row.show_action %}
+                    <th class="action-number" scope="rowgroup" rowspan="{{ row.rowspan }}">{{ row.number }}</th>
+                    <td class="action-objective" rowspan="{{ row.rowspan }}">
+                      <strong>{{ row.item.objective }}</strong>
+                      {% if is_bilingual %}<span class="translation-missing" dir="rtl">{% trans "Not available" %}</span>{% endif %}
+                    </td>
+                  {% endif %}
+                  <td class="measure-cell">{{ row.measure|default:"—"|linebreaksbr }}</td>
+                  {% for cell in row.cells %}
+                    <td{% if cell.percentage %} class="percentage-cell"{% endif %}>
+                      {% if cell.value is not None %}
+                        {% if cell.percentage %}{{ cell.value|floatformat:"-2" }}%{% else %}{{ cell.value|linebreaksbr }}{% endif %}
+                      {% else %}—{% endif %}
+                    </td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            {% empty %}
+              <tr><td class="report-table__empty" colspan="{{ report.column_count }}">{% trans "This document has no actions for the selected scope." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="report-sheet__footer">
+        <span>{{ report.label }} {{ report.year }}</span>
+        <span>{% trans "Generated from the institutional action-plan platform" %}</span>
+      </footer>
+    </section>
   </main>
 </body>
 </html>

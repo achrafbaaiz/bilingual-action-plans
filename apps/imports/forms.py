@@ -9,10 +9,15 @@ class WorkbookImportForm(forms.Form):
     workbook = forms.FileField(
         label=_("Excel workbook"),
         help_text=_("Maximum size: 10 MB. Supported format: .xlsx."),
+        error_messages={
+            "required": _("Choose the .xlsx workbook to import."),
+            "invalid": _("Choose a valid Excel workbook."),
+        },
     )
     language = forms.ChoiceField(
         label=_("Workbook language"),
         choices=(("fr", _("French")), ("ar", _("Arabic"))),
+        error_messages={"required": _("Select the workbook language.")},
     )
     sheet_name = forms.ChoiceField(
         label=_("Sheet to import"),
@@ -24,15 +29,18 @@ class WorkbookImportForm(forms.Form):
             ("تتبع N", "تتبع N"),
             ("مشروع N+1", "مشروع N+1"),
         ),
+        error_messages={"required": _("Select the worksheet to import.")},
     )
     plan_year = forms.ModelChoiceField(
         label=_("Planning cycle"),
         queryset=PlanYear.objects.none(),
+        error_messages={"required": _("Select the destination planning cycle.")},
     )
     department = forms.ModelChoiceField(
         label=_("Department"),
         queryset=Department.objects.none(),
         required=False,
+        error_messages={"required": _("Select the destination department.")},
     )
 
     def __init__(self, *args, actor, **kwargs):
@@ -48,6 +56,8 @@ class WorkbookImportForm(forms.Form):
         )
         if not actor.is_application_admin:
             self.fields.pop("department")
+        else:
+            self.fields["department"].required = True
 
     def clean_workbook(self):
         workbook = self.cleaned_data["workbook"]

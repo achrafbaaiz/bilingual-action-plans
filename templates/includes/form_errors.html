@@ -1,7 +1,13 @@
 {% load i18n %}
 {% if form.errors %}
-  <div class="form-alert form-error-summary" role="alert" aria-labelledby="form-error-title">
-    <strong id="form-error-title">{% trans "Please correct the following errors." %}</strong>
+  <div class="form-alert form-error-summary" role="alert" aria-labelledby="form-error-title" tabindex="-1" data-form-error-summary>
+    <div class="form-error-summary__heading">
+      <span class="form-error-summary__mark" aria-hidden="true">!</span>
+      <div>
+        <strong id="form-error-title">{% trans "Some information needs your attention. Check the highlighted fields below." %}</strong>
+        <p>{% trans "Your entries have been kept. Select a field below to correct it." %}</p>
+      </div>
+    </div>
     <ul>
       {% for field in form %}
         {% for error in field.errors %}

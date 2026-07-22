@@ -8,7 +8,12 @@ from typing import Any
 
 from openpyxl import load_workbook
 
-from apps.imports.mapping import SheetMapping, get_sheet_mapping
+from apps.imports.mapping import (
+    SheetMapping,
+    get_sheet_mapping,
+    header_target,
+    normalized_header,
+)
 
 
 @dataclass(frozen=True)
@@ -24,6 +29,7 @@ class ImportedActionRow:
     plan_type: str
     objective: str = ""
     measure: str = ""
+    description: str = ""
     forecast: str = ""
     realization: str = ""
     progress_rate: Decimal | None = None
@@ -47,18 +53,25 @@ class MissingWorkbookHeaderError(ValueError):
 def parse_sheet(path: Path | str, language: str, sheet_name: str) -> ParsedSheet:
     mapping = get_sheet_mapping(language, sheet_name)
     workbook = load_workbook(path, data_only=False)
-    sheet = workbook[mapping.sheet_name]
-    header_indexes = read_header_indexes(sheet, mapping)
+    sheet = resolve_worksheet(workbook, mapping)
+    header_row, header_indexes = read_header_indexes(sheet, mapping)
+    first_data_row = data_start_row(sheet, header_row, header_indexes)
     rows = []
     last_objective = ""
 
-    for row_number in range(mapping.first_data_row, sheet.max_row + 1):
+    for row_number in range(first_data_row, sheet.max_row + 1):
         row_values = {
-            column.target: normalize_cell(
-                merged_cell_value(sheet, row_number, header_indexes[column.header])
+            column.target: mapped_cell_value(
+                sheet,
+                row_number,
+                header_indexes[column.target],
+                column.target,
             )
             for column in mapping.columns
+            if column.target in header_indexes
         }
+        for column in mapping.columns:
+            row_values.setdefault(column.target, None)
         if is_ignored_row(row_values):
             continue
         if not row_values["objective"] and row_values["measure"] and last_objective:
@@ -71,26 +84,82 @@ def parse_sheet(path: Path | str, language: str, sheet_name: str) -> ParsedSheet
 
     return ParsedSheet(
         language=language,
-        sheet_name=mapping.sheet_name,
+        sheet_name=sheet.title,
         plan_type=mapping.plan_type,
         rows=tuple(rows),
     )
 
 
-def read_header_indexes(sheet, mapping: SheetMapping) -> dict[str, int]:
-    indexes = {}
-    for cell in sheet[mapping.header_row]:
-        if cell.value in mapping.headers:
-            indexes[cell.value] = cell.column
+def read_header_indexes(sheet, mapping: SheetMapping) -> tuple[int, dict[str, int]]:
+    required_targets = {
+        column.target
+        for column in mapping.columns
+        if mapping.plan_type in column.required_for
+    }
+    best_row = mapping.header_row
+    best_indexes = {}
+    for row_number in range(1, min(sheet.max_row, 20) + 1):
+        indexes = {}
+        for cell in sheet[row_number]:
+            target = header_target(mapping.language, cell.value)
+            if target is not None and target not in indexes:
+                indexes[target] = cell.column
+        if len(indexes) > len(best_indexes):
+            best_row = row_number
+            best_indexes = indexes
+        if required_targets.issubset(indexes):
+            return row_number, indexes
+
+    missing_targets = required_targets - set(best_indexes)
     missing_headers = [
-        header for header in mapping.required_headers if header not in indexes
+        column.header
+        for column in mapping.columns
+        if column.target in missing_targets
     ]
-    if missing_headers:
-        raise MissingWorkbookHeaderError(
-            f"Missing required headers on {mapping.sheet_name}: "
-            + ", ".join(missing_headers)
-        )
-    return indexes
+    raise MissingWorkbookHeaderError(
+        f"Missing required headers on {sheet.title}: "
+        + ", ".join(missing_headers)
+    )
+
+
+def resolve_worksheet(workbook, mapping: SheetMapping):
+    if mapping.sheet_name in workbook.sheetnames:
+        return workbook[mapping.sheet_name]
+    prefixes = {
+        "fr": {
+            "BILAN": ("bilan",),
+            "ADVANCEMENT": ("avancement",),
+            "PROJECT": ("projet", "programme d'action"),
+        },
+        "ar": {
+            "BILAN": ("حصيلة",),
+            "ADVANCEMENT": ("تتبع",),
+            "PROJECT": ("مشروع",),
+        },
+    }
+    expected_prefixes = prefixes[mapping.language][mapping.plan_type]
+    matches = [
+        title
+        for title in workbook.sheetnames
+        if normalized_header(title).startswith(expected_prefixes)
+    ]
+    if len(matches) == 1:
+        return workbook[matches[0]]
+    raise KeyError(
+        f"Worksheet {mapping.sheet_name!r} was not found and could not be detected."
+    )
+
+
+def data_start_row(sheet, header_row: int, header_indexes: dict[str, int]) -> int:
+    last_header_row = header_row
+    header_coordinates = {
+        sheet.cell(row=header_row, column=column).coordinate
+        for column in header_indexes.values()
+    }
+    for merged_range in sheet.merged_cells.ranges:
+        if any(coordinate in merged_range for coordinate in header_coordinates):
+            last_header_row = max(last_header_row, merged_range.max_row)
+    return last_header_row + 1
 
 
 def build_imported_row(
@@ -112,6 +181,7 @@ def build_imported_row(
         plan_type=mapping.plan_type,
         objective=text_value(row_values["objective"]),
         measure=text_value(row_values["measure"]),
+        description=text_value(row_values["description"]),
         forecast=text_value(row_values["forecast"]),
         realization=text_value(row_values["realization"]),
         progress_rate=percentage_value(row_values["progress_rate"]),
@@ -122,17 +192,29 @@ def build_imported_row(
 
 
 def merged_cell_value(sheet, row_number: int, column_number: int):
+    return merged_cell(sheet, row_number, column_number).value
+
+
+def merged_cell(sheet, row_number: int, column_number: int):
     cell = sheet.cell(row=row_number, column=column_number)
     if cell.value is not None:
-        return cell.value
+        return cell
 
     for merged_range in sheet.merged_cells.ranges:
         if cell.coordinate in merged_range:
             return sheet.cell(
                 row=merged_range.min_row,
                 column=merged_range.min_col,
-            ).value
-    return None
+            )
+    return cell
+
+
+def mapped_cell_value(sheet, row_number: int, column_number: int, target: str):
+    cell = merged_cell(sheet, row_number, column_number)
+    value = normalize_cell(cell.value)
+    if target == "progress_rate":
+        return percentage_value(value, number_format=cell.number_format)
+    return value
 
 
 def normalize_cell(value):
@@ -156,11 +238,13 @@ def decimal_value(value) -> Decimal | None:
         return None
 
 
-def percentage_value(value) -> Decimal | None:
+def percentage_value(value, *, number_format: str = "") -> Decimal | None:
     if value in (None, ""):
         return None
     if isinstance(value, (int, float, Decimal)):
         decimal = Decimal(str(value))
+        if "%" in number_format:
+            return decimal * 100
         return decimal * 100 if decimal <= 1 else decimal
     text = str(value).strip().replace("%", "")
     try:

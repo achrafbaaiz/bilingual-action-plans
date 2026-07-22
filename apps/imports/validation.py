@@ -55,12 +55,12 @@ def validate_row(row: ImportedActionRow) -> tuple[ImportRowError, ...]:
                     str(_("Progress rate is required for advancement rows.")),
                 )
             )
-        elif row.progress_rate < Decimal("0") or row.progress_rate > Decimal("100"):
+        elif row.progress_rate < Decimal("0") or row.progress_rate > Decimal("999.99"):
             errors.append(
                 ImportRowError(
                     row.source_row_number,
                     "progress_rate",
-                    str(_("Progress rate must be between 0 and 100.")),
+                    str(_("Progress rate must be between 0 and 999.99.")),
                 )
             )
 

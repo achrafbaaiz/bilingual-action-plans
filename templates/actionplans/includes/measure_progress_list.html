@@ -1,0 +1,20 @@
+{% load i18n %}
+<div class="measure-progress-list{% if compact %} measure-progress-list--compact{% endif %}">
+  {% for measure in item.measures.all %}
+    <div class="measure-progress-item">
+      <div class="measure-progress-item__heading">
+        <span><b>{{ measure.order }}</b>{{ measure.description }}</span>
+        <strong>{% if measure.progress_rate is not None %}{{ measure.progress_rate|floatformat:0 }}%{% else %}{% trans "Not provided" %}{% endif %}</strong>
+      </div>
+      <div class="progress-track" aria-hidden="true"><span style="width: {{ measure.progress_rate|default:0|floatformat:0 }}%"></span></div>
+    </div>
+  {% empty %}
+    <div class="measure-progress-item">
+      <div class="measure-progress-item__heading">
+        <span><b>1</b>{{ item.measure|default:_('No measure recorded') }}</span>
+        <strong>{{ item.effective_measure_progress_rate|default:0|floatformat:0 }}%</strong>
+      </div>
+      <div class="progress-track" aria-hidden="true"><span style="width: {{ item.effective_measure_progress_rate|default:0|floatformat:0 }}%"></span></div>
+    </div>
+  {% endfor %}
+</div>

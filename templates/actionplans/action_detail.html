@@ -22,22 +22,35 @@
   {% if item.action_plan.return_reason %}
     <div class="message message--warning"><strong>{% trans "Return reason" %}</strong><br>{{ item.action_plan.return_reason }}</div>
   {% endif %}
+  {% if item.action_plan.plan_year.closed %}
+    <div class="message message--info"><strong>{% trans "Historical commitment" %}</strong><br>{% trans "This planning cycle is closed. The record remains available for consultation and traceability." %}</div>
+  {% endif %}
 
   <div class="detail-layout">
     <section class="panel">
       <div class="detail-grid">
         <div><span>{% trans "Status" %}</span><strong><span class="status-pill status-pill--{{ item.action_plan.status|lower }}">{{ item.action_plan.get_status_display }}</span></strong></div>
-        <div><span>{% trans "Progress" %}</span><strong>{{ item.progress_rate|default:0|floatformat:0 }}%</strong></div>
+        <div><span>{% trans "Objective progress" %}</span><strong>{{ item.progress_rate|default:0|floatformat:0 }}%</strong></div>
+        <div><span>{% trans "Average measure progress" %}</span><strong>{{ item.effective_measure_progress_rate|default:0|floatformat:0 }}%</strong></div>
         <div><span>{% trans "Responsible" %}</span><strong>{{ item.responsible|default:"—" }}</strong></div>
         <div><span>{% trans "Deadline" %}</span><strong>{{ item.deadline|date:"d/m/Y"|default:"—" }}</strong></div>
         <div><span>{% trans "Budget" %}</span><strong>{{ item.budget_amount|default:"—" }}</strong></div>
         <div><span>{% trans "Last update" %}</span><strong>{{ item.updated_at|date:"d/m/Y H:i" }}</strong></div>
       </div>
-      <div class="content-block"><h2>{% trans "Measure" %}</h2><p>{{ item.measure|linebreaksbr }}</p></div>
+      <div class="content-block"><h2>{% trans "Measures and progress" %}</h2>{% include "actionplans/includes/measure_progress_list.html" with item=item %}</div>
+      {% if item.carried_from %}<div class="content-block"><h2>{% trans "Commitment origin" %}</h2><p><a href="{% url 'actionplans:action-detail' item.carried_from_id %}">{% trans "View the source commitment from the previous cycle" %}</a></p></div>{% endif %}
       {% if item.forecast %}<div class="content-block"><h2>{% trans "Forecast" %}</h2><p>{{ item.forecast|linebreaksbr }}</p></div>{% endif %}
       {% if item.realization %}<div class="content-block"><h2>{% trans "Realization" %}</h2><p>{{ item.realization|linebreaksbr }}</p></div>{% endif %}
       {% if item.description %}<div class="content-block"><h2>{% trans "Description" %}</h2><p>{{ item.description|linebreaksbr }}</p></div>{% endif %}
       {% if item.observations %}<div class="content-block"><h2>{% trans "Observations" %}</h2><p>{{ item.observations|linebreaksbr }}</p></div>{% endif %}
+      {% if item.extra_fields.all %}
+        <div class="content-block">
+          <h2>{% trans "Additional fields" %}</h2>
+          <dl class="custom-field-list">
+            {% for field in item.extra_fields.all %}<div><dt>{{ field.label }}</dt><dd>{{ field.value|linebreaksbr }}</dd></div>{% endfor %}
+          </dl>
+        </div>
+      {% endif %}
     </section>
 
     <aside class="panel">
@@ -87,7 +100,18 @@
     <div class="section-heading"><div><h2>{% trans "Activity history" %}</h2><p>{% trans "Recorded changes to this action" %}</p></div></div>
     <div class="timeline">
       {% for event in item.audit_events.all %}
-        <div class="timeline-entry"><strong>{{ event.get_event_type_display }}</strong><span>{{ event.description }}</span><small>{{ event.created_at|date:"d/m/Y H:i" }} · {{ event.actor|default:_('System') }}</small></div>
+        <div class="timeline-entry">
+          <strong>{{ event.get_event_type_display }}</strong>
+          <span>{{ event.description }}</span>
+          <small>{{ event.created_at|date:"d/m/Y H:i" }} · {{ event.actor|default:_('System') }}</small>
+          {% if event.change_rows %}
+            <dl class="change-list">
+              {% for change in event.change_rows %}
+                <div><dt>{{ change.label }}</dt><dd><span>{{ change.before }}</span><b aria-hidden="true">→</b><strong>{{ change.after }}</strong></dd></div>
+              {% endfor %}
+            </dl>
+          {% endif %}
+        </div>
       {% empty %}
         <p class="empty-state">{% trans "No activity has been recorded." %}</p>
       {% endfor %}

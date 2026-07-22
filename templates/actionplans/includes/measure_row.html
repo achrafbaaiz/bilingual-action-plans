@@ -1,0 +1,24 @@
+{% load i18n %}
+<div class="measure-field-row" data-measure-row>
+  {{ measure_form.id }}
+  {{ measure_form.ORDER.as_hidden }}
+  {{ measure_form.DELETE.as_hidden }}
+  <span class="measure-field-row__number" data-measure-number aria-hidden="true"></span>
+  <div class="field{% if measure_form.description.errors %} field--error{% endif %}{% if focus_field == 'measure' %} field--attention{% endif %}">
+    <label for="{{ measure_form.description.id_for_label }}">{{ measure_form.description.label }}<span class="required-marker" aria-hidden="true">*</span></label>
+    {{ measure_form.description }}
+    {% for error in measure_form.description.errors %}<span class="field-error" id="{{ measure_form.description.id_for_label }}-error-{{ forloop.counter }}" role="alert">{{ error }}</span>{% endfor %}
+  </div>
+  <div class="field{% if measure_form.progress_rate.errors %} field--error{% endif %}{% if focus_field == 'measure_progress' %} field--attention{% endif %}">
+    <label for="{{ measure_form.progress_rate.id_for_label }}">{{ measure_form.progress_rate.label }}<span class="required-marker" aria-hidden="true">*</span></label>
+    <div class="percentage-input">{{ measure_form.progress_rate }}<span aria-hidden="true">%</span></div>
+    {% if measure_form.progress_rate.help_text %}<small id="{{ measure_form.progress_rate.id_for_label }}-help">{{ measure_form.progress_rate.help_text }}</small>{% endif %}
+    {% for error in measure_form.progress_rate.errors %}<span class="field-error" id="{{ measure_form.progress_rate.id_for_label }}-error-{{ forloop.counter }}" role="alert">{{ error }}</span>{% endfor %}
+  </div>
+  <div class="measure-field-row__actions">
+    <button type="button" class="icon-button" data-measure-up title="{% trans 'Move up' %}" aria-label="{% trans 'Move up' %}">↑</button>
+    <button type="button" class="icon-button" data-measure-down title="{% trans 'Move down' %}" aria-label="{% trans 'Move down' %}">↓</button>
+    <button type="button" class="icon-button icon-button--danger" data-measure-remove title="{% trans 'Remove measure' %}" aria-label="{% trans 'Remove measure' %}">×</button>
+  </div>
+  {% for error in measure_form.non_field_errors %}<span class="field-error measure-field-row__error" role="alert">{{ error }}</span>{% endfor %}
+</div>

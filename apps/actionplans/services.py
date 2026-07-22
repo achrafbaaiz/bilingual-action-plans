@@ -55,6 +55,10 @@ def _ensure_department_actor(actor, plan: ActionPlan) -> None:
 
 
 def submit_plan(plan: ActionPlan, *, actor) -> ActionPlan:
+    if plan.plan_year.closed or not plan.plan_year.active:
+        raise ValidationError(
+            {"plan_year": _("Closed or inactive planning cycles are read-only.")}
+        )
     _ensure_transition(plan, ActionPlan.Status.SUBMITTED)
     _ensure_department_actor(actor, plan)
     if not user_has_capability(actor, Capability.CONTRIBUTE_ACTION_ITEMS):

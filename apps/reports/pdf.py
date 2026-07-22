@@ -26,14 +26,31 @@ def action_plans_pdf(*, filters: ReportFilters, actor) -> bytes:
             [
                 f"{item.action_plan.department.code} - {item.action_plan.get_plan_type_display()}",
                 f"{_('Objective')}: {item.objective}",
-                f"{_('Measure')}: {item.measure}",
-                f"{_('Progress rate')}: {item.progress_rate or 0}%",
+                *_measure_lines(item),
+                f"{_('Objective progress')}: {item.progress_rate or 0}%",
+                f"{_('Measure progress')}: "
+                f"{item.effective_measure_progress_rate or 0}%",
+                *[
+                    f"{field.label}: {field.value}"
+                    for field in item.extra_fields.all()
+                ],
                 "",
             ]
         )
     if len(lines) == 3:
         lines.append(_("No action items available."))
     return _simple_pdf(lines)
+
+
+def _measure_lines(item) -> list[str]:
+    measures = list(item.measures.all())
+    if not measures:
+        return [f"{_('Measure')}: {item.measure}"]
+    return [
+        f"{_('Measure')} {measure.order}: {measure.description} "
+        f"({measure.progress_rate if measure.progress_rate is not None else _('Not provided')}%)"
+        for measure in measures
+    ]
 
 
 def _simple_pdf(lines: list[str]) -> bytes:

@@ -10,11 +10,13 @@
 - Latest UI upgrade commit: `fdf1980 Add branded navigation and report center`.
 - Latest workflow and usability commit: `29adaaf Improve platform usability and year workflows`.
 - Latest action visibility fix: `c7739e0 Keep validated future actions visible`.
-- Last synchronized commit before this handoff: `4a757ab Update memory after
-  action visibility fix`.
-- Current handoff adds detailed review routes, explicit notification read
-  state, approval-request cancellation, complete form-error presentation, and
-  the refined operational interface described below.
+- Last synchronized commit before this handoff: `c2be58b Refine approval
+  workflows and interface`.
+- Current work adds multiple ordered measures with individual advancement,
+  ordered custom action fields, institution-wide manager visibility,
+  structured audit snapshots, and traceable annual cycle rollover as described
+  below. The report center now focuses on complete Bilan, action-plan progress,
+  and Programming documents rather than per-action report files.
 - Documentation baseline before this update: `6f2b86a Update project handoff documentation`.
 
 ## Product
@@ -134,14 +136,15 @@ Visible routes:
 - `/actions/audit/` provides the scoped audit history.
 - `/actions/notifications/` provides in-app workflow notifications.
 - `/imports/` validates and imports French or Arabic Excel worksheets.
-- `/reports/` provides the scoped report center with planning-cycle and
-  department filters plus print and download options.
+- `/reports/` provides one year/document selector for Bilan, action-plan
+  progress, and Programming. It opens one consolidated institutional table
+  containing every direction visible to the signed-in user.
 - `/dashboard/export.csv` downloads a login-protected dashboard CSV summary.
 - `/reports/action-plans.xlsx` downloads scoped action plans as Excel.
 - `/reports/action-plans.pdf` downloads a simple scoped PDF report.
 - `/reports/action-plans-bilingual.txt` downloads bilingual report text.
-- `/reports/action-plans/print/` renders a browser print report with `mode`
-  values `fr`, `ar`, or `bilingual`.
+- `/reports/action-plans/print/` renders the selected consolidated document for
+  browser preview, printing, or saving as PDF.
 - `/admin/` renders Django admin.
 - `/i18n/setlang/` handles language switching.
 
@@ -183,6 +186,7 @@ Next Todo task:
   - `PlanYear`
   - `ActionPlan`
   - `ActionItem`
+  - `ActionMeasure`
   - `Indicator`
 - Workflow services:
   - submit
@@ -205,10 +209,12 @@ Next Todo task:
 - CSV dashboard summary export, scoped to the signed-in user's department
   access.
 - Report exports:
-  - Excel action-plan workbooks with one sheet per plan type.
+  - Official period-specific Excel workbooks for Bilan, action-plan progress,
+    and Programming, with the option to export all three sheets together.
   - Simple PDF action-plan reports.
   - Bilingual text reports with explicit missing-translation markers.
-  - Browser print report views with French, Arabic, and bilingual modes.
+  - Browser print report views with French, Arabic, and bilingual modes and one
+    source-compatible institutional table across all visible directions.
 - AI-assisted generation infrastructure:
   - Versioned prompt templates for draft action items and summaries.
   - Draft action-plan proposal service that does not save official records.
@@ -252,7 +258,7 @@ Supported sheets:
 
 Importer capabilities:
 
-- Versioned mapping: `2026.07`
+- Versioned mapping: `2026.09`
 - Header-based parsing for French and Arabic workbooks.
 - Previous-year bilan rows.
 - Current-year advancement rows.
@@ -341,13 +347,14 @@ git diff --check
 
 Result:
 
-- 230 tests passed after notification ownership/read-state, approval
-  cancellation, detailed review, form-error, and interface regression coverage
-  was added.
-- Playwright verification covered the dashboard, actions, action form,
-  notifications, review details, confirmation dialogs, and sidebar at desktop
-  and mobile widths. French and Arabic RTL dashboards had no document overflow
-  or browser console errors.
+- 272 tests pass across action entry, multiple measures, custom fields, audit,
+  rollover, imports, permissions, approvals, notifications, and reports.
+- French and Arabic catalogs compile 611 messages each.
+- Playwright verification covers cross-direction read visibility, same-
+  direction editing, field-specific validation, the simplified report center,
+  the consolidated institutional table, 390 px mobile layouts, and Arabic RTL
+  without document overflow or browser console errors. Chromium renders the
+  selected report as an A4 landscape PDF with repeated table headers.
 - Django system check passed.
 - No missing migrations.
 - Whitespace check passed.
@@ -395,8 +402,8 @@ KPIs, audit events, notifications, and a pending research-budget approval.
 - Sidebar navigation marks the current dashboard, actions, approvals, audit,
   import, or reports workspace, including nested pages.
 - `/reports/` is the report center. It replaces the old direct redirect to the
-  2026 print report and lets users select a planning cycle and visible
-  department before printing or exporting.
+  2026 print report and now provides one real-year/document selector before
+  opening the consolidated print preview.
 - Dynamic period navigation and future-year action creation are implemented in
   commit `29adaaf`; future work must preserve the Bilan/current/programming
   mapping in `apps/actionplans/periods.py`.
@@ -435,3 +442,160 @@ KPIs, audit events, notifications, and a pending research-budget approval.
 - Final verification on 2026-07-17: 230 tests passed; `manage.py check`,
   `makemigrations --check`, and `git diff --check` passed; desktop/mobile French
   and mobile Arabic RTL browser checks reported no overflow or console errors.
+
+## 2026-07-20 Handoff
+
+- `ActionItem.progress_rate` remains objective-level advancement. Migration
+  `0011` introduces ordered `ActionMeasure` children so one action can contain
+  several measures, each with its own progress rate. Existing measure text and
+  progress are migrated into a first child without data loss. Legacy summary
+  fields remain synchronized for compatibility, while
+  `effective_measure_progress_rate` calculates the real child-measure average.
+- The normal action form has a dynamic measure editor with add, remove, and
+  move controls. At least one measure and one progress value are required;
+  every error is included in the form summary. Lists, details, approval review,
+  plan review, dashboard records, audit snapshots, Excel/PDF/text exports, and
+  print reports expose measure-level progress.
+- Progress accepts institutional overachievement values through 999.99%. Excel
+  percentage-formatted cells such as `1.5` are imported as `150%`, while the
+  visible progress track remains contained.
+- Actions can have any number of ordered `ActionItemExtraField` records. The
+  normal form has an accessible `+` editor with move-up, move-down, and removal
+  controls. Extra fields are validated, audited, displayed on action and review
+  pages, copied during rollover/generation, and included in Excel, PDF, text,
+  and print reports.
+- Direction managers can read all institutional actions and corresponding
+  dashboard, report, and audit data. Contributors and viewers remain scoped to
+  their direction. Editing, submission, and approval requests remain limited
+  to the owning direction and an open, editable cycle.
+- Action creation and updates now store structured before/after snapshots in
+  append-only `AuditEvent.changes`. Detail and audit pages expose field-level
+  differences, including indicators and custom fields.
+- Application administrators can close a cycle from the action register.
+  `close_and_rollover_plan_year` refuses closure while submitted plans or
+  pending approvals exist, marks the old cycle read-only with actor/timestamp,
+  creates the following reference cycle, and copies current advancement into
+  traceable Bilan records linked by `carried_from`. Closed cycles remain
+  selectable for historical consultation.
+- Deterministic next-year project generation now also preserves source lineage,
+  custom fields, effective measure progress as the KPI baseline, and a rollover
+  audit event.
+- Excel mapping version `2026.09` detects dated sheet names and variable header
+  rows. The supplied institutional workbook at `/home/achraf/Stage/Bilan 2025
+  et Avancement 2026 et projet 2027 FR - 30 Juin 2026.xlsx` parses as 26 Bilan,
+  32 Avancement, and 8 Projet rows. Its long objective, measure, description,
+  progress, indicator, forecast, realization, and observation headers are
+  recognized without changing the original file. Repeated objectives are
+  grouped into 7 Bilan actions and 7 Avancement actions, with up to 10 ordered
+  measures per action; the 8 Projet rows remain 8 actions.
+- An individual-action workbook implementation remains covered internally, but
+  its public `/reports/actions/<id>.xlsx` route, report selector, and action
+  detail download were removed. The supported report workflow is the
+  consolidated year/document preview described in the latest handoff below.
+- Consolidated report queries use `scope_action_plans_to_user`, so
+  contributors/viewers cannot discover another direction's actions while
+  direction managers and administrators retain institution-wide read access.
+- The normal create/edit form now mirrors the supplied workbook instead of
+  exposing every optional model field. Routine entry contains the cycle,
+  period, objective, optional action date/deadline, ordered measures and
+  progress, period-specific brief description/forecast/realization/indicator/
+  observations, and ordered custom fields. Category, responsible person,
+  budget, duplicate objective progress, and detailed KPI value controls are
+  absent from normal entry.
+- Objective progress is synchronized automatically to the average measure
+  progress. Editing through the simplified form preserves legacy values in the
+  omitted model fields, and the custom-field `+` editor remains available. An
+  indicator label can be recorded before optional numeric values are known,
+  matching the source workbook workflow.
+- The compound action form now presents all main, measure, and custom-field
+  errors once at the top with exact context such as `Mesure 1 - Avancement`.
+  Invalid controls are highlighted, linked to their inline message, and the
+  first invalid control receives focus without losing submitted values.
+  Progress validation uses clear 0-999.99 business messages instead of Django
+  decimal-storage messages.
+- Recurring measure averages are rounded to two decimals before model
+  validation, preventing duplicate low-level decimal errors during action
+  creation.
+- A non-editable selected plan is identified before data entry by its real
+  period, year, direction, and status. The notice follows period/year changes
+  in the browser, and an invalid submitted choice highlights the period control.
+- All four departmental demo accounts are direction managers. They can consult
+  institution-wide actions and reports, while writes remain restricted to
+  their assigned direction and editable plan statuses.
+- Project actions now require a forecast when they are created or edited, and
+  Bilan actions require a realization. Both controls carry a period-aware
+  required marker, server-side validation, complete summary/inline errors, and
+  a burgundy error state. This prevents new records from reaching submission
+  with the missing values found in older local data.
+- Submitting an older incomplete plan no longer produces one repeated flash
+  message. The action register shows a scoped correction panel grouped by
+  action, explains each missing business field, and links to the exact edit
+  form with that field highlighted and focused. The local Recherche Project
+  2027 plan correctly identifies its six incomplete actions (orders 3-8).
+- The printable plan report evolved from a generic register into the
+  period-specific institutional workbook structure. The final design is the
+  single consolidated table documented in the latest handoff below; it does
+  not create separate direction sheets or plan-level page breaks.
+- Verification after these corrections: 265 tests passed; `manage.py check`,
+  `makemigrations --check`, and `git diff --check` passed. French and Arabic
+  catalogs compile 546 messages. Playwright verified the six-action correction
+  workflow, red forecast focus, desktop/mobile overflow, seven report tables,
+  Arabic RTL, and an 81 KB eight-page A4 PDF with no console errors.
+
+## 2026-07-22 Frontend Refinement
+
+- The shared application shell now uses a more readable operational scale,
+  calmer cool-neutral surfaces, a clearer active navigation state, a useful
+  desktop top-bar context, and a keyboard skip link that remains visually
+  hidden until focused. The light logo/sidebar identity and restrained green,
+  burgundy, and amber semantic colors remain intact.
+- Dashboard metrics, annual period controls, filters, tables, notifications,
+  approval queues, report options, and empty states now share consistent
+  spacing, typography, borders, and control dimensions. Printable/downloadable
+  report choices are presented in a compact two-column workspace on desktop.
+- Action and import forms are centered at a stable working width. Their save
+  controls stay available while scrolling, measure/custom-field records have a
+  stronger row hierarchy, placeholders use concrete institutional wording, and
+  mobile action tables become separated scan-friendly records.
+- Shared and compound form error summaries now confirm that entered values were
+  retained, link every error to its exact field, focus the first correction,
+  connect help/error text through `aria-describedby`, and show a consistent
+  burgundy field state. Primary action, measure, approval, and import fields use
+  explicit corrective messages instead of generic required/invalid text.
+- A bound departmental action form no longer renders its internal department
+  value as an unlabeled field after validation. Application administrators must
+  now select the destination department explicitly before an Excel import.
+- French and Arabic catalogs compile 573 messages. Final verification: 266
+  tests passed; `manage.py check`, `makemigrations --check`, and
+  `git diff --check` passed. Playwright covered dashboard, actions, form errors,
+  reports, 390 px mobile records, and Arabic RTL with no horizontal overflow or
+  console errors.
+
+## 2026-07-22 Simplified Consolidated Reports
+
+- `/reports/` has one control: a year/document selector listing Bilan for the
+  previous calendar year, Plan d'action for the reference year, and
+  Programming for the following year. One button opens the selected document.
+  There are no report cards, statistics, action selectors, department filters,
+  language filters, or charts in the report center.
+- The preview contains one continuous institutional table across every
+  direction visible to the actor. Direction labels are separator rows in the
+  same table, not separate report sheets or forced print pages. Direction
+  managers and administrators see the complete institution; restricted roles
+  remain scoped by `scope_action_plans_to_user`.
+- The table follows the supplied workbook. Objectives span their ordered
+  measure rows. Bilan uses objective/measure/indicator/forecast/achievement/
+  observation; Action plan uses objective/measure/description/progress/
+  observation; Programming uses objective/measure/indicator/forecast/
+  observation.
+- The browser page is the visualization. Its toolbar contains only Back and
+  Print/save PDF, and print CSS keeps the same table, colors, repeated headers,
+  and A4 landscape format. No canvas or summary chart is involved.
+- The public per-action report route remains removed. Existing aggregate Excel,
+  PDF, and bilingual text endpoints remain available for compatibility, while
+  the normal report workflow is select, preview, and print.
+- Final verification for this correction: 272 tests passed; `manage.py check`,
+  `makemigrations --check`, and `git diff --check` passed. French and Arabic
+  catalogs compile 611 messages each. Playwright verified desktop, 390 px
+  mobile, Arabic RTL, the single-table preview, and an A4 landscape PDF with no
+  browser console errors.

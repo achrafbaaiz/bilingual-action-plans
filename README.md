@@ -73,16 +73,20 @@ password passed to `seed_demo`.
 - Secretariat General: approvals, budgets, HR, facilities, and global
   oversight.
 
-Department users only see their own records. Global administrators can see
-all directions without silently editing departmental records through the
-operational interface. Approval requests notify the Secretariat General, and
-creates, edits, submissions, returns, validations, approvals, and rejections
-are written to the audit history.
+Direction managers can consult the records of all four directions but can only
+create or modify actions owned by their assigned direction. Contributors and
+viewers remain limited to their own direction, while global administrators
+retain institution-wide oversight. Approval requests notify the Secretariat
+General, and creates, edits, submissions, returns, validations, approvals, and
+rejections are written to the audit history.
 
 The sidebar uses the institution logo and keeps the current workspace visibly
-selected. The **Reports** entry opens `/reports/`, where users select a planning
-cycle and visible department before opening a French, Arabic, or bilingual
-print report or downloading Excel, PDF, and text exports.
+selected. The **Reports** entry opens `/reports/`, where one selector lists the
+available **Bilan**, **Plan d'action**, and **Programmation** documents with
+their real calendar years. Opening a document shows one institutional table
+containing every direction visible to the signed-in user. The preview can be
+printed or saved as PDF without charts, report cards, or separate pages per
+direction.
 
 The dashboard and action register expose every planning cycle through a compact
 segmented button control: **Bilan**, **Current tracking**, and **Programming**. The real
@@ -104,18 +108,19 @@ decisions, and visible loading feedback for longer operations.
 
 1. A department manager or contributor enters the reference year and chooses
    **Bilan**, **Current tracking**, or **Programming**, then records its objective,
-   measure, deadline, budget,
-   responsible user, progress, observations, and primary indicator.
+   optional date, ordered measures and progress, observations, and the
+   period-specific description, realization, forecast, or indicator fields.
 2. Department users update progress and achieved indicator values throughout
    the cycle. Their dashboard immediately reflects scoped totals, overdue work,
    category distribution, and indicator progress.
 3. Plans move from draft to submitted, then to validated or returned. Actions
    that need an institutional decision can be sent separately to the approval
-   queue.
+   queue. Submitted or validated plans are read-only; the action form names the
+   locked period and status before data entry is completed.
 4. Secretariat General reviewers approve or reject requests. The requester is
    notified and the decision is recorded in the audit history.
-5. Authorized users validate/import Excel data and generate filtered reports
-   for a planning cycle and department.
+5. Authorized users validate/import Excel data, choose an annual institutional
+   document, then preview and print its consolidated table.
 
 The operational pages are `/`, `/actions/`, `/actions/approvals/`,
 `/actions/audit/`, `/actions/notifications/`, `/imports/`, and `/reports/`.

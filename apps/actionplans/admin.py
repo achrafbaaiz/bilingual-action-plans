@@ -2,10 +2,12 @@ from django.contrib import admin
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .audit import record_audit_event
+from .audit import action_item_changes, action_item_snapshot, record_audit_event
 
 from .models import (
     ActionItem,
+    ActionItemExtraField,
+    ActionMeasure,
     ActionPlan,
     ApprovalRequest,
     AuditEvent,
@@ -48,6 +50,9 @@ class ActionItemAdminForm(forms.ModelForm):
             active=True,
         ).order_by("code")
         if self.instance and self.instance.action_plan_id:
+            self.audit_before = (
+                action_item_snapshot(self.instance) if self.instance.pk else None
+            )
             plan = self.instance.action_plan
             self.fields["planning_year"].initial = plan.plan_year.current_year
             self.fields["department"].initial = plan.department_id
@@ -101,7 +106,13 @@ class PlanYearAdmin(admin.ModelAdmin):
     )
     list_filter = ("active", "closed")
     search_fields = ("current_year",)
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = (
+        "closed",
+        "closed_by",
+        "closed_at",
+        "created_at",
+        "updated_at",
+    )
     ordering = ("-current_year",)
 
 
@@ -141,7 +152,6 @@ class ActionItemInline(admin.TabularInline):
     fields = (
         "order",
         "objective",
-        "measure",
         "forecast",
         "realization",
         "progress_rate",
@@ -166,6 +176,21 @@ class IndicatorInline(admin.TabularInline):
     )
 
 
+class ActionItemExtraFieldInline(admin.TabularInline):
+    model = ActionItemExtraField
+    extra = 0
+    fields = ("order", "label", "value")
+    ordering = ("order", "id")
+
+
+class ActionMeasureInline(admin.TabularInline):
+    model = ActionMeasure
+    extra = 1
+    min_num = 1
+    fields = ("order", "description", "progress_rate")
+    ordering = ("order", "id")
+
+
 @admin.register(ActionItem)
 class ActionItemAdmin(admin.ModelAdmin):
     form = ActionItemAdminForm
@@ -182,7 +207,6 @@ class ActionItemAdmin(admin.ModelAdmin):
                     "order",
                     "category",
                     "objective",
-                    "measure",
                     "responsible",
                     "forecast",
                     "realization",
@@ -192,6 +216,7 @@ class ActionItemAdmin(admin.ModelAdmin):
                     "deadline",
                     "budget_amount",
                     "source_row_number",
+                    "carried_from",
                 ),
             },
         ),
@@ -203,6 +228,7 @@ class ActionItemAdmin(admin.ModelAdmin):
         "objective",
         "responsible",
         "progress_rate",
+        "measure_average",
         "deadline",
         "source_row_number",
     )
@@ -210,15 +236,28 @@ class ActionItemAdmin(admin.ModelAdmin):
     search_fields = (
         "objective",
         "measure",
+        "measures__description",
         "forecast",
         "realization",
         "observations",
     )
     ordering = ("action_plan", "order")
-    inlines = [IndicatorInline]
+    readonly_fields = ("carried_from",)
+    inlines = [ActionMeasureInline, IndicatorInline, ActionItemExtraFieldInline]
+
+    @admin.display(description=_("measure progress"))
+    def measure_average(self, obj):
+        return obj.effective_measure_progress_rate
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        obj = form.instance
+        obj._prefetched_objects_cache = {}
+        obj.synchronize_measure_summary()
+        obj._prefetched_objects_cache = {}
         record_audit_event(
             actor=request.user,
             event_type=(
@@ -233,6 +272,10 @@ class ActionItemAdmin(admin.ModelAdmin):
             )
             % {"action": obj},
             item=obj,
+            changes=action_item_changes(
+                getattr(form, "audit_before", None),
+                action_item_snapshot(obj),
+            ),
         )
 
 

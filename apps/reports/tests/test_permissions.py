@@ -30,14 +30,14 @@ class ReportPermissionMatrixTests(TestCase):
             department=cls.planning,
             plan_type=ActionPlan.PlanType.ADVANCEMENT,
         )
-        ActionItem.objects.create(
+        cls.general_item = ActionItem.objects.create(
             action_plan=cls.general_plan,
             order=1,
             objective="General restricted objective",
             measure="General measure",
             progress_rate=50,
         )
-        ActionItem.objects.create(
+        cls.planning_item = ActionItem.objects.create(
             action_plan=cls.planning_plan,
             order=1,
             objective="Planning restricted objective",
@@ -67,11 +67,10 @@ class ReportPermissionMatrixTests(TestCase):
 
             self.assertEqual(response.status_code, 302)
 
-    def test_viewer_contributor_and_manager_see_only_assigned_department(self):
+    def test_viewer_and_contributor_see_only_assigned_department(self):
         roles = [
             get_user_model().Role.VIEWER,
             get_user_model().Role.CONTRIBUTOR,
-            get_user_model().Role.DIRECTION_MANAGER,
         ]
         for role in roles:
             user = self.make_user(
@@ -89,6 +88,22 @@ class ReportPermissionMatrixTests(TestCase):
             self.assertContains(response, "General restricted objective")
             self.assertNotContains(response, "Planning restricted objective")
             self.client.logout()
+
+    def test_direction_manager_sees_institution_wide_reports(self):
+        manager = self.make_user(
+            username="report-direction-manager",
+            role=get_user_model().Role.DIRECTION_MANAGER,
+            department=self.general,
+        )
+        self.client.force_login(manager)
+
+        response = self.client.get(
+            reverse("reports:action-plans-print"),
+            {"plan_year": self.plan_year.pk},
+        )
+
+        self.assertContains(response, "General restricted objective")
+        self.assertContains(response, "Planning restricted objective")
 
     def test_admin_and_superuser_see_cross_department_reports(self):
         users = [
@@ -146,3 +161,54 @@ class ReportPermissionMatrixTests(TestCase):
         content = response.content.decode()
         self.assertIn("General restricted objective", content)
         self.assertNotIn("Planning restricted objective", content)
+
+    def test_report_index_does_not_embed_action_data(self):
+        contributor = self.make_user(
+            username="report-index-contributor",
+            role=get_user_model().Role.CONTRIBUTOR,
+            department=self.general,
+        )
+        self.client.force_login(contributor)
+
+        response = self.client.get(reverse("reports:index"))
+
+        self.assertNotContains(response, "General restricted objective")
+        self.assertNotContains(response, "Planning restricted objective")
+        self.assertContains(response, 'name="document"')
+
+    def test_direction_manager_can_print_each_institutional_period(self):
+        manager = self.make_user(
+            username="report-period-manager",
+            role=get_user_model().Role.DIRECTION_MANAGER,
+            department=self.general,
+        )
+        self.client.force_login(manager)
+
+        for plan_type in ActionPlan.PlanType.values:
+            response = self.client.get(
+                reverse("reports:action-plans-print"),
+                {
+                    "plan_year": self.plan_year.pk,
+                    "plan_type": plan_type,
+                },
+            )
+            self.assertEqual(response.status_code, 200)
+
+    def test_direction_manager_can_export_a_visible_department_period(self):
+        manager = self.make_user(
+            username="report-department-manager",
+            role=get_user_model().Role.DIRECTION_MANAGER,
+            department=self.general,
+        )
+        self.client.force_login(manager)
+
+        response = self.client.get(
+            reverse("reports:action-plans-excel"),
+            {
+                "plan_year": self.plan_year.pk,
+                "plan_type": ActionPlan.PlanType.ADVANCEMENT,
+                "department": self.planning.pk,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)

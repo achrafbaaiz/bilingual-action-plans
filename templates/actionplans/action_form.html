@@ -11,14 +11,25 @@
 
   <form method="post" class="record-form" novalidate>
     {% csrf_token %}
-    {% include "includes/form_errors.html" %}
+    {% include "actionplans/includes/action_form_errors.html" %}
+
+    {% if form.selected_plan_lock and not form.is_bound %}
+      <div class="message message--warning plan-lock-notice" data-plan-lock-notice data-plan-type="{{ form.selected_plan_lock.plan_type }}" data-reference-year="{{ form.selected_plan_lock.plan_year.current_year }}">
+        <span>
+          <strong>{% trans "This plan is read-only" %}</strong><br>
+          {% blocktrans with period=form.selected_plan_lock.get_plan_type_display year=form.selected_plan_lock.expected_calendar_year department=form.selected_plan_lock.department status=form.selected_plan_lock.get_status_display %}The {{ period }} {{ year }} plan for {{ department }} is currently {{ status }}. Its approved content remains available for consultation.{% endblocktrans %}
+        </span>
+        <a class="button button--secondary" href="{% url 'actionplans:action-list' %}?cycle={{ form.selected_plan_lock.plan_year_id }}&amp;period={{ form.selected_plan_lock.plan_type }}">{% trans "View this plan" %}</a>
+      </div>
+    {% endif %}
 
     <section class="form-section">
-      <div class="form-section__heading"><div><h2>{% trans "Planning" %}</h2><p>{% trans "Cycle, action year and operational category" %}</p></div></div>
+      <div class="form-section__heading"><div><h2>{% trans "Action" %}</h2></div></div>
       <div class="form-grid">
         {% include "includes/form_field.html" with field=form.reference_year %}
-        {% if form.department %}{% include "includes/form_field.html" with field=form.department %}{% endif %}
-        <div class="field field--wide">
+        {% if form.show_department_field %}{% include "includes/form_field.html" with field=form.department %}{% endif %}
+        {% include "includes/form_field.html" with field=form.deadline %}
+        <div id="{{ form.plan_type.id_for_label }}" class="field field--wide{% if form.plan_type.errors %} field--error{% endif %}" tabindex="-1">
           <span class="field-label">{{ form.plan_type.label }} <span class="required-marker" aria-hidden="true">*</span></span>
           <div class="year-option-group" role="radiogroup" aria-label="{{ form.plan_type.label }}">
             {% for option in period_options %}
@@ -29,42 +40,63 @@
               </label>
             {% endfor %}
           </div>
-          {% for error in form.plan_type.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          {% for error in form.plan_type.errors %}<span class="field-error" id="{{ form.plan_type.id_for_label }}-error-{{ forloop.counter }}" role="alert">{{ error }}</span>{% endfor %}
         </div>
-        {% include "includes/form_field.html" with field=form.category %}
-      </div>
-    </section>
-
-    <section class="form-section">
-      <div class="form-section__heading"><div><h2>{% trans "Action details" %}</h2><p>{% trans "Objective, measure, owner and deadline" %}</p></div></div>
-      <div class="form-grid">
         {% include "includes/form_field.html" with field=form.objective wide=True %}
-        {% include "includes/form_field.html" with field=form.measure wide=True %}
-        {% include "includes/form_field.html" with field=form.responsible %}
-        {% include "includes/form_field.html" with field=form.deadline %}
       </div>
     </section>
 
+    <section class="form-section" data-measures>
+      <div class="form-section__heading">
+        <div>
+          <h2>{% trans "Measures and progress" %}</h2>
+        </div>
+      </div>
+      {{ measure_formset.management_form }}
+      <div class="measure-fields" data-measure-list>
+        {% for measure_form in measure_formset %}
+          {% include "actionplans/includes/measure_row.html" with measure_form=measure_form focus_field=focus_field %}
+        {% endfor %}
+      </div>
+      <template data-measure-template>
+        {% include "actionplans/includes/measure_row.html" with measure_form=measure_formset.empty_form focus_field=focus_field %}
+      </template>
+      <button class="add-field-button" type="button" data-measure-add>
+        <span aria-hidden="true">+</span>
+        {% trans "Add a measure" %}
+      </button>
+    </section>
+
     <section class="form-section">
-      <div class="form-section__heading"><div><h2>{% trans "Operational tracking" %}</h2><p>{% trans "Progress, budget and execution information" %}</p></div></div>
+      <div class="form-section__heading"><div><h2>{% trans "Tracking information" %}</h2></div></div>
       <div class="form-grid">
-        {% include "includes/form_field.html" with field=form.progress_rate %}
-        {% include "includes/form_field.html" with field=form.budget_amount %}
-        {% include "includes/form_field.html" with field=form.forecast wide=True show_for="PROJECT" %}
-        {% include "includes/form_field.html" with field=form.realization wide=True show_for="BILAN" %}
-        {% include "includes/form_field.html" with field=form.description wide=True %}
+        {% include "includes/form_field.html" with field=form.description wide=True show_for="ADVANCEMENT" %}
+        {% include "includes/form_field.html" with field=form.indicator_label wide=True show_for="BILAN PROJECT" required_for="PROJECT" conditional_required=True %}
+        {% include "includes/form_field.html" with field=form.forecast wide=True show_for="PROJECT" required_for="PROJECT" conditional_required=True %}
+        {% include "includes/form_field.html" with field=form.realization wide=True show_for="BILAN" required_for="BILAN" conditional_required=True %}
         {% include "includes/form_field.html" with field=form.observations wide=True %}
       </div>
     </section>
 
-    <section class="form-section">
-      <div class="form-section__heading"><div><h2>{% trans "Primary indicator" %}</h2><p>{% trans "Target and achieved value" %}</p></div></div>
-      <div class="form-grid">
-        {% include "includes/form_field.html" with field=form.indicator_label %}
-        {% include "includes/form_field.html" with field=form.indicator_unit %}
-        {% include "includes/form_field.html" with field=form.indicator_target %}
-        {% include "includes/form_field.html" with field=form.indicator_achieved %}
+    <section class="form-section" data-extra-fields>
+      <div class="form-section__heading">
+        <div>
+          <h2>{% trans "Additional fields" %}</h2>
+        </div>
       </div>
+      {{ extra_formset.management_form }}
+      <div class="extra-fields" data-extra-field-list>
+        {% for extra_form in extra_formset %}
+          {% include "actionplans/includes/extra_field_row.html" with extra_form=extra_form %}
+        {% endfor %}
+      </div>
+      <template data-extra-field-template>
+        {% include "actionplans/includes/extra_field_row.html" with extra_form=extra_formset.empty_form %}
+      </template>
+      <button class="add-field-button" type="button" data-extra-field-add>
+        <span aria-hidden="true">+</span>
+        {% trans "Add a custom field" %}
+      </button>
     </section>
 
     <div class="form-actions">
@@ -73,19 +105,4 @@
     </div>
   </form>
 
-  <script>
-    (() => {
-      const referenceYear = document.getElementById("id_reference_year");
-      if (!referenceYear) return;
-      const updateYears = () => {
-        const year = Number(referenceYear.value);
-        if (!Number.isFinite(year)) return;
-        document.querySelectorAll("[data-period-offset]").forEach((node) => {
-          node.textContent = year + Number(node.dataset.periodOffset);
-        });
-      };
-      referenceYear.addEventListener("input", updateYears);
-      updateYears();
-    })();
-  </script>
 {% endblock %}

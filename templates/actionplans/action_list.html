@@ -4,15 +4,23 @@
 {% block content %}
   <div class="page-header">
     <div><h1>{% trans "Actions" %}</h1><p>{{ result_count }} {% trans "actions" %}</p></div>
-    {% if can_create %}
-      <a class="button button--primary" href="{% url 'actionplans:action-create' %}{% if selected_cycle %}?reference_year={{ selected_cycle.current_year }}{% if selected_period != 'ALL' %}&amp;plan_type={{ selected_period }}{% endif %}{% endif %}">{% trans "New action" %}</a>
-    {% endif %}
+    <div class="page-actions">
+      {% if can_close_cycle %}
+        <form method="post" action="{% url 'actionplans:cycle-close' selected_cycle.pk %}">
+          {% csrf_token %}
+          <button class="button button--danger" type="submit" data-confirm="{% trans 'Close this cycle and prepare next year’s bilan? Existing commitments will remain available as read-only history.' %}" data-confirm-label="{% trans 'Close cycle' %}" data-loading-label="{% trans 'Closing...' %}">{% trans "Close cycle" %}</button>
+        </form>
+      {% endif %}
+      {% if can_create %}
+        <a class="button button--primary" href="{% url 'actionplans:action-create' %}{% if selected_cycle %}?reference_year={{ selected_cycle.current_year }}{% if selected_period != 'ALL' %}&amp;plan_type={{ selected_period }}{% endif %}{% endif %}">{% trans "New action" %}</a>
+      {% endif %}
+    </div>
   </div>
 
   {% if selected_cycle %}
     <section class="period-toolbar" aria-label="{% trans 'Annual horizon' %}">
       <form method="get" class="period-toolbar__form">
-        <label class="period-cycle" for="period-cycle"><span>{% trans "Reference cycle" %}</span><select id="period-cycle" name="cycle" data-auto-submit>{% for year in plan_years %}<option value="{{ year.pk }}"{% if selected_cycle.pk == year.pk %} selected{% endif %}>{{ year.current_year }}</option>{% endfor %}</select></label>
+        <label class="period-cycle" for="period-cycle"><span>{% trans "Reference cycle" %}</span><select id="period-cycle" name="cycle" data-auto-submit>{% for year in plan_years %}<option value="{{ year.pk }}"{% if selected_cycle.pk == year.pk %} selected{% endif %}>{{ year.current_year }}{% if year.closed %} · {% trans "Closed" %}{% endif %}</option>{% endfor %}</select></label>
         <div class="period-button-group">
           {% for period in period_rows %}
             <button class="period-button{% if period.selected %} is-selected{% endif %}" type="submit" name="period" value="{{ period.value }}" {% if period.selected %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>
@@ -25,6 +33,39 @@
     </section>
   {% endif %}
 
+  {% if plan_validation %}
+    <section class="plan-corrections" tabindex="-1" data-plan-validation-panel aria-labelledby="plan-corrections-title">
+      <div class="plan-corrections__header">
+        <div>
+          <p>{{ plan_validation.plan.department }} · {{ plan_validation.plan.get_plan_type_display }} {{ plan_validation.plan.expected_calendar_year }}</p>
+          <h2 id="plan-corrections-title">{% trans "This plan is not ready for submission" %}</h2>
+          <span>{% trans "Correct the highlighted actions below, then submit the plan again." %}</span>
+        </div>
+      </div>
+      {% for error in plan_validation.general_errors %}
+        <div class="plan-corrections__general">
+          <strong>{{ error }}</strong>
+          <a class="button button--primary" href="{% url 'actionplans:action-create' %}?reference_year={{ plan_validation.plan.plan_year.current_year }}&amp;plan_type={{ plan_validation.plan.plan_type }}">{% trans "New action" %}</a>
+        </div>
+      {% endfor %}
+      <div class="plan-corrections__list">
+        {% for row in plan_validation.rows %}
+          <article class="plan-correction-row">
+            <div>
+              <a class="plan-correction-row__action" href="{% url 'actionplans:action-detail' row.item.pk %}">{% trans "Action" %} {{ row.item.order }} · {{ row.item.objective }}</a>
+              <ul>
+                {% for issue in row.issues %}
+                  <li><strong>{{ issue.label }}</strong><span>{{ issue.message }}</span></li>
+                {% endfor %}
+              </ul>
+            </div>
+            <a class="button button--secondary" href="{% url 'actionplans:action-edit' row.item.pk %}?focus={{ row.focus }}">{% trans "Correct this action" %}</a>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
   <form method="get" class="filter-bar">
     <input type="hidden" name="period" value="{{ selected_period }}">
     {% if selected_cycle %}<input type="hidden" name="cycle" value="{{ selected_cycle.pk }}">{% endif %}
@@ -34,10 +75,10 @@
   </form>
 
   <section class="panel panel--flush">
-    <div class="table-wrap"><table class="mobile-records"><thead><tr><th>{% trans "Action" %}</th><th>{% trans "Direction" %}</th><th>{% trans "Year and plan" %}</th><th>{% trans "Responsible" %}</th><th>{% trans "Progress" %}</th><th>{% trans "Deadline" %}</th></tr></thead><tbody>
+    <div class="table-wrap"><table class="mobile-records"><thead><tr><th>{% trans "Action" %}</th><th>{% trans "Direction" %}</th><th>{% trans "Year and plan" %}</th><th>{% trans "Responsible" %}</th><th>{% trans "Objective progress" %}</th><th>{% trans "Measures and progress" %}</th><th>{% trans "Deadline" %}</th></tr></thead><tbody>
       {% for item in items %}
-        <tr><td data-label="{% trans 'Action' %}"><a href="{% url 'actionplans:action-detail' item.pk %}">{{ item.objective }}</a><small>{{ item.get_category_display }}</small></td><td data-label="{% trans 'Direction' %}">{{ item.action_plan.department }}</td><td data-label="{% trans 'Year and plan' %}"><strong>{{ item.action_plan.expected_calendar_year }}</strong> · {{ item.action_plan.get_plan_type_display }}<small><span class="status-pill status-pill--{{ item.action_plan.status|lower }}">{{ item.action_plan.get_status_display }}</span></small></td><td data-label="{% trans 'Responsible' %}">{{ item.responsible|default:"—" }}</td><td data-label="{% trans 'Progress' %}"><div class="table-progress"><span><i style="width: {{ item.progress_rate|default:0|floatformat:0 }}%"></i></span><strong>{{ item.progress_rate|default:0|floatformat:0 }}%</strong></div></td><td data-label="{% trans 'Deadline' %}">{{ item.deadline|date:"d/m/Y"|default:"—" }}</td></tr>
-      {% empty %}<tr><td colspan="6"><div class="empty-state"><strong>{% trans "No actions match these filters." %}</strong><span>{% trans "Change the filters or create a new action." %}</span>{% if can_create %}<a class="button button--primary" href="{% url 'actionplans:action-create' %}{% if selected_cycle %}?reference_year={{ selected_cycle.current_year }}{% endif %}">{% trans "New action" %}</a>{% endif %}</div></td></tr>{% endfor %}
+        <tr><td data-label="{% trans 'Action' %}"><a href="{% url 'actionplans:action-detail' item.pk %}">{{ item.objective }}</a></td><td data-label="{% trans 'Direction' %}">{{ item.action_plan.department }}</td><td data-label="{% trans 'Year and plan' %}"><strong>{{ item.action_plan.expected_calendar_year }}</strong> · {{ item.action_plan.get_plan_type_display }}<small><span class="status-pill status-pill--{{ item.action_plan.status|lower }}">{{ item.action_plan.get_status_display }}</span>{% if item.action_plan.plan_year.closed %} <span class="status-pill">{% trans "Historical" %}</span>{% endif %}</small></td><td data-label="{% trans 'Responsible' %}">{{ item.responsible|default:"—" }}</td><td data-label="{% trans 'Objective progress' %}"><div class="table-progress"><span><i style="width: {{ item.progress_rate|default:0|floatformat:0 }}%"></i></span><strong>{{ item.progress_rate|default:0|floatformat:0 }}%</strong></div></td><td data-label="{% trans 'Measures and progress' %}">{% include "actionplans/includes/measure_progress_list.html" with item=item compact=True %}</td><td data-label="{% trans 'Deadline' %}">{{ item.deadline|date:"d/m/Y"|default:"—" }}</td></tr>
+      {% empty %}<tr><td colspan="7"><div class="empty-state"><strong>{% trans "No actions match these filters." %}</strong><span>{% trans "Change the filters or create a new action." %}</span>{% if can_create %}<a class="button button--primary" href="{% url 'actionplans:action-create' %}{% if selected_cycle %}?reference_year={{ selected_cycle.current_year }}{% endif %}">{% trans "New action" %}</a>{% endif %}</div></td></tr>{% endfor %}
     </tbody></table></div>
   </section>
   {% include "includes/pagination.html" %}

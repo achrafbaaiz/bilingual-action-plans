@@ -51,6 +51,10 @@ def request_item_approval(
     actor,
     reason: str,
 ) -> ApprovalRequest:
+    if item.action_plan.plan_year.closed or not item.action_plan.plan_year.active:
+        raise ValidationError(
+            {"plan_year": _("Closed or inactive planning cycles are read-only.")}
+        )
     if not user_can_access_department(actor, item.action_plan.department):
         raise PermissionDenied(_("You cannot request approval for this action."))
     if not user_has_capability(actor, Capability.CONTRIBUTE_ACTION_ITEMS):
